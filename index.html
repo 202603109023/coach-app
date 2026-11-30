@@ -826,6 +826,34 @@ function abrirCambio(i){
   if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
 }
 
+// Cambiar la sesión de hoy: lista las sesiones de la semana; al elegir, el coach la guarda, avisa en Telegram y fija el tablero
+function abrirSesiones(){
+  const cache = S.cache['hoy:' + (S.usuarioId || 'yo')]; if (!cache) return;
+  const h = cache.hoy, actual = h.estado === 'entreno' ? (h.sesionDias || []) : [];
+  const fila = s => { const on = actual.includes(s.dia);
+    return `<button class="alt-row${on ? ' on' : ''}" data-ses="${esc(s.dia)}">
+      <span style="flex:1;min-width:0"><div class="n">${esc(s.sesion)}</div><div class="sub">${s.hecha ? 'Hecha esta semana' : s.omitida ? 'Omitida' : 'Pendiente'}${h.modo === 'fijo' ? ' · ' + esc(s.dia) : ''}</div></span>
+      ${on ? '<span class="pill ok">Hoy</span>' : ICON.chev}</button>`; };
+  $('#sheet-body').innerHTML = `<div class="eyebrow">Sesión de hoy</div><div class="h2" style="margin:2px 0 6px;font-size:22px">¿Qué sesión haces hoy?</div>
+    <p class="sub" style="margin-bottom:12px">Si el coach te asignó otra, elige la correcta. Queda como tu sesión de hoy aquí y en Telegram, y el resto de la semana se reordena solo.</p>
+    ${h.semana.map(fila).join('')}`;
+  $('#sheet-body').querySelectorAll('[data-ses]').forEach(b => b.addEventListener('click', async () => {
+    const dia = b.dataset.ses;
+    if (actual.includes(dia)) { cerrarSheet(); return; }
+    if (b.disabled) return;
+    $('#sheet-body').querySelectorAll('[data-ses]').forEach(x => x.disabled = true);
+    b.querySelector('.sub').textContent = 'Cambiando…';
+    const r = await enviar('elegir_sesion', { dia });
+    cerrarSheet();
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No pude cambiar la sesión. Intenta de nuevo.', 'err'); return; }
+    vibrar('success'); S.abiertos.clear();
+    toast(r.mensaje || 'Sesión cambiada.');
+    window.scrollTo(0, 0); refrescarHoy();
+  }));
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+}
+
 function renderHoy(r){
   const h = r.hoy;
   $('#fecha').textContent = fechaLarga(h.fecha);
@@ -846,6 +874,7 @@ function renderHoy(r){
       <div class="progress-row"><span>Progreso de la sesión</span><b class="num">${hechos}/${ej.length}</b></div>
       <div class="bar ${pct === 100 ? 'ok' : ''}"><i style="width:${pct}%"></i></div>
     </section>`;
+    if ((h.semana || []).length > 1) html += `<button type="button" class="btn-ghost swap-btn" style="margin:12px 0 0" data-sesiones>${ICON_CAMBIO}¿No es tu sesión? Cambiar sesión de hoy</button>`;
     if (h.vistaPrevia) html += `<div class="notice" style="margin-top:12px">${ICON.info}<div>Aún no confirmas en Telegram si entrenas hoy. Si registras una serie aquí, esta pasa a ser tu sesión de hoy.</div></div>`;
     const vig = (h.lesiones || []).filter(l => l.estado !== 'Recuperada (vigilar)');
     if (vig.length) html += `<div class="notice warn" style="margin-top:12px">${ICON.alert}<div>Zona en cuidado: ${vig.map(l => esc((l.zona || '').toLowerCase() + (l.lado && !['No aplica','Ambos'].includes(l.lado) ? ' ' + l.lado.toLowerCase().replace('derecho', 'derecha').replace('izquierdo', 'izquierda') : ''))).join(', ')}. Al registrar esos ejercicios, indica tu molestia de 0 a 10.</div></div>`;
@@ -890,7 +919,8 @@ function renderHoy(r){
       descanso: ['Día de descanso', 'Camina, haz algo de movilidad y prioriza el sueño. Mañana seguimos.'],
       semana_completa: ['¡Semana completa!', 'Hiciste todas las sesiones de tu plan. Recupera bien para la próxima semana.'],
     }[h.estado] || ['Sin sesión', ''];
-    html += `<section class="card" style="text-align:center;padding:28px 20px"><div class="muted">${ICON.rest}</div><div class="h2" style="margin-top:6px">${msg[0]}</div><p class="sub" style="margin-top:6px">${msg[1]}</p></section>`;
+    html += `<section class="card" style="text-align:center;padding:28px 20px"><div class="muted">${ICON.rest}</div><div class="h2" style="margin-top:6px">${msg[0]}</div><p class="sub" style="margin-top:6px">${msg[1]}</p>
+      ${(h.semana || []).length ? `<button type="button" class="btn-ghost swap-btn" style="margin:14px 0 0" data-sesiones>${ICON_CAMBIO}Quiero entrenar: elegir sesión</button>` : ''}</section>`;
   }
 
   if ((h.semana || []).length) {
@@ -1058,6 +1088,7 @@ $('#view').addEventListener('click', ev => {
   if (und) { deshacerSerie(+und.dataset.undo, +und.dataset.n, und); return; }
   const cmb = ev.target.closest('[data-cambio]');
   if (cmb) { abrirCambio(+cmb.dataset.cambio); return; }
+  if (ev.target.closest('[data-sesiones]')) { abrirSesiones(); return; }
   const cro = ev.target.closest('[data-crono]');
   if (cro) { iniciarTrabajo(+cro.dataset.crono); return; }
 });
@@ -1381,6 +1412,8 @@ async function iniciar(){
 
 // ─── Datos de demostración (solo con ?demo, fuera de Telegram) ──
 const DEMO_SERIES = {}, DEMO_BORRADAS = {}, DEMO_MOLESTIA = {}, DEMO_MEDIDAS = [], DEMO_AVISOS = [];
+let DEMO_SESION = 'Lunes';
+const DEMO_SEMANA = [['Glúteo y cuádriceps',false],['Tren superior',true],['Femoral y glúteo posterior',false],['Full body (circuito)',false],['Hombros y core',false]].map(([s, h], i) => ({ dia:['Lunes','Martes','Miércoles','Jueves','Viernes'][i], sesion:s, hecha:h, omitida:false }));
 async function demoEnviar(accion, d){
   await new Promise(r => setTimeout(r, 500));
   if (accion === 'registrar_serie') {
@@ -1395,6 +1428,7 @@ async function demoEnviar(accion, d){
     return { ok: true, pr, mensaje: '✅ ' + hoy.nombre + ': ' + (d.series || 1) + ' serie(s) · ' + d.reps + (d.carga ? ' × ' + d.carga + ' kg' : '') };
   }
   if (accion === 'deshacer_serie') { (DEMO_BORRADAS[d.ejercicioId] = DEMO_BORRADAS[d.ejercicioId] || []).push(+d.desde); return { ok: true, mensaje: 'Serie eliminada.' }; }
+  if (accion === 'elegir_sesion') { const s = DEMO_SEMANA.find(x => x.dia === d.dia); if (!s) return { ok: false, mensaje: 'Esa sesión no está en tu plan.' }; DEMO_SESION = d.dia; return { ok: true, mensaje: 'Hoy: ' + s.sesion, dia: d.dia }; }
   if (accion === 'descanso') { DEMO_AVISOS.push({ ...d, estado: 'programado' }); return { ok: true, espera: { id: 'd' + DEMO_AVISOS.length } }; }
   if (accion === 'descanso_cancelar') { const a = DEMO_AVISOS[+String(d.id).slice(1) - 1]; if (a) a.estado = 'cancelado'; return { ok: true, cancelado: true }; }
   if (accion === 'registrar_medidas') { DEMO_MEDIDAS.push({ fecha: new Date().toISOString().slice(0, 10), ...d.medidas }); return { ok: true, mensaje: 'Medidas guardadas.' }; }
@@ -1459,9 +1493,9 @@ async function demoApi(accion){
         ultima: i === 2 ? { fecha: dAtras(5), reps: 12, carga: 55 } : i === 3 ? { fecha: dAtras(5), reps: 12, carga: 80 } : null,
         hechas, alternativas, reemplazoId: reem.length ? reem[reem.length - 1].ejercicioId : null });
     });
-    return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado:'entreno', sesion:'Glúteo y cuádriceps', bloque:'Acumulación', ejercicios: ej,
-      lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }],
-      semana:[['Glúteo y cuádriceps',false],['Tren superior',true],['Femoral y glúteo posterior',false],['Full body (circuito)',false],['Hombros y core',false]].map(([s, h], i) => ({ dia:['Lunes','Martes','Miércoles','Jueves','Viernes'][i], sesion:s, hecha:h, omitida:false })) } };
+    const sesDemo = DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion;
+    return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado:'entreno', sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
+      lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA } };
   }
   if (accion === 'progreso') {
     const medidas = Array.from({ length: 12 }, (_, i) => ({ fecha: dAtras(77 - i * 7), 'Peso kg': +(68.4 - i * 0.22 + Math.sin(i) * 0.25).toFixed(1), 'Cintura cm': +(78 - i * 0.3).toFixed(1), 'Cadera cm': +(100 - i * 0.1).toFixed(1), '% grasa': +(29 - i * 0.25).toFixed(1) })).concat(DEMO_MEDIDAS);

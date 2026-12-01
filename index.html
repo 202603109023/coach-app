@@ -116,6 +116,12 @@ input,select{font:inherit;color:inherit}
 .week{display:flex;flex-direction:column}
 .week-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
 .week-row:last-child{border-bottom:none}
+.week-row.tap{width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;color:var(--text);font:inherit;cursor:pointer}
+.week-row .chev-r{display:inline-flex;transform:rotate(-90deg);color:var(--muted)}
+.plan-ex{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.plan-ex:last-child{border-bottom:none}
+.plan-ex .ex-idx{flex:none}
+.plan-ex .n{font-weight:600}
 .check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border-strong);display:grid;place-items:center;flex-shrink:0}
 .check.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .check.skip{border-style:dashed}
@@ -837,20 +843,52 @@ function abrirSesiones(){
   $('#sheet-body').innerHTML = `<div class="eyebrow">Sesión de hoy</div><div class="h2" style="margin:2px 0 6px;font-size:22px">¿Qué sesión haces hoy?</div>
     <p class="sub" style="margin-bottom:12px">Si el coach te asignó otra, elige la correcta. Queda como tu sesión de hoy aquí y en Telegram, y el resto de la semana se reordena solo.</p>
     ${h.semana.map(fila).join('')}`;
-  $('#sheet-body').querySelectorAll('[data-ses]').forEach(b => b.addEventListener('click', async () => {
-    const dia = b.dataset.ses;
-    if (actual.includes(dia)) { cerrarSheet(); return; }
-    if (b.disabled) return;
-    $('#sheet-body').querySelectorAll('[data-ses]').forEach(x => x.disabled = true);
-    b.querySelector('.sub').textContent = 'Cambiando…';
-    const r = await enviar('elegir_sesion', { dia });
-    cerrarSheet();
-    if (!r || !r.ok) { toast((r && r.mensaje) || 'No pude cambiar la sesión. Intenta de nuevo.', 'err'); return; }
-    vibrar('success'); S.abiertos.clear();
-    toast(r.mensaje || 'Sesión cambiada.');
-    window.scrollTo(0, 0); refrescarHoy();
+  $('#sheet-body').querySelectorAll('[data-ses]').forEach(b => b.addEventListener('click', () => {
+    if (actual.includes(b.dataset.ses)) { cerrarSheet(); return; }
+    elegirSesion(b.dataset.ses, b, '[data-ses]');
   }));
   $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+}
+async function elegirSesion(dia, b, grupo){
+  if (b.disabled) return;
+  $('#sheet-body').querySelectorAll(grupo).forEach(x => x.disabled = true);
+  const sub = b.querySelector('.sub'); if (sub) sub.textContent = 'Cambiando…'; else b.textContent = 'Cambiando…';
+  const r = await enviar('elegir_sesion', { dia });
+  cerrarSheet();
+  if (!r || !r.ok) { toast((r && r.mensaje) || 'No pude cambiar la sesión. Intenta de nuevo.', 'err'); return; }
+  vibrar('success'); S.abiertos.clear();
+  toast(r.mensaje || 'Sesión cambiada.');
+  window.scrollTo(0, 0); refrescarHoy();
+}
+// Plan de una sesión, para verlo aparte (sin estar entrenando): ejercicios, series × reps, carga, descanso y notas
+function abrirPlan(dia){
+  const cache = S.cache['hoy:' + (S.usuarioId || 'yo')]; if (!cache) return;
+  const h = cache.hoy, p = (h.plan || []).find(x => x.dia === dia); if (!p) return;
+  const s = (h.semana || []).find(x => x.dia === dia) || {};
+  const esHoy = h.estado === 'entreno' && (h.sesionDias || []).includes(dia);
+  const ss = etiquetasSuperserie(p.ejercicios);
+  let secPrev = null, items = '';
+  p.ejercicios.forEach((e, i) => {
+    const sec = e.seccion || '';
+    if (sec !== secPrev) { items += `<div class="group-label" style="margin-top:12px">${esc(sec || 'Ejercicios')}</div>`; secPrev = sec; }
+    const extra = [e.descanso ? 'Descanso ' + (e.descanso >= 60 ? fmt(e.descanso / 60) + ' min' : e.descanso + ' s') : '', e.equipo].filter(Boolean).join(' · ');
+    items += `<div class="plan-ex"><span class="ex-idx num">${e.orden ?? i + 1}</span><div style="flex:1;min-width:0">
+      <div class="n">${ss[i] ? `<span class="ss-tag">${ss[i]}</span>` : ''}${esc(e.nombre)}</div>
+      <div class="ex-rx num">${esc(prescripcion(e))}</div>
+      ${extra ? `<div class="sub">${esc(extra)}</div>` : ''}
+      ${e.zonaActiva ? '<div class="sub" style="color:var(--warn,#b45309)">⚠️ Exige tu zona en cuidado</div>' : ''}
+      ${e.notas ? `<div class="ex-tip">${esc(e.notas)}</div>` : ''}</div></div>`;
+  });
+  $('#sheet-body').innerHTML = `<div class="eyebrow">Plan${h.modo === 'fijo' ? ' · ' + esc(dia) : ''}${s.hecha ? ' · Hecha esta semana' : ''}</div>
+    <div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(p.sesion)}</div>
+    <p class="sub">${p.ejercicios.length} ejercicios</p>
+    ${items}
+    ${esHoy ? '<p class="sub" style="margin-top:14px">Es tu sesión de hoy.</p>' : `<button type="button" class="btn-ghost swap-btn" style="margin:16px 0 0" data-hacer="${esc(dia)}">${ICON_CAMBIO}Hacer esta sesión hoy</button>`}`;
+  const hb = $('#sheet-body').querySelector('[data-hacer]');
+  if (hb) hb.addEventListener('click', () => elegirSesion(dia, hb, '[data-hacer]'));
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  $('#sheet').scrollTop = 0;
   if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
 }
 
@@ -925,8 +963,9 @@ function renderHoy(r){
 
   if ((h.semana || []).length) {
     const listas = h.semana.filter(s => s.hecha).length;
-    html += `<div class="section-title">Esta semana · <span class="num">${listas}/${h.semana.length}</span> sesiones</div><section class="card" style="padding:4px 16px"><div class="week">${
-      h.semana.map(s => `<div class="week-row"><span class="check ${s.hecha ? 'on' : s.omitida ? 'skip' : ''}">${s.hecha ? ICON.check : ''}</span><div style="flex:1;min-width:0"><div style="font-weight:550">${esc(s.sesion)}</div>${h.modo === 'fijo' ? `<div class="sub">${esc(s.dia)}</div>` : ''}</div><span class="sub">${s.hecha ? 'Hecha' : s.omitida ? 'Omitida' : 'Pendiente'}</span></div>`).join('')
+    const verPlan = (h.plan || []).length > 0;
+    html += `<div class="section-title">Esta semana · <span class="num">${listas}/${h.semana.length}</span> sesiones</div>${verPlan ? '<p class="sub" style="margin:-4px 2px 8px">Toca una sesión para ver su plan completo.</p>' : ''}<section class="card" style="padding:4px 16px"><div class="week">${
+      h.semana.map(s => `<${verPlan ? `button type="button" data-plan="${esc(s.dia)}"` : 'div'} class="week-row${verPlan ? ' tap' : ''}"><span class="check ${s.hecha ? 'on' : s.omitida ? 'skip' : ''}">${s.hecha ? ICON.check : ''}</span><div style="flex:1;min-width:0"><div style="font-weight:550">${esc(s.sesion)}</div>${h.modo === 'fijo' ? `<div class="sub">${esc(s.dia)}</div>` : ''}</div><span class="sub">${s.hecha ? 'Hecha' : s.omitida ? 'Omitida' : (h.sesionDias || []).includes(s.dia) && h.estado === 'entreno' ? 'Hoy' : 'Pendiente'}</span>${verPlan ? `<span class="chev-r">${ICON.chev}</span>` : ''}</${verPlan ? 'button' : 'div'}>`).join('')
     }</div></section>`;
   }
   $('#view').innerHTML = html;
@@ -1089,6 +1128,8 @@ $('#view').addEventListener('click', ev => {
   const cmb = ev.target.closest('[data-cambio]');
   if (cmb) { abrirCambio(+cmb.dataset.cambio); return; }
   if (ev.target.closest('[data-sesiones]')) { abrirSesiones(); return; }
+  const pl = ev.target.closest('[data-plan]');
+  if (pl) { abrirPlan(pl.dataset.plan); return; }
   const cro = ev.target.closest('[data-crono]');
   if (cro) { iniciarTrabajo(+cro.dataset.crono); return; }
 });
@@ -1495,7 +1536,9 @@ async function demoApi(accion){
     });
     const sesDemo = DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion;
     return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado:'entreno', sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
-      lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA } };
+      lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA,
+      plan: DEMO_SEMANA.map((s, k) => ({ dia: s.dia, sesion: s.sesion, ejercicios: ej.slice(k % 2, ej.length - (k % 3)).map(e => ({ nombre: e.nombre, seccion: e.seccion, superserie: e.superserie, series: e.series, reps: e.reps, carga: e.carga, rir: e.rir,
+        descanso: e.descanso, notas: e.notas, orden: e.orden, equipo: e.equipo, fotoId: e.fotoId, zonaActiva: e.zonaActiva })) })) } };
   }
   if (accion === 'progreso') {
     const medidas = Array.from({ length: 12 }, (_, i) => ({ fecha: dAtras(77 - i * 7), 'Peso kg': +(68.4 - i * 0.22 + Math.sin(i) * 0.25).toFixed(1), 'Cintura cm': +(78 - i * 0.3).toFixed(1), 'Cadera cm': +(100 - i * 0.1).toFixed(1), '% grasa': +(29 - i * 0.25).toFixed(1) })).concat(DEMO_MEDIDAS);

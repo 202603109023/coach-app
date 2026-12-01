@@ -55,6 +55,19 @@ input,select{font:inherit;color:inherit}
 /* Barra superior */
 .topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.scrolled{border-bottom-color:var(--border)}
+.top-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.agua-chip{display:flex;align-items:center;gap:7px;padding:6px 10px 6px 8px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;white-space:nowrap}
+.agua-chip .ring{width:18px;height:18px;flex-shrink:0}
+.agua-chip.ok{border-color:var(--ok)}
+.agua-big{display:flex;align-items:baseline;gap:6px;margin:4px 0 8px}
+.agua-big b{font-size:30px;font-weight:650;letter-spacing:-.02em}
+.agua-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.agua-btns button{padding:14px 4px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:15px;font-weight:650}
+.agua-btns button small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+.agua-btns button:active{background:var(--surface-2)}
+.agua-otro{display:flex;gap:8px;margin-top:10px}
+.agua-otro input{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:16px}
+.agua-otro .btn-ghost{padding:0 16px}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .topbar h1{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:2px}
 .topbar .lema{font-size:12px;font-weight:550;letter-spacing:.04em;color:var(--muted);margin-top:2px}
@@ -274,6 +287,7 @@ input,select{font:inherit;color:inherit}
 .tm-lbl{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .tm-tg{font-size:12px;font-weight:550;color:var(--text-2);padding:3px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface)}
 .tm-tg.off{opacity:.55;text-decoration:line-through}
+.tm-acc{display:flex;gap:6px;flex-shrink:0}
 .tm-mid{display:flex;align-items:center;gap:12px;margin-top:4px}
 .tm-t{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.05;min-width:118px;font-variant-numeric:tabular-nums}
 .tm-sig{flex:1;min-width:0;font-size:13px;color:var(--text-2);line-height:1.3}
@@ -310,7 +324,10 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
       <h1 id="titulo">Hoy</h1>
       <div class="lema">Show up. Lift. Repeat.</div>
     </div>
-    <select class="user-select" id="user-select" hidden aria-label="Ver usuario"></select>
+    <div class="top-der">
+      <button type="button" class="agua-chip" id="agua-chip" hidden aria-label="Registrar agua"></button>
+      <select class="user-select" id="user-select" hidden aria-label="Ver usuario"></select>
+    </div>
   </header>
   <main id="view"></main>
 </div>
@@ -565,7 +582,52 @@ function guardarTimer(){ try { TIMER ? localStorage.setItem('timer', JSON.string
 function prepararAudio(){
   // iPhone: que suene como reproducción (si no, el interruptor de silencio lo apaga)
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  try { TM.audio = TM.audio || new (window.AudioContext || window.webkitAudioContext)(); if (TM.audio.state === 'suspended') TM.audio.resume(); } catch (e) {}
+  try { TM.audio = TM.audio || new (window.AudioContext || window.webkitAudioContext)(); if (TM.audio.state !== 'running') TM.audio.resume(); } catch (e) {}
+  // Sonidos como archivo (<audio>): dentro de Telegram suenan más fuerte y de forma más confiable que Web Audio,
+  // y en iPhone suenan aunque el interruptor de silencio esté activado. Se "desbloquean" una vez con este toque.
+  if (!TM.snd) {
+    try {
+      TM.snd = {};
+      const alarma = [];
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) alarma.push([r * 0.9 + k * 0.2, k % 2 ? 2350 : 1760, 0.15]);
+      TM.snd.alarma = new Audio(wav(alarma));
+      for (const f of [1200, 660, 990]) TM.snd['p' + f] = new Audio(wav([[0, f, 0.16]]));
+      for (const el of Object.values(TM.snd)) {
+        el.preload = 'auto'; el.setAttribute('playsinline', ''); el.muted = true;
+        const p = el.play();
+        if (p && p.then) p.then(() => { el.pause(); el.currentTime = 0; el.muted = false; }).catch(() => { el.muted = false; });
+      }
+    } catch (e) { TM.snd = null; }
+  }
+}
+// Genera un WAV (22 kHz, 16 bit) con notas [inicio s, frecuencia Hz, duración s]: onda cuadrada + armónico, casi al máximo
+function wav(notas){
+  const sr = 22050, n = Math.ceil(sr * (Math.max(...notas.map(x => x[0] + x[2])) + 0.05));
+  const d = new Float32Array(n);
+  for (const [t0, f, dur] of notas) {
+    const a = Math.floor(t0 * sr), b = Math.min(n, Math.floor((t0 + dur) * sr));
+    for (let i = a; i < b; i++) {
+      const t = (i - a) / sr, env = Math.max(0, Math.min(1, t / 0.005, (dur - t) / 0.012));
+      d[i] += env * (0.8 * ((f * t) % 1 < 0.5 ? 1 : -1) + 0.2 * Math.sin(4 * Math.PI * f * t));
+    }
+  }
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32000, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+// Reproduce un sonido preparado; si el teléfono no lo deja, usa Web Audio (respaldo)
+function sonar(nombre, respaldo){
+  const el = TM.snd && TM.snd[nombre];
+  if (!el) { respaldo(); return; }
+  try {
+    el.pause(); el.currentTime = 0; el.muted = false; el.volume = 1;
+    const p = el.play();
+    if (p && p.catch) p.catch(respaldo);
+  } catch (e) { respaldo(); }
 }
 // Salida común con compresor: permite subir el volumen sin que se distorsione
 function salidaAudio(a){
@@ -591,6 +653,10 @@ function tono(a, t, frec, dur, vol){
   }
 }
 function pitido(veces, frec){
+  if ((veces || 1) === 1 && TM.snd && TM.snd['p' + (frec || 1500)]) return sonar('p' + frec, () => pitidoWA(1, frec));
+  pitidoWA(veces, frec);
+}
+function pitidoWA(veces, frec){
   const a = TM.audio; if (!a) return;
   try {
     if (a.state === 'suspended') a.resume();
@@ -598,7 +664,8 @@ function pitido(veces, frec){
   } catch (e) {}
 }
 // Alarma de fin: 3 rondas de 3 pitidos fuertes alternando dos tonos (~2,5 s), como un despertador
-function alarma(){
+function alarma(){ sonar('alarma', alarmaWA); }
+function alarmaWA(){
   const a = TM.audio; if (!a) return;
   try {
     if (a.state === 'suspended') a.resume();
@@ -690,7 +757,7 @@ function pintarTimer(){
   document.body.classList.toggle('timer-on', !!TIMER);
   if (!TIMER) { el.className = 'timer'; pantallaEncendida(false); return; }
   const des = TIMER.modo === 'descanso';
-  el.innerHTML = `<div class="tm-top"><span class="tm-lbl" id="tm-lbl"></span>${des ? `<button type="button" class="tm-tg${avisoTg() ? '' : ' off'}" data-tm="tg">🔔 Telegram</button>` : ''}</div>
+  el.innerHTML = `<div class="tm-top"><span class="tm-lbl" id="tm-lbl"></span><span class="tm-acc"><button type="button" class="tm-tg" data-tm="probar" aria-label="Probar sonido">🔊 Probar</button>${des ? `<button type="button" class="tm-tg${avisoTg() ? '' : ' off'}" data-tm="tg">🔔 Telegram</button>` : ''}</span></div>
     <div class="tm-mid"><span class="tm-t num" id="tm-t"></span><span class="tm-sig" id="tm-sig">${esc(TIMER.texto)}</span></div>
     <div class="tm-bar"><i id="tm-bar"></i></div>
     <div class="tm-btns" id="tm-btns">${des
@@ -751,6 +818,7 @@ $('#timer').addEventListener('click', ev => {
   if (a === '-15' || a === '+15') ajustarDescanso(+a);
   else if (a === 'saltar' || a === 'cerrar' || a === 'cancelar') cerrarTimer();
   else if (a === 'terminar') terminarTrabajo();
+  else if (a === 'probar') { prepararAudio(); setTimeout(alarma, 150); toast('Así suena el fin del descanso. Si no lo oyes, sube el volumen multimedia del teléfono.'); }
   else if (a === 'tg') {
     const on = !avisoTg(); avisoTg(on);
     b.classList.toggle('off', !on);
@@ -762,6 +830,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && TM.pend) TM.pend();   // se va a segundo plano: programar el aviso ya
   if (document.visibilityState === 'visible' && TIMER) { pantallaEncendida(true); tickTimer(); }
 });
+// Cualquier toque mientras corre un temporizador reactiva el audio (el teléfono lo suspende al bloquearse)
+document.addEventListener('pointerdown', () => { if (TIMER) prepararAudio(); }, { passive: true });
 // Al abrir la app: retoma un temporizador que seguía corriendo
 (function retomarTimer(){
   try {
@@ -839,6 +909,71 @@ function abrirCambio(i){
   if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
 }
 
+// ─── HIDRATACIÓN ─────────────────────────────────────────────────
+// Botón en el encabezado (siempre a mano mientras entrenas). El registro pasa por el Motor, igual que escribir "500" en Telegram.
+// S.agua es el mismo objeto que está en la caché de "hoy", así que el total se mantiene al cambiar de pestaña.
+const AGUA_RAPIDA = [[250, 'vaso'], [500, 'botella'], [750, 'shaker'], [1000, 'litro']];
+let aguaCola = Promise.resolve(), aguaPend = 0;
+function pintarAgua(){
+  const b = $('#agua-chip'), a = S.agua;
+  if (!a) { b.hidden = true; return; }
+  const p = Math.min(1, a.ml / (a.meta || 2000)), C = 2 * Math.PI * 7;
+  b.hidden = false; b.classList.toggle('ok', p >= 1);
+  b.innerHTML = `<svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--surface-2)" stroke-width="3"/><circle cx="9" cy="9" r="7" fill="none" stroke="${p >= 1 ? 'var(--ok)' : 'var(--accent)'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 9 9)"/></svg><span class="num">${fmt(a.ml / 1000, 2)} L</span>`;
+  b.setAttribute('aria-label', 'Agua de hoy: ' + fmt(a.ml, 0) + ' de ' + fmt(a.meta, 0) + ' ml. Toca para registrar.');
+  if ($('#agua-sheet')) pintarAguaSheet();
+}
+function abrirAgua(){
+  if (!S.agua) return;
+  $('#sheet-body').innerHTML = '<div id="agua-sheet"></div>';
+  pintarAguaSheet();
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+}
+function pintarAguaSheet(){
+  const el = $('#agua-sheet'), a = S.agua; if (!el || !a) return;
+  const p = a.ml / (a.meta || 2000);
+  const otro = el.querySelector('input'), valOtro = otro ? otro.value : '';
+  el.innerHTML = `<div class="eyebrow">Hidratación de hoy</div>
+    <div class="agua-big"><b class="num">${fmt(a.ml, 0)}</b><span class="sub num">/ ${fmt(a.meta, 0)} ml · ${Math.round(100 * p)}%</span></div>
+    <div class="bar ${p >= 1 ? 'ok' : ''}"><i style="width:${Math.min(100, 100 * p)}%"></i></div>
+    <p class="sub" style="margin-top:8px">${p >= 1 ? '✅ ¡Meta cumplida!' : 'Te faltan ' + fmt(a.meta - a.ml, 0) + ' ml.'} Queda anotado en tu tema Hidratación de Telegram.</p>
+    <div class="agua-btns">${AGUA_RAPIDA.map(([ml, t]) => `<button type="button" data-agua="${ml}">+${ml}<small>${t}</small></button>`).join('')}</div>
+    <form class="agua-otro" id="agua-otro"><input type="number" inputmode="numeric" min="50" max="3000" step="10" placeholder="Otra cantidad (ml)" name="ml" value="${esc(valOtro)}"><button class="btn-ghost">Agregar</button></form>
+    <button type="button" class="btn-ghost" style="margin-top:12px;width:100%" data-agua-undo ${a.ml > 0 ? '' : 'disabled'}>↩️ Deshacer el último registro</button>`;
+  el.querySelectorAll('[data-agua]').forEach(b => b.addEventListener('click', () => sumarAgua(+b.dataset.agua)));
+  el.querySelector('#agua-otro').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const inp = ev.target.querySelector('input'), ml = Math.round(num(inp.value));
+    if (!(ml >= 50 && ml <= 3000)) { toast('Indica entre 50 y 3000 ml.', 'err'); return; }
+    inp.value = ''; inp.blur(); sumarAgua(ml);
+  });
+  el.querySelector('[data-agua-undo]').addEventListener('click', deshacerAgua);
+}
+// Se suma al instante en pantalla y se guarda en segundo plano (en orden, para que el total final cuadre)
+function sumarAgua(ml){
+  const a = S.agua; if (!a) return;
+  a.ml += ml; aguaPend++; pintarAgua(); vibrar('success');
+  toast('💧 +' + fmt(ml, 0) + ' ml · hoy ' + fmt(a.ml, 0) + ' ml');
+  aguaCola = aguaCola.then(async () => {
+    const r = await enviar('registrar_agua', { ml });
+    aguaPend--;
+    if (!r || !r.ok) { a.ml -= ml; pintarAgua(); toast((r && r.mensaje) || 'No se guardó el agua. Intenta de nuevo.', 'err'); return; }
+    if (r.agua && !aguaPend) { Object.assign(a, r.agua); pintarAgua(); }
+  });
+}
+function deshacerAgua(ev){
+  const a = S.agua, b = ev.currentTarget; if (!a || b.disabled) return;
+  b.disabled = true; b.textContent = 'Quitando…';
+  aguaCola = aguaCola.then(async () => {
+    const r = await enviar('deshacer_agua', {});
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No pude deshacer. Intenta de nuevo.', 'err'); pintarAgua(); return; }
+    if (r.agua && !aguaPend) Object.assign(a, r.agua);
+    pintarAgua(); toast(r.mensaje || 'Listo.');
+  });
+}
+$('#agua-chip').addEventListener('click', abrirAgua);
+
 // Cambiar la sesión de hoy: lista las sesiones de la semana; al elegir, el coach la guarda, avisa en Telegram y fija el tablero
 function abrirSesiones(){
   const cache = S.cache['hoy:' + (S.usuarioId || 'yo')]; if (!cache) return;
@@ -904,6 +1039,7 @@ function renderHoy(r){
   $('#fecha').textContent = fechaLarga(h.fecha);
   cargarCambios(h.fecha);
   S.hoyBase = h.ejercicios || [];
+  S.agua = h.agua || null; pintarAgua();
   const ej = S.hoyBase.map(vistaEj);
   S.hoyEj = ej;
   const hechos = ej.filter(e => (e.hechas || []).length >= (e.series || 1)).length;
@@ -1459,7 +1595,7 @@ async function iniciar(){
 }
 
 // ─── Datos de demostración (solo con ?demo, fuera de Telegram) ──
-const DEMO_SERIES = {}, DEMO_BORRADAS = {}, DEMO_MOLESTIA = {}, DEMO_MEDIDAS = [], DEMO_AVISOS = [];
+const DEMO_SERIES = {}, DEMO_BORRADAS = {}, DEMO_MOLESTIA = {}, DEMO_MEDIDAS = [], DEMO_AVISOS = [], DEMO_AGUA = [500, 250];
 let DEMO_SESION = 'Lunes';
 const DEMO_SEMANA = [['Glúteo y cuádriceps',false],['Tren superior',true],['Femoral y glúteo posterior',false],['Full body (circuito)',false],['Hombros y core',false]].map(([s, h], i) => ({ dia:['Lunes','Martes','Miércoles','Jueves','Viernes'][i], sesion:s, hecha:h, omitida:false }));
 async function demoEnviar(accion, d){
@@ -1480,6 +1616,8 @@ async function demoEnviar(accion, d){
   if (accion === 'descanso') { DEMO_AVISOS.push({ ...d, estado: 'programado' }); return { ok: true, espera: { id: 'd' + DEMO_AVISOS.length } }; }
   if (accion === 'descanso_cancelar') { const a = DEMO_AVISOS[+String(d.id).slice(1) - 1]; if (a) a.estado = 'cancelado'; return { ok: true, cancelado: true }; }
   if (accion === 'registrar_medidas') { DEMO_MEDIDAS.push({ fecha: new Date().toISOString().slice(0, 10), ...d.medidas }); return { ok: true, mensaje: 'Medidas guardadas.' }; }
+  if (accion === 'registrar_agua') { DEMO_AGUA.push(d.ml); return { ok: true, mensaje: '💧 +' + d.ml + ' ml', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
+  if (accion === 'deshacer_agua') { const ml = DEMO_AGUA.pop() || 0; return { ok: true, mensaje: ml ? 'Quité ' + ml + ' ml.' : 'Hoy no hay agua registrada.', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
   return { ok: false, mensaje: 'Acción desconocida' };
 }
 async function demoApi(accion){
@@ -1543,7 +1681,7 @@ async function demoApi(accion){
     });
     const sesDemo = DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion;
     return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado:'entreno', sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
-      lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA,
+      lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA, agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 },
       plan: DEMO_SEMANA.map((s, k) => ({ dia: s.dia, sesion: s.sesion, ejercicios: ej.slice(k % 2, ej.length - (k % 3)).map(e => ({ nombre: e.nombre, seccion: e.seccion, superserie: e.superserie, series: e.series, reps: e.reps, carga: e.carga, rir: e.rir,
         descanso: e.descanso, notas: e.notas, orden: e.orden, equipo: e.equipo, fotoId: e.fotoId, zonaActiva: e.zonaActiva })) })) } };
   }

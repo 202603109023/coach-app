@@ -579,10 +579,17 @@ function avisoTg(v){
 }
 function guardarTimer(){ try { TIMER ? localStorage.setItem('timer', JSON.stringify(TIMER)) : localStorage.removeItem('timer'); } catch (e) {} }
 // El sonido solo se puede preparar con un toque del usuario (por eso se llama al tocar Guardar o Iniciar)
+// Modo música (por defecto): la alarma se MEZCLA con Spotify/Apple Music sin pausarla (sesión "ambient" + Web Audio).
+// Modo fuerte: <audio> en sesión "playback": suena aunque el iPhone esté en silencio, pero pausa la música.
+function modoMusica(v){
+  try { if (v !== undefined) localStorage.setItem('sonidoMusica', v ? '1' : '0'); return localStorage.getItem('sonidoMusica') !== '0'; } catch (e) { return v !== undefined ? v : true; }
+}
 function prepararAudio(){
-  // iPhone: que suene como reproducción (si no, el interruptor de silencio lo apaga)
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const musica = modoMusica();
+  try { if (navigator.audioSession) navigator.audioSession.type = musica ? 'ambient' : 'playback'; } catch (e) {}
   try { TM.audio = TM.audio || new (window.AudioContext || window.webkitAudioContext)(); if (TM.audio.state !== 'running') TM.audio.resume(); } catch (e) {}
+  // En modo música no se tocan los <audio>: en iPhone cualquier <audio> (aunque sea en silencio) pausa la música
+  if (musica) return;
   // Sonidos como archivo (<audio>): dentro de Telegram suenan más fuerte y de forma más confiable que Web Audio,
   // y en iPhone suenan aunque el interruptor de silencio esté activado. Se "desbloquean" una vez con este toque.
   if (!TM.snd) {
@@ -621,7 +628,7 @@ function wav(notas){
 }
 // Reproduce un sonido preparado; si el teléfono no lo deja, usa Web Audio (respaldo)
 function sonar(nombre, respaldo){
-  const el = TM.snd && TM.snd[nombre];
+  const el = !modoMusica() && TM.snd && TM.snd[nombre];
   if (!el) { respaldo(); return; }
   try {
     el.pause(); el.currentTime = 0; el.muted = false; el.volume = 1;
@@ -757,7 +764,7 @@ function pintarTimer(){
   document.body.classList.toggle('timer-on', !!TIMER);
   if (!TIMER) { el.className = 'timer'; pantallaEncendida(false); return; }
   const des = TIMER.modo === 'descanso';
-  el.innerHTML = `<div class="tm-top"><span class="tm-lbl" id="tm-lbl"></span><span class="tm-acc"><button type="button" class="tm-tg" data-tm="probar" aria-label="Probar sonido">🔊 Probar</button>${des ? `<button type="button" class="tm-tg${avisoTg() ? '' : ' off'}" data-tm="tg">🔔 Telegram</button>` : ''}</span></div>
+  el.innerHTML = `<div class="tm-top"><span class="tm-lbl" id="tm-lbl"></span><span class="tm-acc"><button type="button" class="tm-tg" data-tm="probar" aria-label="Probar sonido">🔊</button><button type="button" class="tm-tg${modoMusica() ? '' : ' off'}" data-tm="musica" aria-label="Modo música: la alarma no pausa tu música">🎵 Música</button>${des ? `<button type="button" class="tm-tg${avisoTg() ? '' : ' off'}" data-tm="tg">🔔 Telegram</button>` : ''}</span></div>
     <div class="tm-mid"><span class="tm-t num" id="tm-t"></span><span class="tm-sig" id="tm-sig">${esc(TIMER.texto)}</span></div>
     <div class="tm-bar"><i id="tm-bar"></i></div>
     <div class="tm-btns" id="tm-btns">${des
@@ -818,7 +825,13 @@ $('#timer').addEventListener('click', ev => {
   if (a === '-15' || a === '+15') ajustarDescanso(+a);
   else if (a === 'saltar' || a === 'cerrar' || a === 'cancelar') cerrarTimer();
   else if (a === 'terminar') terminarTrabajo();
-  else if (a === 'probar') { prepararAudio(); setTimeout(alarma, 150); toast('Así suena el fin del descanso. Si no lo oyes, sube el volumen multimedia del teléfono.'); }
+  else if (a === 'probar') { prepararAudio(); setTimeout(alarma, 150); toast('Así suena el fin del descanso. Si no lo oyes, sube el volumen del teléfono' + (modoMusica() ? ' o quita el modo silencio.' : '.')); }
+  else if (a === 'musica') {
+    const on = !modoMusica(); modoMusica(on);
+    b.classList.toggle('off', !on); prepararAudio();
+    toast(on ? '🎵 Modo música: la alarma suena encima de tu música sin pausarla. Con el iPhone en silencio no suena (te avisa Telegram).'
+             : '🔊 Modo fuerte: suena aunque el iPhone esté en silencio, pero pausa tu música.');
+  }
   else if (a === 'tg') {
     const on = !avisoTg(); avisoTg(on);
     b.classList.toggle('off', !on);
@@ -912,7 +925,7 @@ function abrirCambio(i){
 // ─── HIDRATACIÓN ─────────────────────────────────────────────────
 // Botón en el encabezado (siempre a mano mientras entrenas). El registro pasa por el Motor, igual que escribir "500" en Telegram.
 // S.agua es el mismo objeto que está en la caché de "hoy", así que el total se mantiene al cambiar de pestaña.
-const AGUA_RAPIDA = [[250, 'vaso'], [500, 'botella'], [750, 'shaker'], [1000, 'litro']];
+const AGUA_RAPIDA = [[250, 'vaso'], [500, 'botella'], [700, 'shaker'], [1000, 'litro']];
 let aguaCola = Promise.resolve(), aguaPend = 0;
 function pintarAgua(){
   const b = $('#agua-chip'), a = S.agua;

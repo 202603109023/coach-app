@@ -68,6 +68,14 @@ input,select{font:inherit;color:inherit}
 .agua-otro{display:flex;gap:8px;margin-top:10px}
 .agua-otro input{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:16px}
 .agua-otro .btn-ghost{padding:0 16px}
+.top-fila{display:flex;gap:6px;align-items:stretch}
+.app-chip[hidden]{display:none}
+.app-chip{display:flex;align-items:center;justify-content:center;width:32px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2)}
+.llave-box{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;padding:12px;border-radius:11px;border:1px dashed var(--border-strong);background:var(--surface);margin:10px 0 0;user-select:all;-webkit-user-select:all}
+.login{margin-top:18px}
+.sin-sesion .tabbar,.sin-sesion .top-der{display:none}
+.login textarea{width:100%;min-height:84px;padding:12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:14px ui-monospace,Menlo,Consolas,monospace;resize:none}
+.login ol{margin:10px 0 14px 18px;padding:0;color:var(--text-2);font-size:14px;line-height:1.5}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .topbar h1{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:2px}
 .topbar .lema{font-size:12px;font-weight:550;letter-spacing:.04em;color:var(--muted);margin-top:2px}
@@ -325,7 +333,10 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
       <div class="lema">Show up. Lift. Repeat.</div>
     </div>
     <div class="top-der">
-      <button type="button" class="agua-chip" id="agua-chip" hidden aria-label="Registrar agua"></button>
+      <div class="top-fila">
+        <button type="button" class="app-chip" id="app-chip" hidden aria-label="App del teléfono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
+        <button type="button" class="agua-chip" id="agua-chip" hidden aria-label="Registrar agua"></button>
+      </div>
       <select class="user-select" id="user-select" hidden aria-label="Ver usuario"></select>
     </div>
   </header>
@@ -451,7 +462,16 @@ function ilustracion(nombre) {
 const API = 'https://splicing-revolt-utopia.ngrok-free.dev/webhook/coach-api';
 const TG = window.Telegram && window.Telegram.WebApp;
 const INIT = TG && TG.initData ? TG.initData : '';
+// Fuera de Telegram (app del teléfono / navegador): código personal que se genera en la Mini App (botón 📱)
+const NATIVA = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+let LLAVE = '';
+try {
+  const h = /[#&]llave=([\w.]+)/.exec(location.hash);
+  if (h) { localStorage.setItem('llaveApp', h[1]); history.replaceState(null, '', location.pathname + location.search); }
+  LLAVE = INIT ? '' : (localStorage.getItem('llaveApp') || '');
+} catch (e) {}
 const DEMO = !INIT && /[?&]demo\b/.test(location.search);
+const cred = () => INIT ? { initData: INIT } : { llave: LLAVE };
 
 const S = { tab:'hoy', usuarioId:null, cache:{}, progresoVista:'cuerpo', medida:'Peso kg', ejercicio:null, guiaFiltro:'Todos', guiaQ:'', abiertos:new Set(), charts:[] };
 
@@ -494,10 +514,11 @@ async function api(accion){
   else {
     let res;
     try {
-      res = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ initData: INIT, accion, usuarioId: S.usuarioId }) });
+      res = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ ...cred(), accion, usuarioId: S.usuarioId }) });
     } catch (e) { throw new Error('No hay conexión con el coach. Puede que el computador del servidor esté apagado; intenta más tarde.'); }
     try { r = await res.json(); } catch (e) { throw new Error('El servidor del coach no respondió bien (' + res.status + '). Intenta en un rato.'); }
   }
+  if (r && r.error === 'llave') { salirApp(); throw new Error(r.mensaje); }
   if (!r || !r.ok) throw new Error((r && r.mensaje) || 'Error de conexión');
   S.cache[key] = r;
   return r;
@@ -509,7 +530,7 @@ async function enviar(accion, datos){
   let res, r;
   try {
     // keepalive: la petición sigue aunque la app pase a segundo plano (bloquear el teléfono tras guardar)
-    res = await fetch(API, { method:'POST', keepalive: true, headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ initData: INIT, accion, usuarioId: S.usuarioId, datos }) });
+    res = await fetch(API, { method:'POST', keepalive: true, headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ ...cred(), accion, usuarioId: S.usuarioId, datos }) });
   } catch (e) { return { ok:false, mensaje:'Sin conexión con el coach. No se guardó; intenta de nuevo.' }; }
   try { r = await res.json(); } catch (e) { return { ok:false, mensaje:'El servidor no respondió bien (' + res.status + '). No se guardó.' }; }
   return r || { ok:false, mensaje:'Respuesta vacía.' };
@@ -1589,12 +1610,51 @@ function cerrarSheet(){
 }
 $('#sheet-bg').addEventListener('click', cerrarSheet);
 
+// ─── App del teléfono: código de acceso ──────────────────────────
+// En Telegram (botón 📱) se genera el código; en la app del teléfono se pega una vez y queda guardado.
+async function abrirLlave(){
+  $('#sheet-body').innerHTML = `<div class="eyebrow">App del teléfono</div><div class="h2" style="margin:2px 0 8px;font-size:22px">Tu código de acceso</div>
+    <p class="sub">Pégalo en la app Coach Fitness instalada en tu teléfono. Es personal: quien lo tenga ve y registra tus datos, no lo compartas.</p>
+    <div class="llave-box" id="llave-box">Generando…</div>
+    <button class="btn-primary" id="llave-copiar" disabled>Copiar código</button>`;
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+  let r;
+  try { r = await enviar('llave_app'); } catch (e) { r = null; }
+  if (!r || !r.ok || !r.llave) { $('#llave-box').textContent = (r && r.mensaje) || 'No se pudo generar el código. Intenta de nuevo.'; return; }
+  $('#llave-box').textContent = r.llave;
+  const b = $('#llave-copiar'); b.disabled = false;
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(r.llave); toast('Código copiado. Ábrelo en la app y pégalo.'); }
+    catch (e) { const rg = document.createRange(); rg.selectNodeContents($('#llave-box')); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); toast('Mantén presionado el código para copiarlo.'); }
+  };
+}
+function pantallaLlave(msg){
+  document.body.classList.add('sin-sesion');
+  $('#titulo').textContent = 'Bienvenido';
+  $('#view').innerHTML = `<div class="login">
+    ${msg ? `<div class="notice warn" style="margin-bottom:14px">${ICON.alert}<div>${esc(msg)}</div></div>` : ''}
+    <div class="h2" style="font-size:20px">Conecta tu cuenta</div>
+    <ol><li>Abre la Mini App del coach en Telegram.</li><li>Toca el botón 📱 de arriba y copia tu código.</li><li>Pégalo aquí. Solo se hace una vez.</li></ol>
+    <textarea id="llave-in" placeholder="ca1.123456789.abc…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn-primary" id="llave-ok">Entrar</button></div>`;
+  $('#llave-ok').addEventListener('click', async () => {
+    const v = $('#llave-in').value.trim().replace(/\s+/g, '');
+    if (!/^ca\w+\.\d+\.[0-9a-f]{40}$/.test(v)) { toast('Ese no parece un código válido. Cópialo completo.', 'err'); return; }
+    LLAVE = v; try { localStorage.setItem('llaveApp', v); } catch (e) {}
+    document.body.classList.remove('sin-sesion'); $('#titulo').textContent = TITULOS[S.tab];
+    iniciar();
+  });
+}
+function salirApp(){ LLAVE = ''; try { localStorage.removeItem('llaveApp'); } catch (e) {} }
+
 // ─── Inicio ──────────────────────────────────────────────────────
 async function iniciar(){
   if (TG) { TG.ready(); TG.expand(); TG.onEvent && TG.onEvent('themeChanged', () => { aplicarTema(); limpiarCharts(); render(); }); }
   aplicarTema();
   if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo-flag">DEMO</div>');
-  if (!INIT && !DEMO) { error('Abre esta app desde el botón del coach en Telegram.'); return; }
+  if (!INIT && !DEMO && !LLAVE) { pantallaLlave(); return; }
+  if (INIT || DEMO) { const b = $('#app-chip'); b.hidden = false; b.addEventListener('click', abrirLlave); }
   try {
     const r = await api('inicio');
     if (r.usuarios && r.usuarios.length) {
@@ -1603,7 +1663,7 @@ async function iniciar(){
       sel.hidden = false;
       sel.addEventListener('change', () => { S.usuarioId = sel.value || null; S.abiertos.clear(); render(); });
     }
-  } catch (e) { error(e.message); return; }
+  } catch (e) { if (!INIT && !DEMO && !LLAVE) pantallaLlave(e.message); else error(e.message); return; }
   render();
 }
 
@@ -1630,6 +1690,7 @@ async function demoEnviar(accion, d){
   if (accion === 'descanso_cancelar') { const a = DEMO_AVISOS[+String(d.id).slice(1) - 1]; if (a) a.estado = 'cancelado'; return { ok: true, cancelado: true }; }
   if (accion === 'registrar_medidas') { DEMO_MEDIDAS.push({ fecha: new Date().toISOString().slice(0, 10), ...d.medidas }); return { ok: true, mensaje: 'Medidas guardadas.' }; }
   if (accion === 'registrar_agua') { DEMO_AGUA.push(d.ml); return { ok: true, mensaje: '💧 +' + d.ml + ' ml', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
+  if (accion === 'llave_app') return { ok: true, llave: 'ca1.123456789.' + 'd3m0'.repeat(10) };
   if (accion === 'deshacer_agua') { const ml = DEMO_AGUA.pop() || 0; return { ok: true, mensaje: ml ? 'Quité ' + ml + ' ml.' : 'Hoy no hay agua registrada.', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
   return { ok: false, mensaje: 'Acción desconocida' };
 }

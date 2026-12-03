@@ -53,7 +53,9 @@ input,select{font:inherit;color:inherit}
 #app{max-width:520px;margin:0 auto;padding:0 16px calc(88px + env(safe-area-inset-bottom))}
 
 /* Barra superior */
-.topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid transparent;transition:border-color .2s}
+/* --sup: alto de la barra de estado en la app del teléfono (Android/iPhone dibujan la página debajo); en Telegram vale 0 */
+:root{--sup:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))}
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(14px + var(--sup)) 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid transparent;transition:border-color .2s}
 .topbar.scrolled{border-bottom-color:var(--border)}
 .top-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
 .agua-chip{display:flex;align-items:center;gap:7px;padding:6px 10px 6px 8px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;white-space:nowrap}
@@ -68,6 +70,7 @@ input,select{font:inherit;color:inherit}
 .agua-otro{display:flex;gap:8px;margin-top:10px}
 .agua-otro input{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:16px}
 .agua-otro .btn-ghost{padding:0 16px}
+.saludo{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:6px 2px 12px;color:var(--text)}
 .top-fila{display:flex;gap:6px;align-items:stretch}
 .app-chip[hidden]{display:none}
 .app-chip{display:flex;align-items:center;justify-content:center;width:32px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2)}
@@ -1079,6 +1082,15 @@ function renderHoy(r){
   const hechos = ej.filter(e => (e.hechas || []).length >= (e.series || 1)).length;
   const pct = ej.length ? Math.round(hechos / ej.length * 100) : 0;
   let html = '';
+  // Saludo con el nombre (solo en tu propia vista, no cuando el admin mira a otro usuario)
+  const nom = !S.usuarioId && r.usuario && r.usuario.nombre ? String(r.usuario.nombre).trim().split(/\s+/)[0] : '';
+  if (nom) {
+    const saludo = h.estado !== 'entreno' ? `¡Hola, ${esc(nom)}! Hoy toca recuperar: descansar también es progreso.`
+      : pct === 100 ? `¡Sesión completada, ${esc(nom)}! Buen trabajo 💪`
+      : hechos > 0 ? `¡Vamos, ${esc(nom)}! Llevas ${hechos} de ${ej.length}, sigue así.`
+      : `¡Listo para hoy, ${esc(nom)}! Vamos con todo 💪`;
+    html += `<div class="saludo">${saludo}</div>`;
+  }
 
   if (h.estado === 'entreno' || h.vistaPrevia) {
     const estadoPill = h.vistaPrevia ? '<span class="pill"><span class="dot"></span>Sin iniciar</span>' : pct === 100 ? '<span class="pill ok"><span class="dot"></span>Completada</span>' : '<span class="pill"><span class="dot"></span>En curso</span>';

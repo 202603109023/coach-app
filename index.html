@@ -403,6 +403,11 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 .candado-in svg{color:var(--text-2);margin-bottom:6px}
 .candado-in .btn-primary{margin-top:12px;min-width:200px}
 .candado-in .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font:inherit;font-size:13px;padding:6px}
+html,body{overscroll-behavior-y:contain}
+.ptr{position:fixed;left:50%;top:0;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--surface);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transform:translateY(-50px);opacity:0;pointer-events:none}
+.ptr.listo{color:var(--text)}
+.ptr.gira svg{animation:ptr-gira .8s linear infinite}
+@keyframes ptr-gira{to{transform:rotate(360deg)}}
 .demo-flag{position:fixed;top:8px;right:8px;z-index:50;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
 </style>
 </head>
@@ -708,6 +713,59 @@ async function desbloquear(){
       $('#cand-aj').addEventListener('click', () => BIO_TG.openSettings());
     } else msg.textContent = 'No se pudo verificar. Toca Desbloquear para intentarlo de nuevo.';
   } finally { _verificando = false; }
+}
+// ─── Deslizar hacia abajo para sincronizar ───────────────────────
+// Desde arriba del todo: envía lo pendiente sin señal, descarta lo guardado en memoria y vuelve a pedir la pestaña actual.
+// Si no hay conexión se queda con lo que ya mostraba.
+let _sincronizando = false;
+async function sincronizar(){
+  if (_sincronizando) return;
+  _sincronizando = true;
+  const previo = S.cache, tab = S.tab, y = window.scrollY;
+  try {
+    await vaciarCola();
+    S.cache = {};
+    await api({ checkin: 'hoy', hoy: 'hoy', comidas: 'comidas', progreso: 'progreso' }[tab] || 'guia');
+    if (S.tab === tab) { limpiarCharts(); await render(); window.scrollTo(0, y); }
+    revisarNoLeidos();
+    toast('✓ Datos al día');
+  } catch (e) {
+    S.cache = previo;
+    toast('Sin conexión: se muestran los últimos datos');
+  } finally { _sincronizando = false; }
+}
+function iniciarDeslizar(){
+  document.body.insertAdjacentHTML('beforeend', '<div class="ptr" id="ptr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></div>');
+  const ind = $('#ptr'), UMBRAL = 70;
+  let y0 = null, dist = 0;
+  const bloqueado = () => _sincronizando || _bloqueada || $('#sheet').classList.contains('on') || document.body.classList.contains('sin-sesion');
+  const pintar = (d, anim) => {
+    ind.style.transition = anim ? 'transform .2s, opacity .2s' : 'none';
+    ind.style.transform = `translateY(${Math.min(d, UMBRAL + 20) - 44}px) rotate(${d * 3}deg)`;
+    ind.style.opacity = Math.min(1, d / UMBRAL);
+    ind.classList.toggle('listo', d >= UMBRAL);
+  };
+  document.addEventListener('touchstart', ev => {
+    y0 = (window.scrollY <= 0 && ev.touches.length === 1 && !bloqueado()) ? ev.touches[0].clientY : null; dist = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', ev => {
+    if (y0 == null) return;
+    const dy = ev.touches[0].clientY - y0;
+    if (dy <= 0 || window.scrollY > 0) { if (dist) pintar(0, true); y0 = dy <= 0 ? y0 : null; dist = 0; return; }
+    dist = dy * 0.5;
+    if (ev.cancelable) ev.preventDefault(); // evita el rebote o el cierre de la vista mientras se tira
+    pintar(dist, false);
+  }, { passive: false });
+  document.addEventListener('touchend', async () => {
+    if (y0 == null) return;
+    y0 = null;
+    if (dist < UMBRAL) { pintar(0, true); dist = 0; return; }
+    dist = 0;
+    pintar(UMBRAL, true); ind.classList.add('gira');
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+    await sincronizar();
+    ind.classList.remove('gira'); pintar(0, true);
+  });
 }
 function iniciarBloqueo(){
   if (!BIO_NAT && !BIO_TG) return;
@@ -2631,6 +2689,9 @@ async function iniciar(){
   if (TG) { TG.ready(); TG.expand(); TG.onEvent && TG.onEvent('themeChanged', () => { aplicarTema(); limpiarCharts(); render(); }); }
   aplicarTema();
   iniciarBloqueo();
+  iniciarDeslizar();
+  // En Telegram, deslizar hacia abajo cierra la Mini App: se desactiva para que el gesto sincronice
+  if (TG && TG.disableVerticalSwipes && TG.isVersionAtLeast && TG.isVersionAtLeast('7.7')) { try { TG.disableVerticalSwipes(); } catch (e) {} }
   $('#tema-chip').addEventListener('click', abrirTema);
   if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo-flag">DEMO</div>');
   if (!INIT && !DEMO && !LLAVE) { pantallaLlave(); return; }

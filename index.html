@@ -70,10 +70,80 @@ input,select{font:inherit;color:inherit}
 .agua-otro{display:flex;gap:8px;margin-top:10px}
 .agua-otro input{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:16px}
 .agua-otro .btn-ghost{padding:0 16px}
+.ck-card{padding:6px 16px 14px}
+.ck-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--border);color:var(--text);background:none}
+.ck-row:first-of-type{border-top:0}
+.ck-row .ico{width:26px;text-align:center;font-size:17px;flex-shrink:0}
+.ck-row .lbl{flex:1;min-width:0;color:var(--text-2);font-size:14px}
+.ck-row .val{font-weight:650;font-size:15px;text-align:right}
+.ck-row .val.falta{color:var(--accent);font-weight:600;font-size:14px}
+.semaforo{margin-top:6px;padding:11px 13px;border-radius:12px;font-size:14px;line-height:1.4;background:var(--surface-2);color:var(--text-2)}
+.semaforo.ok{background:var(--ok-soft);color:var(--ok)}
+.semaforo.warn{background:var(--warn-soft);color:var(--warn)}
+.semaforo.bad{background:var(--danger-soft);color:var(--danger)}
+.ck-sec{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+.ck-q{font-size:14px;color:var(--text-2);margin-top:10px}
+.ck-in{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:16px;margin-top:6px}
+.entreno-btns{display:flex;gap:8px;margin-top:10px}
+.entreno-btns button{flex:1;padding:12px 8px;border-radius:11px;font-size:15px;font-weight:650;border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
+.entreno-btns button.si{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nut-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:14px;color:var(--text-2)}
+.nut-row b{font-size:17px;color:var(--text)}
+.nut-btns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px}
+.nut-btns button{padding:12px 4px;border-radius:11px;font-size:13.5px;white-space:nowrap;font-weight:650;border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
+.nut-btns button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.plato{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--border);color:var(--text);background:none}
+.plato:first-child{border-top:0}
+.plato .mom{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.plato .n{font-weight:600;margin-top:1px}
+.plato .m{font-size:13px;color:var(--text-2);margin-top:2px}
+.plato .ok{color:var(--ok);flex-shrink:0}
+.plato.hecho .n{color:var(--text-2)}
+.foto-prev{margin-top:10px;max-width:100%;max-height:220px;border-radius:12px;display:block}
+.pre{white-space:pre-wrap;font-size:14px;line-height:1.5;margin-top:10px}
+.receta{border:1px solid var(--border-strong);border-radius:12px;padding:12px 14px;margin-top:10px}
+.receta ul,.receta ol{margin:6px 0 0 18px;font-size:14px;color:var(--text-2)}
+.receta .acc{display:flex;gap:8px;margin-top:10px}
+.receta .acc button{flex:1}
 .saludo{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:6px 2px 12px;color:var(--text)}
 .top-fila{display:flex;gap:6px;align-items:stretch}
 .app-chip[hidden]{display:none}
 .app-chip{display:flex;align-items:center;justify-content:center;width:32px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text-2)}
+.app-chip{position:relative}
+.app-chip .badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--bad,#D9483B);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
+.app-chip .badge[hidden]{display:none}
+.cola-chip{width:auto;padding:0 8px;gap:4px;font-size:12px;font-weight:650;white-space:nowrap;flex-shrink:0}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 2px 12px;margin:0 -2px}
+.burbuja{max-width:84%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}
+.burbuja.coach{align-self:flex-start;background:var(--accent-soft);color:var(--text);border-bottom-left-radius:5px}
+.burbuja.yo{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:5px}
+.burbuja.pend{opacity:.6}
+.burbuja time{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.chat-dia{align-self:center;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+.chat-in{display:flex;gap:8px;align-items:flex-end;margin-top:6px}
+.chat-in textarea{flex:1;min-height:44px;max-height:130px;padding:11px 12px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:15px;resize:none}
+.chat-in button{flex-shrink:0;height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:15px}
+.chat-in button:disabled{opacity:.5}
+.gr-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
+.gr-n{width:96px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-bar{position:relative;flex:1;height:8px;border-radius:99px;background:var(--accent-soft)}
+.gr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--accent)}
+.gr-bar b{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--muted);opacity:.6}
+.gr-v{width:32px;text-align:right;font-weight:650}
+.gr-e{width:62px;font-size:12px;color:var(--muted);text-align:right}
+.gr-e.ok{color:var(--ok)}
+.fotos-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.foto-mini{position:relative;padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:3/4;background:var(--accent-soft)}
+.foto-mini img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-mini span{position:absolute;left:0;right:0;bottom:0;padding:3px 0;font-size:10.5px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.foto-grande{width:100%;max-height:62vh;object-fit:contain;border-radius:12px;background:var(--accent-soft);display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cmp-lado .select{margin-bottom:6px;font-size:13px;padding:8px 10px}
+.cmp-lado .foto-grande{aspect-ratio:3/4;object-fit:cover;max-height:none}
+.ia-txt{margin-top:8px;font-size:15px;line-height:1.5;white-space:pre-wrap;color:var(--text)}
+.ajuste{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.ajuste input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+.rec-hora{width:96px;padding:7px 8px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
 .llave-box{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;padding:12px;border-radius:11px;border:1px dashed var(--border-strong);background:var(--surface);margin:10px 0 0;user-select:all;-webkit-user-select:all}
 .login{margin-top:18px}
 .sin-sesion .tabbar,.sin-sesion .top-der{display:none}
@@ -315,7 +385,11 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 /* Navegación inferior */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 .tabbar-in{max-width:520px;margin:0 auto;display:flex}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:550}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:550;position:relative}
+.tab-dot{position:absolute;top:4px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--bad,#D9483B)}
+.tab-dot[hidden]{display:none}
+.ck-aviso{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:11px 14px;border-radius:14px;border:1px dashed var(--border-strong);background:var(--surface);color:var(--text);font-size:14px;text-align:left}
+.ck-aviso b{margin-left:auto;font-weight:650;white-space:nowrap}
 .tab.on{color:var(--text)}
 
 /* Estados */
@@ -324,6 +398,11 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 @keyframes sh{to{background-position:-200% 0}}
 .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
 .empty svg{margin-bottom:10px;color:var(--border-strong)}
+.candado{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.candado-in{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:300px}
+.candado-in svg{color:var(--text-2);margin-bottom:6px}
+.candado-in .btn-primary{margin-top:12px;min-width:200px}
+.candado-in .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font:inherit;font-size:13px;padding:6px}
 .demo-flag{position:fixed;top:8px;right:8px;z-index:50;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
 </style>
 </head>
@@ -338,6 +417,9 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
     <div class="top-der">
       <div class="top-fila">
         <button type="button" class="app-chip" id="app-chip" hidden aria-label="App del teléfono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
+        <button type="button" class="app-chip cola-chip" id="cola-chip" hidden aria-label="Registros pendientes de enviar"></button>
+        <button type="button" class="app-chip" id="msg-chip" hidden aria-label="Chat con tu Coach IA"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg><span class="badge" id="msg-badge" hidden></span></button>
+        <button type="button" class="app-chip" id="tema-chip" aria-label="Tema y pantalla"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
         <button type="button" class="agua-chip" id="agua-chip" hidden aria-label="Registrar agua"></button>
       </div>
       <select class="user-select" id="user-select" hidden aria-label="Ver usuario"></select>
@@ -353,6 +435,8 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 
 <nav class="tabbar"><div class="tabbar-in">
   <button class="tab on" data-tab="hoy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Hoy</button>
+  <button class="tab" data-tab="checkin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/><path d="M3.5 12h4l1.5-2.5 2.5 5 1.5-2.5h7.5"/></svg>Check-in<span class="tab-dot" id="ck-dot" hidden></span></button>
+  <button class="tab" data-tab="comidas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg>Comidas</button>
   <button class="tab" data-tab="progreso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Progreso</button>
   <button class="tab" data-tab="guia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Guía</button>
 </div></nav>
@@ -476,7 +560,7 @@ try {
 const DEMO = !INIT && /[?&]demo\b/.test(location.search);
 const cred = () => INIT ? { initData: INIT } : { llave: LLAVE };
 
-const S = { tab:'hoy', usuarioId:null, cache:{}, progresoVista:'cuerpo', medida:'Peso kg', ejercicio:null, guiaFiltro:'Todos', guiaQ:'', abiertos:new Set(), charts:[] };
+const S = { tab:'hoy', usuarioId:null, cache:{}, progresoVista:'semana', comidaVista:'hoy', medida:'Peso kg', ejercicio:null, guiaFiltro:'Todos', guiaQ:'', abiertos:new Set(), charts:[] };
 
 // ─── Utilidades ──────────────────────────────────────────────────
 const $ = s => document.querySelector(s);
@@ -502,11 +586,141 @@ const ICON = {
 };
 
 // ─── Tema (sigue a Telegram) ─────────────────────────────────────
+// Tema elegido en la app (botón ◐ del encabezado): 'auto' = igual que el teléfono (o Telegram), 'light' o 'dark'
+function temaGuardado(){ try { return localStorage.getItem('tema') || 'auto'; } catch (e) { return 'auto'; } }
 function aplicarTema(){
-  if (!INIT) return;   // fuera de Telegram manda el tema del sistema
-  if (TG.colorScheme) document.documentElement.dataset.theme = TG.colorScheme;
-  if (TG.setHeaderColor) { try { TG.setHeaderColor(css('--bg')); TG.setBackgroundColor(css('--bg')); } catch(e){} }
+  const t = temaGuardado(), root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.dataset.theme = t;
+  else if (INIT && TG.colorScheme) root.dataset.theme = TG.colorScheme;
+  else delete root.dataset.theme;   // sigue al sistema (prefers-color-scheme)
+  if (INIT && TG.setHeaderColor) { try { TG.setHeaderColor(css('--bg')); TG.setBackgroundColor(css('--bg')); } catch(e){} }
+  // App nativa: iconos de la barra de estado legibles sobre el fondo elegido
+  const SB = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.SystemBars : null;
+  if (SB && SB.setStyle) {
+    const oscuro = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    try { SB.setStyle({ style: t === 'auto' ? 'DEFAULT' : oscuro ? 'DARK' : 'LIGHT' }).catch(() => {}); } catch (e) {}
+  }
 }
+function abrirTema(){
+  const t = temaGuardado();
+  const op = [['auto', '📱 Automático', 'Igual que tu teléfono' + (INIT ? ' (o Telegram)' : '')], ['light', '☀️ Claro', 'Siempre claro'], ['dark', '🌙 Oscuro', 'Siempre oscuro']];
+  const body = abrirHoja(`<div class="eyebrow">Apariencia</div><div class="h2" style="margin:2px 0 12px;font-size:22px">Tema de la app</div>
+    ${op.map(([k, n, d]) => `<button type="button" class="alt-row${t === k ? ' on' : ''}" data-tema="${k}"><span style="flex:1"><div class="n">${n}</div><div class="sub">${d}</div></span>${t === k ? '<span class="pill ok">Activo</span>' : ''}</button>`).join('')}
+    <div class="eyebrow" style="margin-top:18px">Pantalla</div>
+    <label class="ajuste"><input type="checkbox" id="aj-pantalla" ${pantallaGuardada() ? 'checked' : ''} ${'wakeLock' in navigator ? '' : 'disabled'}>
+      <span><div class="n">🔆 Mantener encendida al entrenar</div><div class="sub">${'wakeLock' in navigator ? 'En la pestaña Hoy la pantalla no se apaga sola.' : 'Este navegador no lo permite.'}</div></span></label>
+    <div class="eyebrow" style="margin-top:18px">Recordatorios</div>
+    <button type="button" class="alt-row" id="aj-rec"><span style="flex:1"><div class="n">⏰ Recordatorios en el teléfono</div><div class="sub">${LN ? recordatoriosActivos() + ' activos · check-in, entreno, comidas' : 'Disponibles en la app de Android. En Telegram te los envía el bot.'}</div></span>${LN ? ICON.chev : ''}</button>
+    <div class="eyebrow" style="margin-top:18px">Privacidad</div>
+    <label class="ajuste"><input type="checkbox" id="aj-bloqueo" ${bloqueoGuardado() ? 'checked' : ''} ${BIO_NAT || BIO_TG ? '' : 'disabled'}>
+      <span><div class="n">🔒 Bloquear con huella o Face ID</div><div class="sub">${BIO_NAT || BIO_TG ? 'Se pide al abrir la app y al volver después de 1 minuto.' : 'Disponible en la app de Android y en Telegram actualizado.'}</div></span></label>`);
+  body.querySelector('#aj-bloqueo').addEventListener('change', async ev => {
+    const quiere = ev.target.checked;
+    ev.target.checked = !quiere; // no cambia hasta verificar a la persona (también para quitarlo)
+    const disp = await bioDisponible();
+    if (!disp) { toast('Primero registra una huella o Face ID en tu teléfono.'); return; }
+    if (!(await verificarBio(quiere ? 'Activar el bloqueo de la app' : 'Quitar el bloqueo de la app'))) { toast('No se pudo verificar. Inténtalo de nuevo.'); return; }
+    try { localStorage.setItem('bloqueo', quiere ? '1' : '0'); } catch (e) {}
+    ev.target.checked = quiere;
+    toast(quiere ? '🔒 Listo: se pedirá tu ' + disp + ' al abrir la app' : 'Bloqueo desactivado');
+  });
+  body.querySelector('#aj-rec').addEventListener('click', () => { if (LN) abrirRecordatorios(); else toast('En Telegram los recordatorios ya te llegan como mensajes del bot.'); });
+  body.querySelector('#aj-pantalla').addEventListener('change', ev => {
+    try { localStorage.setItem('pantalla', ev.target.checked ? '1' : '0'); } catch (e) {}
+    actualizarPantalla();
+    toast(ev.target.checked ? '🔆 La pantalla se mantendrá encendida en Hoy' : 'La pantalla vuelve a apagarse sola');
+  });
+  body.querySelectorAll('[data-tema]').forEach(b => b.addEventListener('click', () => {
+    try { localStorage.setItem('tema', b.dataset.tema); } catch (e) {}
+    aplicarTema(); cerrarSheet(); limpiarCharts(); render();
+  }));
+}
+// ─── Pantalla encendida (opcional) ───────────────────────────────
+// Solo en la pestaña Hoy y con la app visible; el sistema suelta el bloqueo al minimizar, así que se pide de nuevo al volver
+let _wake = null;
+function pantallaGuardada(){ try { return localStorage.getItem('pantalla') === '1'; } catch (e) { return false; } }
+async function actualizarPantalla(){
+  const quiere = pantallaGuardada() && S.tab === 'hoy' && document.visibilityState === 'visible' && 'wakeLock' in navigator;
+  if (quiere && !_wake) {
+    try { _wake = await navigator.wakeLock.request('screen'); _wake.addEventListener('release', () => { _wake = null; }); } catch (e) { _wake = null; }
+  } else if (!quiere && _wake) { try { await _wake.release(); } catch (e) {} _wake = null; }
+}
+
+// ─── Bloqueo con huella / Face ID (opcional) ─────────────────────
+// App de Android: plugin NativeBiometric · Telegram (iPhone/Android): BiometricManager. Se pide al abrir y al volver tras 1 minuto fuera.
+const BIO_NAT = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.NativeBiometric || null : null;
+const BIO_TG = !NATIVA && TG && TG.BiometricManager && TG.isVersionAtLeast && TG.isVersionAtLeast('7.2') ? TG.BiometricManager : null;
+const ICON_CANDADO = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>';
+let _bloqueada = false, _verificando = false, _ocultaDesde = 0;
+function bloqueoGuardado(){ try { return localStorage.getItem('bloqueo') === '1'; } catch (e) { return false; } }
+function bioTG(){
+  return new Promise(res => { if (BIO_TG.isInited) return res(BIO_TG); BIO_TG.init(() => res(BIO_TG)); setTimeout(() => res(BIO_TG), 3000); });
+}
+// Devuelve 'Face ID' / 'huella' si el teléfono tiene biometría registrada, o '' si no
+async function bioDisponible(){
+  try {
+    if (BIO_NAT) { const r = await BIO_NAT.isAvailable({ useFallback: false }); return r && r.isAvailable ? ([2, 4].includes(r.biometryType) ? 'reconocimiento facial' : 'huella') : ''; }
+    if (BIO_TG) { const b = await bioTG(); return b.isBiometricAvailable ? (b.biometricType === 'face' ? 'Face ID' : 'huella') : ''; }
+  } catch (e) {}
+  return '';
+}
+function tgSinPermiso(){ return BIO_TG && BIO_TG.isInited && BIO_TG.isAccessRequested && !BIO_TG.isAccessGranted; }
+async function verificarBio(razon){
+  if (BIO_NAT) {
+    try { await BIO_NAT.verifyIdentity({ reason: razon, title: 'Coach Fitness', subtitle: razon, negativeButtonText: 'Cancelar', maxAttempts: 5 }); return true; } catch (e) { return false; }
+  }
+  if (BIO_TG) {
+    const b = await bioTG();
+    if (!b.isAccessGranted) {
+      if (b.isAccessRequested) return false; // ya lo negó una vez: solo se reactiva desde los ajustes de Telegram
+      const ok = await new Promise(res => b.requestAccess({ reason: 'Para proteger tus fotos y tus datos' }, res));
+      if (!ok) return false;
+    }
+    return new Promise(res => b.authenticate({ reason: razon }, ok => res(!!ok)));
+  }
+  return false;
+}
+function mostrarCandado(){
+  if (_bloqueada) return;
+  _bloqueada = true;
+  document.body.insertAdjacentHTML('beforeend', `<div class="candado" id="candado" role="dialog" aria-modal="true" aria-label="App bloqueada"><div class="candado-in">
+    ${ICON_CANDADO}<div class="h2" style="font-size:22px">Coach Fitness</div>
+    <div class="sub">Bloqueada para proteger tus fotos y tus datos.</div>
+    <button type="button" class="btn-primary" id="cand-btn">Desbloquear</button>
+    <div class="sub" id="cand-msg" aria-live="polite"></div></div></div>`);
+  $('#cand-btn').addEventListener('click', desbloquear);
+}
+function quitarCandado(){ _bloqueada = false; const c = $('#candado'); if (c) c.remove(); }
+async function desbloquear(){
+  if (_verificando) return;
+  _verificando = true;
+  const msg = $('#cand-msg');
+  try {
+    if (!(await bioDisponible())) {
+      // El teléfono ya no tiene huella/Face ID registrada: no se deja a la persona fuera de su propia app
+      try { localStorage.setItem('bloqueo', '0'); } catch (e) {}
+      quitarCandado(); toast('Tu teléfono ya no tiene huella ni Face ID: quité el bloqueo.');
+      return;
+    }
+    if (await verificarBio('Desbloquear Coach Fitness')) { quitarCandado(); return; }
+    if (tgSinPermiso()) {
+      msg.innerHTML = 'Telegram no tiene permiso para usar tu Face ID o huella.<br><button type="button" class="lnk" id="cand-aj">Abrir ajustes</button>';
+      $('#cand-aj').addEventListener('click', () => BIO_TG.openSettings());
+    } else msg.textContent = 'No se pudo verificar. Toca Desbloquear para intentarlo de nuevo.';
+  } finally { _verificando = false; }
+}
+function iniciarBloqueo(){
+  if (!BIO_NAT && !BIO_TG) return;
+  if (bloqueoGuardado()) { mostrarCandado(); desbloquear(); }
+  document.addEventListener('visibilitychange', () => {
+    if (!bloqueoGuardado()) return;
+    if (document.visibilityState === 'hidden') _ocultaDesde = Date.now();
+    else if (_ocultaDesde && Date.now() - _ocultaDesde > 60000) { _ocultaDesde = 0; mostrarCandado(); desbloquear(); }
+  });
+}
+
+// En automático, si el teléfono cambia de claro a oscuro, se repintan los gráficos con los colores nuevos
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (temaGuardado() === 'auto') { aplicarTema(); limpiarCharts(); render(); } }); } catch (e) {}
 
 // ─── Datos ───────────────────────────────────────────────────────
 async function api(accion){
@@ -523,19 +737,71 @@ async function api(accion){
   }
   if (r && r.error === 'llave') { salirApp(); throw new Error(r.mensaje); }
   if (!r || !r.ok) throw new Error((r && r.mensaje) || 'Error de conexión');
+  if (typeof r.noLeidos === 'number') pintarNoLeidos(r.noLeidos);
   S.cache[key] = r;
   return r;
 }
 
+// ─── Cola sin señal ──────────────────────────────────────────────
+// Si no hay conexión, estos registros quedan guardados en el teléfono y se envían solos al volver la señal (en orden)
+const COLA_OK = ['registrar_serie', 'registrar_agua', 'checkin', 'registrar_medidas', 'enviar_mensaje'];
+function colaLeer(){ try { return JSON.parse(localStorage.getItem('colaEnvios') || '[]'); } catch (e) { return []; } }
+function colaGuardar(c){ try { localStorage.setItem('colaEnvios', JSON.stringify(c)); } catch (e) {} pintarCola(); }
+function pintarCola(){
+  const b = $('#cola-chip'); if (!b) return;
+  const n = colaLeer().length;
+  b.hidden = !n; b.textContent = '📶 ' + n;
+}
+let _vaciando = false;
+async function vaciarCola(){
+  if (_vaciando || DEMO || !colaLeer().length) return;
+  _vaciando = true;
+  let enviados = 0;
+  try {
+    while (colaLeer().length) {
+      const [x] = colaLeer();
+      let r;
+      try {
+        const res = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ ...cred(), accion: x.accion, usuarioId: x.usuarioId, datos: x.datos }) });
+        r = await res.json().catch(() => null);
+        if (!r) break;              // servidor caído: se reintenta más tarde
+      } catch (e) { break; }        // sigue sin señal
+      colaGuardar(colaLeer().slice(1));
+      enviados++;
+      if (r && !r.ok) toast('No se pudo guardar un registro pendiente: ' + (r.mensaje || 'error'), 'err');
+    }
+  } finally { _vaciando = false; }
+  if (enviados) {
+    toast('📶 Conexión de vuelta: ' + enviados + (enviados === 1 ? ' registro enviado' : ' registros enviados'));
+    invalidar('progreso', 'comidas', 'mensajes');
+    if (S.tab === 'hoy') sincronizarHoy(); else invalidar('hoy');
+  }
+}
+window.addEventListener('online', () => setTimeout(vaciarCola, 1500));
+
 // Registros (sin caché): la API verifica la firma y el Motor guarda con la lógica del bot
 async function enviar(accion, datos){
   if (DEMO) return demoEnviar(accion, datos);
+  if (COLA_OK.includes(accion) && colaLeer().length) await vaciarCola();   // primero lo pendiente, para no desordenar series
   let res, r;
   try {
     // keepalive: la petición sigue aunque la app pase a segundo plano (bloquear el teléfono tras guardar)
     res = await fetch(API, { method:'POST', keepalive: true, headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ ...cred(), accion, usuarioId: S.usuarioId, datos }) });
-  } catch (e) { return { ok:false, mensaje:'Sin conexión con el coach. No se guardó; intenta de nuevo.' }; }
-  try { r = await res.json(); } catch (e) { return { ok:false, mensaje:'El servidor no respondió bien (' + res.status + '). No se guardó.' }; }
+  } catch (e) {
+    if (COLA_OK.includes(accion)) {
+      colaGuardar(colaLeer().concat([{ accion, usuarioId: S.usuarioId, datos, t: Date.now() }]));
+      return { ok:true, pendiente:true, mensaje:'📶 Sin señal: quedó guardado en el teléfono y se enviará solo al volver la conexión.' };
+    }
+    return { ok:false, mensaje:'Sin conexión con el coach. No se guardó; intenta de nuevo.' };
+  }
+  try { r = await res.json(); } catch (e) {
+    // Servidor del coach apagado (ngrok responde con su propia página): también se guarda para después
+    if (COLA_OK.includes(accion)) {
+      colaGuardar(colaLeer().concat([{ accion, usuarioId: S.usuarioId, datos, t: Date.now() }]));
+      return { ok:true, pendiente:true, mensaje:'📶 El coach no responde ahora: quedó guardado en el teléfono y se enviará solo.' };
+    }
+    return { ok:false, mensaje:'El servidor no respondió bien (' + res.status + '). No se guardó.' };
+  }
   return r || { ok:false, mensaje:'Respuesta vacía.' };
 }
 function invalidar(...acciones){ Object.keys(S.cache).forEach(k => { if (acciones.some(a => k.startsWith(a + ':'))) delete S.cache[k]; }); }
@@ -547,13 +813,14 @@ function toast(msg, tipo){
 function vibrar(tipo){ try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred(tipo); } catch (e) {} }
 
 // ─── Navegación ──────────────────────────────────────────────────
-const TITULOS = { hoy:'Hoy', progreso:'Progreso', guia:'Guía de ejercicios' };
+const TITULOS = { hoy:'Hoy', checkin:'Check-in', comidas:'Comidas', progreso:'Progreso', guia:'Guía de ejercicios' };
 function irA(tab){
   S.tab = tab;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#titulo').textContent = TITULOS[tab];
   window.scrollTo(0, 0);
   render();
+  actualizarPantalla();
 }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { if (TG && TG.HapticFeedback) TG.HapticFeedback.selectionChanged(); irA(b.dataset.tab); }));
 window.addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', scrollY > 4), { passive:true });
@@ -567,6 +834,8 @@ async function render(){
   const tab = S.tab;
   try {
     if (tab === 'hoy') renderHoy(await api('hoy'));
+    else if (tab === 'checkin') renderCheckin(await api('hoy'));
+    else if (tab === 'comidas') renderComidas(await api('comidas'));
     else if (tab === 'progreso') renderProgreso(await api('progreso'));
     else renderGuia(await api('guia'));
   } catch (e) { if (S.tab === tab) error(e.message); }
@@ -599,7 +868,8 @@ let TIMER = null;
 const TM = { int: null, audio: null, lock: null, deb: null, cierre: null };
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function avisoTg(v){
-  try { if (v !== undefined) localStorage.setItem('avisoTg', v ? '1' : '0'); return localStorage.getItem('avisoTg') !== '0'; } catch (e) { return v !== undefined ? v : true; }
+  // En la app del teléfono avisa la alarma nativa: el mensaje de Telegram queda apagado salvo que se active
+  try { if (v !== undefined) localStorage.setItem('avisoTg', v ? '1' : '0'); const g = localStorage.getItem('avisoTg'); return g === null ? !NATIVA : g !== '0'; } catch (e) { return v !== undefined ? v : !NATIVA; }
 }
 function guardarTimer(){ try { TIMER ? localStorage.setItem('timer', JSON.stringify(TIMER)) : localStorage.removeItem('timer'); } catch (e) {} }
 // El sonido solo se puede preparar con un toque del usuario (por eso se llama al tocar Guardar o Iniciar)
@@ -741,17 +1011,136 @@ function programarAvisoBot(espera = 1500){
   };
   if (espera > 0) TM.deb = setTimeout(fn, espera); else fn();
 }
+// ---- Recordatorios diarios (solo app nativa): notificaciones locales repetidas a la hora elegida ----
+const RECORDATORIOS = [
+  { id: 8001, k: 'ck_man', n: '😴 Check-in de la mañana', h: '07:30', t: 'Buenos días ☀️', b: '¿Cómo dormiste? Anota tu check-in en 10 segundos.', tab: 'checkin' },
+  { id: 8002, k: 'entreno', n: '💪 Hora de entrenar', h: '18:00', t: 'Hora de entrenar 💪', b: 'Tu sesión de hoy te espera en la app.', tab: 'hoy' },
+  { id: 8003, k: 'comidas', n: '🍽️ Registrar comidas', h: '14:00', t: '¿Ya almorzaste? 🍽️', b: 'Saca una foto a tu plato y la IA calcula la proteína.', tab: 'comidas' },
+  { id: 8004, k: 'agua', n: '💧 Tomar agua', h: '11:00', t: 'Un vaso de agua 💧', b: 'Anota el agua de hoy con un toque.', tab: 'hoy' },
+  { id: 8005, k: 'ck_noche', n: '🌙 Check-in de la noche', h: '21:30', t: 'Cierre del día 🌙', b: '¿Cómo estuvo tu energía y estrés hoy?', tab: 'checkin' },
+];
+function recLeer(){ try { return JSON.parse(localStorage.getItem('recordatorios') || '{}'); } catch (e) { return {}; } }
+function recordatoriosActivos(){ const c = recLeer(); return RECORDATORIOS.filter(r => c[r.k] && c[r.k].on).length; }
+async function aplicarRecordatorios(){
+  if (!LN) return false;
+  const c = recLeer();
+  try {
+    let p = await LN.checkPermissions();
+    if (p.display !== 'granted' && RECORDATORIOS.some(r => c[r.k] && c[r.k].on)) p = await LN.requestPermissions();
+    await LN.cancel({ notifications: RECORDATORIOS.map(r => ({ id: r.id })) });
+    if (p.display !== 'granted') return !RECORDATORIOS.some(r => c[r.k] && c[r.k].on);
+    await LN.createChannel({ id: 'recordatorios', name: 'Recordatorios', description: 'Recordatorios diarios que eliges en la app', importance: 4, visibility: 1, vibration: true });
+    const lista = RECORDATORIOS.filter(r => c[r.k] && c[r.k].on).map(r => {
+      const [hh, mm] = String(c[r.k].h || r.h).split(':').map(Number);
+      return { id: r.id, title: r.t, body: r.b, channelId: 'recordatorios', smallIcon: 'ic_stat_coach', iconColor: '#D9AE4A', autoCancel: true,
+        extra: { tab: r.tab }, schedule: { on: { hour: hh, minute: mm }, repeats: true, allowWhileIdle: true } };
+    });
+    if (lista.length) await LN.schedule({ notifications: lista });
+    return true;
+  } catch (e) { return false; }
+}
+function abrirRecordatorios(){
+  const c = recLeer();
+  const body = abrirHoja(`<div class="eyebrow">Ajustes</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Recordatorios</div>
+    <p class="sub">Llegan como notificación del teléfono todos los días a la hora que elijas. Los mensajes del bot en Telegram siguen igual.</p>
+    ${RECORDATORIOS.map(r => { const v = c[r.k] || {}; return `<label class="ajuste"><input type="checkbox" data-rk="${r.k}" ${v.on ? 'checked' : ''}><span style="flex:1"><div class="n">${r.n}</div></span><input type="time" class="rec-hora" data-rh="${r.k}" value="${esc(v.h || r.h)}"></label>`; }).join('')}
+    <button class="btn-primary" id="rec-ok" style="margin-top:14px">Guardar</button>`);
+  body.querySelector('#rec-ok').addEventListener('click', async ev => {
+    const nuevo = {};
+    for (const r of RECORDATORIOS) nuevo[r.k] = { on: body.querySelector(`[data-rk="${r.k}"]`).checked, h: body.querySelector(`[data-rh="${r.k}"]`).value || r.h };
+    try { localStorage.setItem('recordatorios', JSON.stringify(nuevo)); } catch (e) {}
+    const b = ev.currentTarget; b.disabled = true;
+    const ok = await aplicarRecordatorios();
+    b.disabled = false;
+    if (!ok) { toast('Activa las notificaciones de Coach Fitness en los ajustes del teléfono para recibir los recordatorios.', 'err'); return; }
+    cerrarSheet(); toast(recordatoriosActivos() ? '⏰ ' + recordatoriosActivos() + ' recordatorio(s) programado(s)' : 'Recordatorios desactivados');
+  });
+}
+// ---- Notificaciones push (Firebase): mensajes del coach aunque la app esté cerrada ----
+const PN = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.PushNotifications : null;
+async function activarPush(){
+  if (!PN || DEMO || S.usuarioId) return;
+  try {
+    let p = await PN.checkPermissions();
+    if (p.receive === 'prompt' || p.receive === 'prompt-with-rationale') p = await PN.requestPermissions();
+    if (p.receive !== 'granted') return;
+    await PN.createChannel({ id: 'avisos', name: 'Mensajes del coach', description: 'Mensajes de tu Coach IA y avisos importantes', importance: 4, visibility: 1, vibration: true }).catch(() => {});
+    if (!activarPush._ok) {
+      activarPush._ok = true;
+      PN.addListener('registration', async t => {
+        const tok = t && t.value; if (!tok) return;
+        let prev = ''; try { prev = localStorage.getItem('pushToken') || ''; } catch (e) {}
+        if (tok === prev) return;
+        const r = await enviar('registrar_push', { token: tok });
+        if (r && r.ok) { try { localStorage.setItem('pushToken', tok); } catch (e) {} }
+      });
+      PN.addListener('pushNotificationActionPerformed', ev => {
+        const tab = ev && ev.notification && ev.notification.data && ev.notification.data.tab;
+        if (tab === 'chat') abrirMensajes(); else if (tab && TITULOS[tab]) irA(tab);
+      });
+      // Con la app abierta: aviso dentro de la app y contador de no leídos
+      PN.addListener('pushNotificationReceived', n => { toast('💬 ' + ((n && n.body) || 'Nuevo mensaje').slice(0, 120)); revisarNoLeidos(); });
+    }
+    await PN.register();
+  } catch (e) {}
+}
+// Al tocar un recordatorio se abre la pestaña que corresponde
+try { if (LN && LN.addListener) LN.addListener('localNotificationActionPerformed', ev => { const t = ev && ev.notification && ev.notification.extra && ev.notification.extra.tab; if (t && TITULOS[t]) irA(t); }); } catch (e) {}
+
+// ---- Alarma nativa (solo en la app del teléfono) ----
+// Se programa en el sistema como la alarma de un reloj (plugin propio AlarmaDescanso → setAlarmClock):
+// llega como notificación con sonido y vibración aunque la app esté en segundo plano o el teléfono bloqueado.
+// LocalNotifications solo se usa para pedir el permiso de notificaciones. Con alarma nativa la página no
+// toca su propia alarma al final (sonaría doble); los pitidos 3-2-1 sí.
+const LN = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+const AD = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.AlarmaDescanso : null;
+const ALARMA_ID = 7001, CANAL = 'descanso';
+async function prepararAlarmaNativa(){
+  if (!LN) return false;
+  if (TM.lnListo) return true;
+  try {
+    let p = await LN.checkPermissions();
+    if (p.display !== 'granted') p = await LN.requestPermissions();
+    if (p.display !== 'granted') { toast('Activa las notificaciones de Coach Fitness para que la alarma suene con el teléfono bloqueado.', 'err'); return false; }
+    await LN.createChannel({ id: CANAL, name: 'Fin del descanso', description: 'Alarma cuando termina el descanso entre series',
+      importance: 5, visibility: 1, vibration: true, sound: 'alarma_descanso.wav' });
+    TM.lnListo = true; return true;
+  } catch (e) { return false; }
+}
+async function alarmaNativaEn(fin, titulo, cuerpo, id = ALARMA_ID){
+  if (!(await prepararAlarmaNativa())) return false;
+  try {
+    if (AD) { await AD.programar({ at: Math.round(fin), id, titulo, cuerpo }); return true; }
+    await LN.cancel({ notifications: [{ id }] });
+    await LN.schedule({ notifications: [{ id, title: titulo, body: cuerpo, channelId: CANAL, sound: 'alarma_descanso.wav',
+      smallIcon: 'ic_stat_coach', iconColor: '#D9AE4A', schedule: { at: new Date(fin), allowWhileIdle: true }, autoCancel: true }] });
+    return true;
+  } catch (e) { return false; }
+}
+async function programarAlarmaNativa(){
+  if (!LN || !TIMER || TIMER.modo !== 'descanso' || TIMER.sonado) return;
+  const yo = TIMER, fin = yo.fin;
+  if (!(await prepararAlarmaNativa()) || TIMER !== yo || yo.fin !== fin) return;
+  const ok = await alarmaNativaEn(fin, '⏱️ ¡Descanso terminado!', yo.texto ? yo.texto + ' 💪' : 'A la siguiente serie 💪');
+  if (TIMER === yo) { yo.nativa = ok; guardarTimer(); }   // si falló, al final suena la alarma de la página
+  if (TIMER !== yo || yo.fin !== fin) programarAlarmaNativa();   // cambió mientras se programaba
+}
+function cancelarAlarmaNativa(){
+  if (!LN) return;
+  if (TIMER) TIMER.nativa = false;
+  try { (AD ? AD.cancelar({ id: ALARMA_ID }) : LN.cancel({ notifications: [{ id: ALARMA_ID }] })).catch(() => {}); } catch (e) {}
+}
 // ---- Descanso ----
 function iniciarDescanso(seg, texto){
-  cancelarAvisoBot();
+  cancelarAvisoBot(); cancelarAlarmaNativa();
   TIMER = { modo: 'descanso', fin: Date.now() + seg * 1000, total: seg, texto: texto || '' };
-  guardarTimer(); pintarTimer(); programarAvisoBot(0);
+  guardarTimer(); pintarTimer(); programarAvisoBot(0); programarAlarmaNativa();
 }
 function ajustarDescanso(d){
   if (!TIMER || TIMER.modo !== 'descanso' || TIMER.sonado) return;
   TIMER.fin = Math.max(Date.now() + 5000, TIMER.fin + d * 1000);
   TIMER.total = Math.max(5, TIMER.total + d);
-  cancelarAvisoBot(); guardarTimer(); tickTimer(); programarAvisoBot();
+  cancelarAvisoBot(); guardarTimer(); tickTimer(); programarAvisoBot(); programarAlarmaNativa();
 }
 // ---- Trabajo (por tiempo): 3-2-1, cuenta regresiva del objetivo y luego tiempo extra ----
 function iniciarTrabajo(i){
@@ -779,6 +1168,7 @@ function terminarTrabajo(){
 }
 function cerrarTimer(){
   cancelarAvisoBot(); clearTimeout(TM.cierre);
+  if (TIMER && TIMER.modo === 'descanso' && !TIMER.sonado) cancelarAlarmaNativa();
   TIMER = null; guardarTimer(); pintarTimer();
 }
 // ---- Pantalla ----
@@ -816,7 +1206,8 @@ function tickTimer(){
     if (!TIMER.sonado) {
       TIMER.sonado = true; TIMER.espera = null; guardarTimer();
       // Si el aviso llega mucho después (la app estuvo en segundo plano), no suena de golpe
-      if (ahora - TIMER.fin < 15000) alertaFin();
+      // Con alarma nativa ya suena la notificación del sistema (sonido + vibración): no repetir
+      if (ahora - TIMER.fin < 15000 && !TIMER.nativa) alertaFin();
       el.classList.add('fin');
       set('tm-lbl', '¡Descanso terminado!'); set('tm-t', '0:00'); $('#tm-bar').style.width = '100%';
       $('#tm-btns').innerHTML = '<button type="button" class="main" data-tm="cerrar">¡Vamos!</button>';
@@ -849,6 +1240,11 @@ $('#timer').addEventListener('click', ev => {
   if (a === '-15' || a === '+15') ajustarDescanso(+a);
   else if (a === 'saltar' || a === 'cerrar' || a === 'cancelar') cerrarTimer();
   else if (a === 'terminar') terminarTrabajo();
+  else if (a === 'probar' && LN) {
+    // App del teléfono: prueba real de la alarma con la pantalla bloqueada
+    alarmaNativaEn(Date.now() + 8000, '⏱️ Prueba de alarma', 'Así te avisa el fin del descanso, aunque el teléfono esté bloqueado.', ALARMA_ID + 1)
+      .then(ok => toast(ok ? '🔒 Bloquea el teléfono ahora: en 8 segundos suena la alarma.' : 'No pude programar la alarma: revisa que las notificaciones de la app estén activadas.', ok ? '' : 'err'));
+  }
   else if (a === 'probar') { prepararAudio(); setTimeout(alarma, 150); toast('Así suena el fin del descanso. Si no lo oyes, sube el volumen del teléfono' + (modoMusica() ? ' o quita el modo silencio.' : '.')); }
   else if (a === 'musica') {
     const on = !modoMusica(); modoMusica(on);
@@ -1071,6 +1467,157 @@ function abrirPlan(dia){
   if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
 }
 
+// ─── CHECK-IN DEL DÍA ────────────────────────────────────────────
+// Mismos datos que preguntan los botones del bot (sueño 05:40, energía/estrés 21:00, pasos y FC por mensaje).
+// Se guardan en el check-in de hoy en Notion; si ya están respondidos aquí, el bot no los vuelve a preguntar.
+const vacio = v => v === null || v === undefined;
+function ckPendiente(c){
+  const h = new Date().getHours();
+  return (h < 14 && vacio(c.sueno)) || (h >= 19 && (vacio(c.energia) || vacio(c.estres)));
+}
+function pintarCkDot(c){ const d = $('#ck-dot'); if (d) d.hidden = !(c && ckPendiente(c) && !S.usuarioId); }
+// Pestaña Check-in: usa los mismos datos de "hoy" (sin pedir nada extra)
+function renderCheckin(r){
+  const c = r.hoy && r.hoy.checkin;
+  $('#fecha').textContent = fechaLarga(r.hoy.fecha);
+  pintarCkDot(c);
+  if (!c) { $('#view').innerHTML = `<section class="card" style="text-align:center;padding:28px 20px"><p class="sub">El check-in no está disponible para este perfil.</p></section>`; return; }
+  $('#view').innerHTML = `<p class="sub" style="margin:4px 2px 0">${S.usuarioId ? 'Check-in de hoy de este usuario.' : 'Cómo dormiste, cómo amaneció tu cuerpo y cómo cerraste el día. Con esto ajusto la intensidad del entrenamiento.'}</p>` + htmlCheckin(c)
+    + (S.usuarioId ? '' : `<button class="btn-primary" style="margin-top:14px" data-ck>${ckPendiente(c) ? 'Hacer check-in' : 'Editar check-in'}</button>`);
+  $('#view').querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', abrirCheckin));
+}
+function claseSemaforo(t){ return /^🔴/.test(t) ? 'bad' : /^🟡/.test(t) ? 'warn' : /^🟢/.test(t) ? 'ok' : ''; }
+function htmlCheckin(c){
+  const editable = !S.usuarioId;
+  const fila = (ico, lbl, val) => `<${editable ? 'button type="button" data-ck' : 'div'} class="ck-row"><span class="ico">${ico}</span><span class="lbl">${lbl}</span>${
+    vacio(val) ? `<span class="val falta">${editable ? 'Anotar' : '—'}</span>` : `<span class="val num">${val}</span>`}</${editable ? 'button' : 'div'}>`;
+  const pasos = !vacio(c.pasos) ? fmt(c.pasos, 0) + ' / ' + fmt(c.metaPasos, 0) + (c.pasos >= c.metaPasos ? ' ✅' : '') : null;
+  const noche = vacio(c.energia) && vacio(c.estres) ? null : 'Energía ' + (c.energia ?? '—') + '/5 · Estrés ' + (c.estres ?? '—') + '/5';
+  const sem = c.suenoSemana ? `Esta semana ${fmt(c.suenoSemana.prom, 1)} h por noche (meta ${fmt(c.metaSueno)} h)` : '';
+  return `<div class="section-title">Check-in de hoy</div><section class="card ck-card">
+    ${fila('😴', 'Sueño de anoche' + (sem ? `<div class="sub">${sem}</div>` : ''), vacio(c.sueno) ? null : fmt(c.sueno) + ' h')}
+    ${fila('💪', 'Dolor muscular', vacio(c.dolor) ? null : c.dolor + '/5')}
+    ${fila('❤️', 'FC en reposo' + (c.fcBase ? `<div class="sub">Tu promedio: ${fmt(c.fcBase, 0)} lpm</div>` : ''), vacio(c.fc) ? null : fmt(c.fc, 0) + ' lpm')}
+    ${fila('👣', 'Pasos de hoy' + (vacio(c.pasos) && !vacio(c.pasosAyer) ? `<div class="sub">Ayer: ${fmt(c.pasosAyer, 0)}</div>` : ''), pasos)}
+    ${fila('🌙', 'Energía y estrés', noche)}
+    ${c.semaforo ? `<div class="semaforo ${claseSemaforo(c.semaforo)}">${esc(c.semaforo)}</div>` : ''}
+  </section>`;
+}
+function abrirCheckin(){
+  const cache = S.cache['hoy:' + (S.usuarioId || 'yo')]; if (!cache || !cache.hoy.checkin) return;
+  const c = cache.hoy.checkin;
+  const chips = (campo, vals, actual, etiqueta, mol) => `<div class="chips-sm${mol ? ' mol' : ''}" data-ckc="${campo}">${vals.map(v =>
+    `<button type="button" data-v="${v}" class="${actual === v ? 'on' : ''}${mol ? (v <= 2 ? ' v-ok' : v === 3 ? ' v-mid' : ' v-bad') : ''}">${etiqueta(v)}</button>`).join('')}</div>`;
+  const SUENO = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
+  $('#sheet-body').innerHTML = `<div class="eyebrow">Check-in de hoy</div><div class="h2" style="margin:2px 0 4px;font-size:22px">¿Cómo estás hoy?</div>
+    <p class="sub">Anota solo lo que tengas. Queda en tu tema Progreso de Telegram y el coach ajusta el semáforo del día.</p>
+    <div class="ck-sec">Mañana</div>
+    <div class="ck-q">😴 ¿Cuántas horas dormiste anoche?</div>${chips('sueno', SUENO, c.sueno, v => (v === 9.5 ? '9+' : fmt(v)) + ' h')}
+    <div class="ck-q">💪 ¿Cómo amanecieron los músculos? <span class="sub">1 sin dolor · 5 muy adoloridos</span></div>${chips('dolor', [1, 2, 3, 4, 5], c.dolor, v => v, true)}
+    <div class="ck-q">❤️ FC en reposo (de tu reloj, al despertar)</div>
+    <input class="ck-in" data-ckn="fc" type="number" inputmode="numeric" min="30" max="130" placeholder="lpm, por ejemplo 58" value="${c.fc ?? ''}">
+    <div class="ck-sec">Pasos</div>
+    <div class="seg" data-ckp><button type="button" data-d="hoy" class="on">Hoy</button><button type="button" data-d="ayer">Ayer</button></div>
+    <input class="ck-in" data-ckn="pasos" type="number" inputmode="numeric" min="0" max="100000" placeholder="Pasos de hoy (meta ${fmt(c.metaPasos, 0)})" value="${c.pasos ?? ''}">
+    <div class="ck-sec">Noche</div>
+    <div class="ck-q">🔋 ¿Tu energía hoy? <span class="sub">1 muy baja · 5 excelente</span></div>${chips('energia', [1, 2, 3, 4, 5], c.energia, v => v)}
+    <div class="ck-q">😮‍💨 ¿Tu nivel de estrés? <span class="sub">1 nada · 5 mucho</span></div>${chips('estres', [1, 2, 3, 4, 5], c.estres, v => v)}
+    <button class="btn-primary" id="ck-guardar">Guardar</button>`;
+  const body = $('#sheet-body');
+  body.querySelectorAll('[data-ckc] button').forEach(b => b.addEventListener('click', () => {
+    const on = b.classList.contains('on');
+    b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    if (!on) b.classList.add('on');
+  }));
+  let ayer = false;
+  const inPasos = body.querySelector('[data-ckn="pasos"]');
+  body.querySelectorAll('[data-ckp] button').forEach(b => b.addEventListener('click', () => {
+    ayer = b.dataset.d === 'ayer';
+    body.querySelectorAll('[data-ckp] button').forEach(x => x.classList.toggle('on', x === b));
+    inPasos.value = (ayer ? c.pasosAyer : c.pasos) ?? '';
+    inPasos.placeholder = 'Pasos de ' + (ayer ? 'ayer' : 'hoy') + ' (meta ' + fmt(c.metaPasos, 0) + ')';
+  }));
+  $('#ck-guardar').addEventListener('click', () => guardarCheckin(c, ayer));
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
+  $('#sheet').scrollTop = 0;
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+}
+async function guardarCheckin(c, ayer){
+  const body = $('#sheet-body'), datos = {};
+  for (const k of ['sueno', 'dolor', 'energia', 'estres']) {
+    const b = body.querySelector(`[data-ckc="${k}"] button.on`);
+    if (b && +b.dataset.v !== c[k]) datos[k] = +b.dataset.v;
+  }
+  const fc = num(body.querySelector('[data-ckn="fc"]').value), pasos = num(body.querySelector('[data-ckn="pasos"]').value);
+  if (!isNaN(fc)) { if (fc < 30 || fc > 130) { toast('La FC en reposo va entre 30 y 130 lpm.', 'err'); return; } if (fc !== c.fc) datos.fc = Math.round(fc); }
+  if (!isNaN(pasos)) { if (pasos < 0 || pasos > 100000) { toast('Revisa los pasos.', 'err'); return; } if (pasos !== (ayer ? c.pasosAyer : c.pasos)) { datos.pasos = Math.round(pasos); datos.pasosAyer = ayer; } }
+  if (!Object.keys(datos).some(k => k !== 'pasosAyer')) { cerrarSheet(); return; }
+  const b = $('#ck-guardar'); b.disabled = true; b.textContent = 'Guardando…';
+  const r = await enviar('checkin', datos);
+  b.disabled = false; b.textContent = 'Guardar';
+  if (!r || !r.ok) { toast((r && r.mensaje) || 'No se guardó el check-in. Intenta de nuevo.', 'err'); return; }
+  // Actualiza la caché sin volver a pedir todo
+  for (const k of ['sueno', 'dolor', 'fc', 'energia', 'estres']) if (k in datos) c[k] = datos[k];
+  if ('pasos' in datos) c[ayer ? 'pasosAyer' : 'pasos'] = datos.pasos;
+  if (r.semaforo) c.semaforo = r.semaforo;
+  vibrar('success'); cerrarSheet();
+  toast(r.pendiente ? r.mensaje : r.semaforo ? r.semaforo.split(':')[0] + ' · check-in guardado' : '✅ Check-in guardado');
+  const cache = S.cache['hoy:' + (S.usuarioId || 'yo')];
+  if (cache && S.tab === 'hoy') { const y = scrollY; renderHoy(cache); scrollTo(0, y); }
+  else if (cache && S.tab === 'checkin') renderCheckin(cache);
+}
+
+// ¿Entrenas hoy? (modo flexible): mismo efecto que los botones del bot
+async function entrenoSi(b){
+  if (b.disabled) return;
+  $('#view').querySelectorAll('[data-entreno]').forEach(x => x.disabled = true);
+  b.textContent = 'Confirmando…';
+  const r = await enviar('entreno_si', {});
+  if (!r || !r.ok) { toast((r && r.mensaje) || 'No pude confirmar. Intenta de nuevo.', 'err'); $('#view').querySelectorAll('[data-entreno]').forEach(x => x.disabled = false); b.textContent = '💪 Sí, entreno'; return; }
+  vibrar('success'); toast(r.mensaje || '💪 ¡Vamos!');
+  refrescarHoy();
+}
+const MOTIVOS_APP = [['C', '😴 Cansancio'], ['E', '🤒 Enfermedad'], ['D', '🩹 Dolor o molestia'], ['T', '💼 Trabajo o estudios'], ['H', '⏰ Falta de tiempo'],
+  ['F', '👨‍👩‍👧 Familia o personal'], ['M', '😕 Sin ganas'], ['P', '🌙 Ciclo'], ['V', '✈️ Viaje'], ['O', '✍️ Otro']];
+function abrirHoyNo(){
+  const cache = S.cache['hoy:' + (S.usuarioId || 'yo')]; if (!cache) return;
+  const lista = MOTIVOS_APP.filter(([k]) => k !== 'P' || cache.hoy.ciclo);
+  $('#sheet-body').innerHTML = `<div class="eyebrow">Hoy no entreno</div><div class="h2" style="margin:2px 0 4px;font-size:22px">¿Cuál es el motivo?</div>
+    <p class="sub" style="margin-bottom:12px">Le ayuda al coach a ajustar tu plan. Tu sesión no se pierde: se reprograma.</p>
+    ${lista.map(([k, t]) => `<button type="button" class="alt-row" data-mot="${k}"><span style="flex:1">${t}</span>${ICON.chev}</button>`).join('')}
+    <div id="mot-otro" hidden><input class="ck-in" maxlength="200" placeholder="Cuéntale brevemente al coach"><button class="btn-primary" id="mot-enviar">Enviar</button></div>`;
+  const body = $('#sheet-body');
+  body.querySelectorAll('[data-mot]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.mot === 'O') { $('#mot-otro').hidden = false; body.querySelector('#mot-otro input').focus(); return; }
+    enviarHoyNo(b.dataset.mot, null, b);
+  }));
+  $('#mot-enviar').addEventListener('click', ev => enviarHoyNo('O', body.querySelector('#mot-otro input').value.trim() || null, ev.currentTarget));
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on'); $('#sheet').scrollTop = 0;
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+}
+async function enviarHoyNo(motivo, detalle, b){
+  const body = $('#sheet-body');
+  body.querySelectorAll('button').forEach(x => x.disabled = true);
+  const sub = b.querySelector('span'); (sub || b).textContent = 'Guardando…';
+  const r = await enviar('entreno_no', { motivo, detalle });
+  if (!r || !r.ok) { cerrarSheet(); toast((r && r.mensaje) || 'No se guardó. Intenta de nuevo.', 'err'); return; }
+  vibrar('success'); invalidar('hoy');
+  body.innerHTML = `<div class="eyebrow">Hoy descansas</div><div class="h2" style="margin:2px 0 8px;font-size:22px">Entendido 👍</div>
+    <p class="sub">${esc(r.mensaje || '')}</p>${r.plan ? `<div class="notice" style="margin-top:12px"><div>${esc(r.plan)}</div></div>` : ''}
+    ${(r.opciones || []).map(o => `<button type="button" class="alt-row" style="margin-top:8px" data-rec="${esc(o.id)}"><span style="flex:1">${esc(o.texto)}</span>${ICON.chev}</button>`).join('')}
+    ${(r.opciones || []).length ? '' : '<button class="btn-primary" id="hn-ok">Listo</button>'}`;
+  refrescarHoy();   // la pantalla de atrás pasa a "Hoy no entrenas"
+  const ok = body.querySelector('#hn-ok'); if (ok) ok.addEventListener('click', cerrarSheet);
+  body.querySelectorAll('[data-rec]').forEach(x => x.addEventListener('click', async () => {
+    body.querySelectorAll('[data-rec]').forEach(y => y.disabled = true);
+    x.querySelector('span').textContent = 'Guardando…';
+    const r2 = await enviar('recuperar', { opcion: x.dataset.rec });
+    cerrarSheet();
+    if (!r2 || !r2.ok) { toast((r2 && r2.mensaje) || 'No se guardó. Intenta de nuevo.', 'err'); return; }
+    toast(String(r2.mensaje || 'Listo.').split('\n')[0].slice(0, 120)); refrescarHoy();
+  }));
+}
+
 function renderHoy(r){
   const h = r.hoy;
   $('#fecha').textContent = fechaLarga(h.fecha);
@@ -1085,12 +1632,17 @@ function renderHoy(r){
   // Saludo con el nombre (solo en tu propia vista, no cuando el admin mira a otro usuario)
   const nom = !S.usuarioId && r.usuario && r.usuario.nombre ? String(r.usuario.nombre).trim().split(/\s+/)[0] : '';
   if (nom) {
-    const saludo = h.estado !== 'entreno' ? `¡Hola, ${esc(nom)}! Hoy toca recuperar: descansar también es progreso.`
+    const saludo = h.vistaPrevia ? `¡Buenos días, ${esc(nom)}! ¿Entrenamos hoy? 💪`
+      : h.estado !== 'entreno' ? `¡Hola, ${esc(nom)}! Hoy toca recuperar: descansar también es progreso.`
       : pct === 100 ? `¡Sesión completada, ${esc(nom)}! Buen trabajo 💪`
       : hechos > 0 ? `¡Vamos, ${esc(nom)}! Llevas ${hechos} de ${ej.length}, sigue así.`
       : `¡Listo para hoy, ${esc(nom)}! Vamos con todo 💪`;
     html += `<div class="saludo">${saludo}</div>`;
   }
+  // El check-in vive en su pestaña; aquí solo un aviso corto si falta lo que toca a esta hora
+  const ck = h.checkin;
+  pintarCkDot(ck);
+  if (ck && ckPendiente(ck) && !S.usuarioId) html += `<button type="button" class="ck-aviso" data-ck>📝 <span>${new Date().getHours() < 14 ? 'Falta tu check-in de la mañana' : 'Falta tu check-in de la noche'}</span><b>Anotar ›</b></button>`;
 
   if (h.estado === 'entreno' || h.vistaPrevia) {
     const estadoPill = h.vistaPrevia ? '<span class="pill"><span class="dot"></span>Sin iniciar</span>' : pct === 100 ? '<span class="pill ok"><span class="dot"></span>Completada</span>' : '<span class="pill"><span class="dot"></span>En curso</span>';
@@ -1102,7 +1654,11 @@ function renderHoy(r){
       <div class="bar ${pct === 100 ? 'ok' : ''}"><i style="width:${pct}%"></i></div>
     </section>`;
     if ((h.semana || []).length > 1) html += `<button type="button" class="btn-ghost swap-btn" style="margin:12px 0 0" data-sesiones>${ICON_CAMBIO}¿No es tu sesión? Cambiar sesión de hoy</button>`;
-    if (h.vistaPrevia) html += `<div class="notice" style="margin-top:12px">${ICON.info}<div>Aún no confirmas en Telegram si entrenas hoy. Si registras una serie aquí, esta pasa a ser tu sesión de hoy.</div></div>`;
+    if (h.vistaPrevia) html += S.usuarioId
+      ? `<div class="notice" style="margin-top:12px">${ICON.info}<div>Aún no confirma si entrena hoy.</div></div>`
+      : `<section class="card" style="margin-top:12px"><div style="font-weight:650">¿Entrenas hoy?</div>
+        <p class="sub" style="margin-top:2px">Responde aquí o en Telegram. Si registras una serie, esta pasa a ser tu sesión de hoy.</p>
+        <div class="entreno-btns"><button type="button" class="si" data-entreno="si">💪 Sí, entreno</button><button type="button" data-entreno="no">😴 Hoy no</button></div></section>`;
     const vig = (h.lesiones || []).filter(l => l.estado !== 'Recuperada (vigilar)');
     if (vig.length) html += `<div class="notice warn" style="margin-top:12px">${ICON.alert}<div>Zona en cuidado: ${vig.map(l => esc((l.zona || '').toLowerCase() + (l.lado && !['No aplica','Ambos'].includes(l.lado) ? ' ' + l.lado.toLowerCase().replace('derecho', 'derecha').replace('izquierdo', 'izquierda') : ''))).join(', ')}. Al registrar esos ejercicios, indica tu molestia de 0 a 10.</div></div>`;
 
@@ -1158,6 +1714,8 @@ function renderHoy(r){
     }</div></section>`;
   }
   $('#view').innerHTML = html;
+  $('#view').querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', abrirCheckin));
+  $('#view').querySelectorAll('[data-entreno]').forEach(b => b.addEventListener('click', () => b.dataset.entreno === 'si' ? entrenoSi(b) : abrirHoyNo()));
   document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.toggle, art = b.closest('.ex');
     S.abiertos.has(i) ? S.abiertos.delete(i) : S.abiertos.add(i);
@@ -1397,17 +1955,286 @@ async function deshacerSerie(i, n, boton){
   await refrescarHoy();
 }
 
+// ─── MENSAJES (bandeja con el coach) ─────────────────────────────
+// Lo que el coach manda con /msg llega por Telegram y queda aquí; lo que escribes llega al grupo del coach,
+// que responde a ese mensaje y la respuesta vuelve aquí y a Telegram.
+function pintarNoLeidos(n){
+  const b = $('#msg-badge'); if (!b) return;
+  b.hidden = !(n > 0); b.textContent = n > 9 ? '9+' : String(n);
+}
+async function revisarNoLeidos(){
+  if (S.usuarioId || document.visibilityState !== 'visible') return;
+  try { invalidar('no_leidos'); await api('no_leidos'); } catch (e) {}
+}
+const horaMsg = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); };
+const diaMsg = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const h = new Date(), ay = new Date(h); ay.setDate(h.getDate() - 1);
+  const k = x => x.toDateString(); return k(d) === k(h) ? 'Hoy' : k(d) === k(ay) ? 'Ayer' : d.toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', ''); };
+function htmlChat(lista, comoCoach){
+  if (!lista.length) return `<p class="sub" style="text-align:center;margin:18px 0">${comoCoach ? 'Aún no hay mensajes con este usuario.' : 'Pregúntame lo que quieras: entrenamiento, comidas, molestias, motivación… o cualquier otro tema.'}</p>`;
+  let dia = '', h = '';
+  for (const m of lista) {
+    const d = diaMsg(m.fecha);
+    if (d && d !== dia) { h += `<div class="chat-dia">${esc(d)}</div>`; dia = d; }
+    // Visto desde el coach (admin mirando a otro), "yo" es el usuario: se invierten los lados
+    const lado = comoCoach ? (m.de === 'yo' ? 'coach' : 'yo') : m.de;
+    h += `<div class="burbuja ${lado}${m.pend ? ' pend' : ''}">${esc(m.texto)}<time>${m.pend ? '📶 pendiente' : esc(horaMsg(m.fecha))}</time></div>`;
+  }
+  return h;
+}
+async function abrirMensajes(){
+  const ver = S.usuarioId ? ($('#user-select').selectedOptions[0] || {}).textContent : null;
+  const body = abrirHoja(`<div class="eyebrow">${ver ? 'Bandeja' : 'Chat'}</div><div class="h2" style="margin:2px 0 10px;font-size:22px">${ver ? 'Mensajes con ' + esc(ver) : 'Tu Coach IA'}</div>
+    <div class="chat" id="chat"><p class="sub" style="text-align:center;margin:18px 0">Cargando…</p></div>
+    <form class="chat-in" id="chat-form"><textarea name="t" rows="1" maxlength="1500" placeholder="${ver ? 'Escríbele como coach…' : 'Escribe un mensaje…'}"></textarea><button>Enviar</button></form>`);
+  const chat = body.querySelector('#chat'), f = body.querySelector('#chat-form'), ta = f.querySelector('textarea');
+  let lista = [], comoCoach = !!ver;
+  const pintar = () => { chat.innerHTML = htmlChat(lista, comoCoach); chat.scrollTop = chat.scrollHeight; };
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(130, ta.scrollHeight) + 'px'; });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const t = ta.value.trim(); if (!t) return;
+    const b = f.querySelector('button'); b.disabled = true;
+    // El mensaje aparece al tiro; mientras la IA piensa se ve "escribiendo…"
+    const mio = { de: comoCoach ? 'coach' : 'yo', texto: t, fecha: new Date().toISOString() };
+    lista.push(mio); ta.value = ''; ta.style.height = ''; pintar();
+    if (!comoCoach) { chat.insertAdjacentHTML('beforeend', '<div class="burbuja coach pend" id="escribiendo">escribiendo…</div>'); chat.scrollTop = chat.scrollHeight; }
+    const r = await enviar('enviar_mensaje', { texto: t });
+    b.disabled = false;
+    if (!r || !r.ok) { lista.pop(); pintar(); ta.value = t; toast((r && r.mensaje) || 'No se envió.', 'err'); return; }
+    if (r.pendiente) mio.pend = true;
+    if (r.respuesta) lista.push({ de: 'coach', texto: r.respuesta, fecha: new Date().toISOString() });
+    pintar(); vibrar('success');
+    if (r.pendiente || comoCoach) toast(r.mensaje || 'Enviado');
+    invalidar('mensajes');
+  });
+  try {
+    invalidar('mensajes');
+    const r = await api('mensajes');
+    lista = r.mensajes || []; comoCoach = !!r.comoCoach;
+    pintar();
+    if (!S.usuarioId) pintarNoLeidos(0);
+  } catch (e) { chat.innerHTML = `<p class="sub" style="text-align:center;margin:18px 0">${esc(e.message)}</p>`; }
+}
+
+// ─── COMIDAS ─────────────────────────────────────────────────────
+// Lo mismo que el tema Alimentación del bot: registrar (texto o foto, la IA estima), menú aprobado, ideas, compras.
+// Todo pasa por el Motor, así que también queda en Telegram con 📱.
+const MOMENTOS_APP = ['Desayuno', 'Pre-entreno', 'Almuerzo', 'Once / merienda', 'Cena', 'Snack'];
+const macros = x => `${fmt(x.prot, 0)} g prot · ${fmt(x.kcal, 0)} kcal`;
+const fechaCortaC = s => { const [y, m, d] = String(s).split('-'); return d + '/' + m; };
+function abrirHoja(html){
+  $('#sheet-body').innerHTML = html;
+  $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on'); $('#sheet').scrollTop = 0;
+  if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
+  return $('#sheet-body');
+}
+function datosComidas(){ const c = S.cache['comidas:' + (S.usuarioId || 'yo')]; return c && c.comidas; }
+async function refrescarComidas(){
+  invalidar('comidas');
+  if (S.tab !== 'comidas') return;
+  const y = scrollY;
+  try { renderComidas(await api('comidas')); scrollTo(0, y); } catch (e) { error(e.message); }
+}
+function renderComidas(r){
+  const c = r.comidas;
+  const barra = (v, meta) => meta ? `<div class="bar ${v >= meta ? 'ok' : ''}" style="margin-top:6px"><i style="width:${Math.min(100, 100 * v / meta)}%"></i></div>` : '';
+  let html = `<section class="card">
+    <div class="eyebrow">Hoy · ${esc(c.dia)}</div>
+    <div class="nut-row"><span>💪 Proteína</span><span><b class="num">${fmt(c.consumo.prot, 0)}</b>${c.metas.prot ? ' / ' + fmt(c.metas.prot, 0) : ''} g</span></div>${barra(c.consumo.prot, c.metas.prot)}
+    <div class="nut-row"><span>🔥 Calorías</span><span><b class="num">${fmt(c.consumo.kcal, 0)}</b>${c.metas.kcal ? ' / ' + fmt(c.metas.kcal, 0) : ''} kcal</span></div>${barra(c.consumo.kcal, c.metas.kcal)}
+    <p class="sub" style="margin-top:8px">Carbohidratos ${fmt(c.consumo.carb, 0)} g · Grasas ${fmt(c.consumo.gras, 0)} g${c.metas.prot && c.consumo.prot < c.metas.prot ? ' · faltan ' + fmt(c.metas.prot - c.consumo.prot, 0) + ' g de proteína' : ''}</p>
+    <div class="nut-btns"><button type="button" class="pri" data-c="registrar">📸 Registrar</button><button type="button" data-c="ideas">💡 Ideas</button><button type="button" data-c="compras">🛒 Compras</button></div>
+  </section>`;
+  // Admin: menús propuestos esperando aprobación
+  for (const s of c.semanas.filter(x => !x.aprobada)) html += `<div class="notice warn" style="margin-top:12px">${ICON.alert}<div style="flex:1">Menú propuesto · semana del ${fechaCortaC(s.semana)} · ${s.platos} platos
+    <div class="entreno-btns"><button type="button" data-ver-sem="${s.semana}">Ver</button><button type="button" class="si" data-aprobar="${s.semana}">✅ Aprobar</button></div></div></div>`;
+
+  html += `<div class="section-title">Registrado hoy</div>`;
+  html += c.registradas.length ? `<section class="card" style="padding:2px 16px">${c.registradas.map(x => `<button type="button" class="plato" data-reg="${esc(x.id)}">
+      <div style="flex:1;min-width:0"><div class="mom">${esc(x.momento)}</div><div class="n">${esc(x.descripcion.replace(/^\[foto\]\s*/, '📸 ').slice(0, 90))}</div><div class="m num">${macros(x)}</div></div>${ICON.chev}</button>`).join('')}</section>`
+    : `<p class="sub" style="margin:0 2px">Aún no registras comidas hoy. Toca 📸 Registrar: con una foto o una frase la IA calcula proteína y calorías.</p>`;
+
+  const vistas = [['hoy', 'Menú de hoy'], ['manana', 'Mañana'], ['semana', 'Semana']];
+  html += `<div class="section-title">Menú</div><div class="seg">${vistas.map(([k, t]) => `<button type="button" class="${S.comidaVista === k ? 'on' : ''}" data-cv="${k}">${t}</button>`).join('')}</div>`;
+  const listaPlatos = (ps, puedeComer) => `<section class="card" style="padding:2px 16px;margin-top:10px">${ps.map(p => `<button type="button" class="plato${p.comido ? ' hecho' : ''}" data-plato="${esc(p.id)}" data-comer="${puedeComer ? 1 : ''}">
+      <div style="flex:1;min-width:0"><div class="mom">${esc(p.momento)}</div><div class="n">${esc(p.plato)}</div><div class="m num">${macros(p)}</div></div>${p.comido ? `<span class="ok">${ICON.check}</span>` : ICON.chev}</button>`).join('')}</section>`;
+  const actual = c.semanas.find(s => s.semana === (c.hoy[0] || {}).semana) || c.semanas.find(s => s.aprobada) || null;
+  if (S.comidaVista === 'hoy') html += c.hoy.length ? listaPlatos(c.hoy, true) + `<p class="sub" style="margin:8px 2px 0">Total del menú: ${fmt(c.hoy.reduce((s, p) => s + (p.prot || 0), 0), 0)} g prot · ${fmt(c.hoy.reduce((s, p) => s + (p.kcal || 0), 0), 0)} kcal. Toca un plato para ver la receta y marcarlo.</p>`
+    : `<p class="sub" style="margin:10px 2px 0">Hoy no tienes menú aprobado. Pide 💡 Ideas para lo que te falta del día.</p>`;
+  else if (S.comidaVista === 'manana') html += c.manana.length ? listaPlatos(c.manana, false) + `<p class="sub" style="margin:8px 2px 0">🧊 Déjalo listo hoy: descongela o marina la proteína y cocina el arroz o la pasta.</p>`
+    : `<p class="sub" style="margin:10px 2px 0">Mañana (${esc(c.diaManana)}) todavía no tienes menú aprobado.</p>`;
+  else {
+    const sem = c.semanas.filter(s => s.aprobada);
+    html += sem.length ? sem.map(s => `<div class="eyebrow" style="margin:14px 2px 0">Semana del ${fechaCortaC(s.semana)}</div>` + s.dias.map(d => `<div class="group-label" style="margin-top:10px">${esc(d.dia)}${d.dia === c.dia && s.semana === (actual || {}).semana ? ' · hoy' : ''}</div>` + listaPlatos(d.platos, false)).join('')).join('')
+      : `<p class="sub" style="margin:10px 2px 0">Aún no hay un menú aprobado para esta semana.</p>`;
+  }
+  if (c.favoritas.length) html += `<div class="section-title">⭐ Favoritas</div><section class="card" style="padding:2px 16px">${c.favoritas.map(f => `<button type="button" class="plato" data-fav="${esc(f.id)}">
+      <div style="flex:1;min-width:0"><div class="n">${esc(f.nombre)}</div><div class="m num">${macros(f)}${f.tiempo ? ' · ' + f.tiempo + ' min' : ''}</div></div>${ICON.chev}</button>`).join('')}</section>`;
+
+  $('#view').innerHTML = html;
+  const v = $('#view');
+  v.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => { S.comidaVista = b.dataset.cv; renderComidas(r); }));
+  v.querySelector('[data-c="registrar"]').addEventListener('click', abrirRegistrarComida);
+  v.querySelector('[data-c="ideas"]').addEventListener('click', abrirIdeas);
+  v.querySelector('[data-c="compras"]').addEventListener('click', abrirCompras);
+  v.querySelectorAll('[data-plato]').forEach(b => b.addEventListener('click', () => abrirPlato(b.dataset.plato, !!b.dataset.comer)));
+  v.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', () => abrirRegistrada(b.dataset.reg)));
+  v.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', () => { const f = c.favoritas.find(x => x.id === b.dataset.fav); if (f) abrirHoja('<div class="eyebrow">⭐ Favorita</div>' + htmlReceta(f)); enlazarRecetas(); }));
+  v.querySelectorAll('[data-aprobar]').forEach(b => b.addEventListener('click', () => aprobarMenuApp(b.dataset.aprobar, b)));
+  v.querySelectorAll('[data-ver-sem]').forEach(b => b.addEventListener('click', () => {
+    const s = c.semanas.find(x => x.semana === b.dataset.verSem); if (!s) return;
+    const L = s.dias.map(d => `<div class="group-label" style="margin-top:12px">${esc(d.dia)} · ${fmt(d.platos.reduce((a, p) => a + (p.kcal || 0), 0), 0)} kcal · ${fmt(d.platos.reduce((a, p) => a + (p.prot || 0), 0), 0)} g prot</div>` +
+      d.platos.map(p => `<div class="list-row"><span><span class="sub">${esc(p.momento)}</span><br>${esc(p.plato)}</span><span class="sub num" style="text-align:right">${macros(p)}</span></div>`).join('')).join('');
+    const body = abrirHoja(`<div class="eyebrow">Menú propuesto</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Semana del ${fechaCortaC(s.semana)}</div>${L}
+      <button class="btn-primary" id="ap-hoja">✅ Aprobar menú</button>`);
+    body.querySelector('#ap-hoja').addEventListener('click', ev => aprobarMenuApp(s.semana, ev.currentTarget));
+  }));
+}
+function abrirPlato(id, puedeComer){
+  const c = datosComidas(); if (!c) return;
+  const p = [...c.hoy, ...c.manana, ...c.semanas.flatMap(s => s.dias.flatMap(d => d.platos))].find(x => x.id === id); if (!p) return;
+  const body = abrirHoja(`<div class="eyebrow">${esc(p.dia)} · ${esc(p.momento)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(p.plato)}</div>
+    <p class="sub num">${macros(p)} · C ${fmt(p.carb, 0)} g · G ${fmt(p.gras, 0)} g</p>
+    <div class="group-label" style="margin-top:14px">🛒 Ingredientes</div><ul style="margin:6px 0 0 18px;font-size:14px">${p.ingredientes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    ${p.preparacion ? `<div class="group-label" style="margin-top:14px">👩‍🍳 Preparación</div><p style="font-size:14px;margin-top:6px">${esc(p.preparacion)}</p>` : ''}
+    ${p.comido ? '<p class="sub" style="margin-top:14px">✅ Ya lo registraste.</p>' : puedeComer ? '<button class="btn-primary" id="pl-comi">✅ Me lo comí</button>' : ''}`);
+  const b = body.querySelector('#pl-comi');
+  if (b) b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'Registrando…';
+    const r = await enviar('comer_plato', { id });
+    cerrarSheet();
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No se registró. Intenta de nuevo.', 'err'); return; }
+    vibrar('success'); toast(String(r.mensaje || '🍽️ Registrado').split('\n').slice(-1)[0]); refrescarComidas();
+  });
+}
+function abrirRegistrada(id){
+  const c = datosComidas(); if (!c) return;
+  const x = c.registradas.find(y => y.id === id); if (!x) return;
+  const body = abrirHoja(`<div class="eyebrow">${esc(x.momento)}</div><div class="h2" style="margin:2px 0 6px;font-size:20px">${esc(x.descripcion.replace(/^\[foto\]\s*/, '📸 '))}</div>
+    <p class="sub num">${macros(x)} · C ${fmt(x.carb, 0)} g · G ${fmt(x.gras, 0)} g</p>
+    ${x.comentario ? `<div class="notice" style="margin-top:12px"><div>${esc(x.comentario)}</div></div>` : ''}
+    <p class="sub" style="margin-top:12px">¿Quedó mal estimada? Bórrala y regístrala de nuevo con más detalle (por ejemplo, los gramos).</p>
+    <button type="button" class="btn-ghost" style="margin-top:12px;width:100%;padding:11px" id="rg-borrar">🗑️ Borrar esta comida</button>`);
+  body.querySelector('#rg-borrar').addEventListener('click', async ev => {
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'Borrando…';
+    const r = await enviar('borrar_comida', { id });
+    cerrarSheet();
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No se borró. Intenta de nuevo.', 'err'); return; }
+    toast('🗑️ Comida borrada'); refrescarComidas();
+  });
+}
+// Foto → JPEG de máx. 1024 px (≈150–300 KB) en base64, para que la IA la analice
+function fotoABase64(file, max = 1024, calidad = 0.75){
+  return new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      ok(cv.toDataURL('image/jpeg', calidad).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('No pude leer la foto.')); };
+    img.src = url;
+  });
+}
+function abrirRegistrarComida(){
+  let foto = null;
+  const body = abrirHoja(`<div class="eyebrow">Registrar comida</div><div class="h2" style="margin:2px 0 4px;font-size:22px">¿Qué comiste?</div>
+    <p class="sub">Con una foto del plato, una frase o ambas. Si sabes los gramos, mejor: por ejemplo «almuerzo 150 g de pollo, 1 taza de arroz y ensalada».</p>
+    <textarea class="ck-in" id="cm-txt" rows="3" maxlength="400" placeholder="Describe tu comida (opcional con foto)"></textarea>
+    <label class="btn-ghost" style="display:block;text-align:center;margin-top:10px;padding:11px">📸 Tomar o elegir foto<input type="file" accept="image/*" id="cm-foto" hidden></label>
+    <img class="foto-prev" id="cm-prev" hidden alt="">
+    <button class="btn-primary" id="cm-ok">Calcular y guardar</button>`);
+  body.querySelector('#cm-foto').addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    try { foto = await fotoABase64(f); const im = body.querySelector('#cm-prev'); im.src = 'data:image/jpeg;base64,' + foto; im.hidden = false; }
+    catch (e) { toast(e.message, 'err'); }
+  });
+  body.querySelector('#cm-ok').addEventListener('click', async ev => {
+    const texto = body.querySelector('#cm-txt').value.trim();
+    if (!texto && !foto) { toast('Escribe lo que comiste o agrega una foto.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'La IA está calculando… (10–20 s)';
+    const r = await enviar('registrar_comida', { texto, foto });
+    if (!r || !r.ok) { b.disabled = false; b.textContent = 'Calcular y guardar'; toast((r && r.mensaje) || 'No se guardó. Intenta de nuevo.', 'err'); return; }
+    vibrar('success');
+    body.innerHTML = `<div class="eyebrow">Comida registrada</div><div class="pre">${esc(r.mensaje || '')}</div>
+      <p class="sub" style="margin-top:10px">Si algo quedó mal estimado, búscala en «Registrado hoy», bórrala y regístrala con más detalle.</p>
+      <button class="btn-primary" id="cm-fin">Listo</button>`;
+    body.querySelector('#cm-fin').addEventListener('click', cerrarSheet);
+    refrescarComidas();
+  });
+}
+function htmlReceta(o){
+  return `<div class="receta"><div style="font-weight:650">${esc(o.nombre)}</div><div class="sub num">${macros(o)}${o.tiempo ? ' · ' + o.tiempo + ' min' : ''}${o.momento ? ' · ' + esc(o.momento) : ''}</div>
+    <details style="margin-top:6px"><summary class="sub">Ingredientes y preparación</summary>
+      <ul>${(o.ingredientes || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <ol>${(o.preparacion || []).map(x => `<li>${esc(String(x).replace(/^\d+[.)]\s*/, ''))}</li>`).join('')}</ol></details>
+    <div class="acc"><button type="button" class="btn-ghost" data-comer-rec="${esc(o.id)}">✅ Me lo comí</button><button type="button" class="btn-ghost" data-fav-rec="${esc(o.id)}">⭐ Guardar</button></div></div>`;
+}
+function enlazarRecetas(){
+  const body = $('#sheet-body');
+  body.querySelectorAll('[data-comer-rec]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'Registrando…';
+    const r = await enviar('comer_receta', { id: b.dataset.comerRec });
+    if (!r || !r.ok) { b.disabled = false; b.textContent = '✅ Me lo comí'; toast((r && r.mensaje) || 'No se registró.', 'err'); return; }
+    cerrarSheet(); vibrar('success'); toast(String(r.mensaje || '🍽️ Registrado').split('\n').slice(-1)[0]); refrescarComidas();
+  }));
+  body.querySelectorAll('[data-fav-rec]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const r = await enviar('favorita', { id: b.dataset.favRec });
+    b.textContent = r && r.ok ? '⭐ Guardada' : '⭐ Guardar'; if (!r || !r.ok) { b.disabled = false; toast((r && r.mensaje) || 'No se guardó.', 'err'); } else invalidar('comidas');
+  }));
+}
+function abrirIdeas(){
+  let mom = null;
+  const body = abrirHoja(`<div class="eyebrow">Ideas del coach</div><div class="h2" style="margin:2px 0 4px;font-size:22px">¿Para qué comida?</div>
+    <p class="sub">La IA propone 3 recetas según lo que te falta hoy de proteína y calorías, tus gustos y tu entreno.</p>
+    <div class="chips-sm" data-mom style="margin-top:10px"><button type="button" class="on" data-v="">Según la hora</button>${MOMENTOS_APP.map(m => `<button type="button" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <button class="btn-primary" id="id-ok">💡 Pedir ideas</button><div id="id-res"></div>`);
+  body.querySelectorAll('[data-mom] button').forEach(b => b.addEventListener('click', () => { body.querySelectorAll('[data-mom] button').forEach(x => x.classList.toggle('on', x === b)); mom = b.dataset.v || null; }));
+  body.querySelector('#id-ok').addEventListener('click', async ev => {
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'Preparando ideas… (15–30 s)';
+    const r = await enviar('ideas_receta', { momento: mom });
+    b.disabled = false; b.textContent = '🔄 Otras ideas';
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No pude preparar ideas ahora.', 'err'); return; }
+    body.querySelector('#id-res').innerHTML = `<p class="pre">${esc(r.intro || '')}</p>` + (r.opciones || []).map(htmlReceta).join('');
+    enlazarRecetas();
+  });
+}
+async function abrirCompras(){
+  const body = abrirHoja(`<div class="eyebrow">Lista de compras</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Desde hoy hasta el domingo</div>
+    <p class="sub" id="cp-est">Armando la lista con los platos pendientes de tu menú… (10–20 s)</p><div class="pre" id="cp-txt"></div>`);
+  const r = await enviar('compras', {});
+  if (!body.querySelector('#cp-est')) return;   // la hoja se cerró o cambió
+  if (!r || !r.ok) { body.querySelector('#cp-est').textContent = (r && r.mensaje) || 'No pude armar la lista. Intenta de nuevo.'; return; }
+  body.querySelector('#cp-est').textContent = 'También quedó en tu tema de Telegram.';
+  body.querySelector('#cp-txt').textContent = String(r.mensaje || '').replace(/^🛒 Lista de compras \(desde hoy hasta el domingo\)\n\n/, '');
+  body.insertAdjacentHTML('beforeend', '<button class="btn-primary" id="cp-copiar">Copiar lista</button>');
+  body.querySelector('#cp-copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(body.querySelector('#cp-txt').textContent); toast('Lista copiada.'); } catch (e) { toast('Mantén presionado el texto para copiarlo.'); }
+  });
+}
+async function aprobarMenuApp(semana, b){
+  if (b.disabled) return;
+  b.disabled = true; b.textContent = 'Aprobando…';
+  const r = await enviar('aprobar_menu', { semana });
+  cerrarSheet();
+  if (!r || !r.ok) { toast((r && r.mensaje) || 'No se aprobó. Intenta de nuevo.', 'err'); b.disabled = false; b.textContent = '✅ Aprobar'; return; }
+  vibrar('success'); toast(r.mensaje || 'Menú aprobado.'); refrescarComidas();
+}
+
 // ─── PROGRESO ────────────────────────────────────────────────────
 const MEDIDAS = [['Peso kg','Peso','kg',-1],['Cintura cm','Cintura','cm',-1],['% grasa','% grasa','%',-1],['Cadera cm','Cadera','cm',0],['Pecho cm','Pecho','cm',0],['Brazo Dere cm','Brazo D','cm',1],['Brazo Izq cm','Brazo I','cm',1],['Muslo Dere cm','Muslo D','cm',0],['Muslo Izq cm','Muslo I','cm',0],['Pantorrilla Dere cm','Pantorrilla D','cm',1],['Pantorrilla Izq cm','Pantorrilla I','cm',1],['Cuello cm','Cuello','cm',0]];
 function renderProgreso(r){
   const p = r.progreso;
-  const vistas = [['cuerpo','Cuerpo'],['fuerza','Fuerza'],['constancia','Constancia']];
+  const vistas = [['semana','Semana'],['cuerpo','Cuerpo'],['fuerza','Fuerza'],['constancia','Constancia']];
   let html = `<div class="seg" role="tablist">${vistas.map(([k, t]) => `<button role="tab" class="${S.progresoVista === k ? 'on' : ''}" data-vista="${k}">${t}</button>`).join('')}</div><div id="pv"></div>`;
   $('#view').innerHTML = html;
   document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { S.progresoVista = b.dataset.vista; renderProgreso(r); }));
   limpiarCharts();
   const pv = $('#pv');
-  if (S.progresoVista === 'cuerpo') vistaCuerpo(pv, p);
+  if (S.progresoVista === 'semana') vistaSemana(pv, p);
+  else if (S.progresoVista === 'cuerpo') vistaCuerpo(pv, p);
   else if (S.progresoVista === 'fuerza') vistaFuerza(pv, p);
   else vistaConstancia(pv, p);
 }
@@ -1437,14 +2264,15 @@ function abrirMedidas(p){
     const b = ev.target.querySelector('.btn-primary'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…';
     const r = await enviar('registrar_medidas', { medidas });
     if (!r || !r.ok) { b.disabled = false; b.textContent = 'Guardar medidas'; vibrar('error'); toast((r && r.mensaje) || 'No se pudo guardar.', 'err'); return; }
-    vibrar('success'); toast('Medidas guardadas.'); cerrarSheet();
+    vibrar('success'); toast(r.pendiente ? r.mensaje : 'Medidas guardadas.'); cerrarSheet();
+    if (r.pendiente) return;
     invalidar('progreso'); S.progresoVista = 'cuerpo';
     try { renderProgreso(await api('progreso')); } catch (e) { error(e.message); }
   });
 }
 function vistaCuerpo(el, p){
   const med = p.medidas || [];
-  if (!med.length) { el.innerHTML = `<div class="empty">${ICON.chart}<div>Aún no hay medidas registradas.</div><button class="btn-primary" id="btn-med" style="max-width:260px;margin:16px auto 0">Registrar peso y medidas</button></div>`; $('#btn-med').addEventListener('click', () => abrirMedidas(p)); return; }
+  if (!med.length) { el.innerHTML = `<div class="empty">${ICON.chart}<div>Aún no hay medidas registradas.</div><button class="btn-primary" id="btn-med" style="max-width:260px;margin:16px auto 0">Registrar peso y medidas</button></div><div id="fotos-card"></div>`; $('#btn-med').addEventListener('click', () => abrirMedidas(p)); pintarFotosCard(); return; }
   const serie = k => med.filter(m => m[k] != null).map(m => ({ x: m.fecha, y: m[k] }));
   const disponibles = MEDIDAS.filter(([k]) => serie(k).length);
   if (!disponibles.some(([k]) => k === S.medida)) S.medida = disponibles[0][0];
@@ -1453,6 +2281,7 @@ function vistaCuerpo(el, p){
   const fila = ([k, t, u, dir]) => { const sr = serie(k), ult = sr[sr.length - 1], ant = sr[sr.length - 2];
     return `<button class="med-row ${k === S.medida ? 'on' : ''}" data-m="${k}"><span><div class="n">${t}</div><div class="sub num">${fechaCorta(ult.x)}${ant ? ' · ' + dlTxt(ult.y - ant.y, u, dir) + ' vs anterior' : ' · primer registro'}</div></span><span class="r num"><b>${fmt(ult.y)}</b><small>${u}</small>${sr.length > 1 ? '<div class="sub" style="font-size:12px">' + dlTxt(ult.y - sr[0].y, u, dir) + ' total</div>' : ''}</span></button>`; };
   el.innerHTML = `<div class="title-row"><div class="section-title">Resumen</div><button class="btn-ghost" id="btn-med">+ Registrar</button></div><div class="tiles">${disponibles.slice(0, 4).map(tile).join('')}</div>
+    <div id="fotos-card"></div>
     <div class="title-row"><div class="section-title">Todas las medidas</div><button class="btn-ghost" id="btn-hist">Ficha por fecha</button></div>
     <section class="card" style="padding-top:4px;padding-bottom:4px">${disponibles.map(fila).join('')}</section>
     <div class="section-title">Evolución</div>
@@ -1467,6 +2296,96 @@ function vistaCuerpo(el, p){
   $('#btn-hist').addEventListener('click', () => abrirHistorialMedidas(p));
   activarTablas(el);
   if (s.length > 1) lineChart('c-med', s, sel[2]);
+  pintarFotosCard();
+}
+
+// ─── Fotos de progreso ───────────────────────────────────────────
+// Se guardan en Notion; la app pide la lista al abrir (las direcciones de las imágenes caducan en ~1 hora)
+const VISTAS_FOTO = ['Frente', 'Perfil', 'Espalda'];
+async function datosFotos(forzar){
+  const key = 'fotos:' + (S.usuarioId || 'yo'), c = S.cache[key];
+  if (forzar || !c || Date.now() - (c._t || 0) > 45 * 60e3) { delete S.cache[key]; const r = await api('fotos'); r._t = Date.now(); }
+  return S.cache[key].fotos || [];
+}
+async function pintarFotosCard(forzar){
+  const card = $('#fotos-card'); if (!card) return;
+  const propio = !S.usuarioId;
+  card.innerHTML = `<div class="title-row"><div class="section-title">Fotos de progreso</div>${propio ? '<button class="btn-ghost" id="btn-foto">＋ Foto</button>' : ''}</div><section class="card"><p class="sub">Cargando…</p></section>`;
+  if (propio) card.querySelector('#btn-foto').addEventListener('click', abrirNuevaFoto);
+  let fotos;
+  try { fotos = await datosFotos(forzar); } catch (e) { card.querySelector('.card').innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
+  if (!$('#fotos-card')) return;
+  const sec = card.querySelector('.card');
+  if (!fotos.length) { sec.innerHTML = `<p class="sub">${propio ? 'Una foto cada 2 a 4 semanas, con la misma luz, ropa y posición, muestra cambios que la balanza no ve. Toca «＋ Foto» para la primera.' : 'Aún no tiene fotos de progreso.'}</p>`; return; }
+  sec.innerHTML = `<div class="fotos-fila">${fotos.slice(0, 4).map((f, i) => `<button class="foto-mini" data-fi="${i}"><img src="${esc(f.url)}" alt="${esc(f.vista)} ${esc(f.fecha)}" loading="lazy"><span>${fechaCorta(f.fecha)}</span></button>`).join('')}</div>
+    <button class="btn-ghost" id="btn-comparar" style="width:100%;margin-top:12px">${fotos.length > 1 ? '↔️ Comparar antes y después' : 'Ver foto'} · ${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}</button>`;
+  sec.querySelectorAll('[data-fi]').forEach(b => b.addEventListener('click', () => abrirFoto(fotos[+b.dataset.fi])));
+  sec.querySelector('#btn-comparar').addEventListener('click', () => fotos.length > 1 ? abrirComparar(fotos) : abrirFoto(fotos[0]));
+}
+function abrirNuevaFoto(){
+  let foto = null, vista = 'Frente';
+  const body = abrirHoja(`<div class="eyebrow">Fotos de progreso</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Nueva foto</div>
+    <p class="sub">Consejo: misma hora (idealmente en la mañana), misma luz y ropa ajustada. Cuerpo completo, cámara a la altura del pecho.</p>
+    <div class="ck-q">¿Qué vista es?</div><div class="chips-sm" id="nf-vista">${VISTAS_FOTO.map(v => `<button type="button" data-v="${v}" class="${v === vista ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <label class="btn-ghost" style="display:block;text-align:center;margin-top:12px;padding:11px">📷 Tomar o elegir foto<input type="file" accept="image/*" id="nf-foto" hidden></label>
+    <img class="foto-prev" id="nf-prev" hidden alt="" style="max-height:320px;margin-left:auto;margin-right:auto">
+    <input class="ck-in" id="nf-nota" maxlength="300" placeholder="Nota (opcional): por ejemplo, semana 6 del plan">
+    <button class="btn-primary" id="nf-ok">Guardar foto</button>`);
+  body.querySelectorAll('#nf-vista button').forEach(b => b.addEventListener('click', () => { vista = b.dataset.v; body.querySelectorAll('#nf-vista button').forEach(x => x.classList.toggle('on', x === b)); }));
+  body.querySelector('#nf-foto').addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    try { foto = await fotoABase64(f, 1400, 0.8); const im = body.querySelector('#nf-prev'); im.src = 'data:image/jpeg;base64,' + foto; im.hidden = false; }
+    catch (e) { toast(e.message, 'err'); }
+  });
+  body.querySelector('#nf-ok').addEventListener('click', async ev => {
+    if (!foto) { toast('Primero toma o elige una foto.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…';
+    const r = await enviar('foto_progreso', { foto, vista, nota: body.querySelector('#nf-nota').value.trim() });
+    if (!r || !r.ok) { b.disabled = false; b.textContent = 'Guardar foto'; toast((r && r.mensaje) || 'No se guardó la foto.', 'err'); return; }
+    vibrar('success'); cerrarSheet(); toast(r.mensaje || 'Foto guardada.');
+    pintarFotosCard(true);
+  });
+}
+function abrirFoto(f){
+  const body = abrirHoja(`<div class="eyebrow">${esc(f.vista)}</div><div class="h2" style="margin:2px 0 10px;font-size:22px">${esc(fechaOpcion(f.fecha))}</div>
+    <img class="foto-grande" src="${esc(f.url)}" alt="Foto de progreso">
+    <p class="sub" style="margin-top:8px">${f.peso != null ? 'Peso de ese momento: ' + fmt(f.peso) + ' kg' : ''}${f.nota ? (f.peso != null ? ' · ' : '') + esc(f.nota) : ''}</p>
+    ${S.usuarioId ? '' : '<button class="btn-ghost" id="bf-borrar" style="width:100%;margin-top:12px;color:var(--bad,#D9483B)">Eliminar esta foto</button>'}`);
+  const del = body.querySelector('#bf-borrar');
+  if (del) del.addEventListener('click', async () => {
+    const seguir = await new Promise(res => { if (TG && TG.showConfirm && INIT) TG.showConfirm('¿Eliminar esta foto de progreso?', ok => res(ok)); else res(confirm('¿Eliminar esta foto de progreso?')); });
+    if (!seguir) return;
+    del.disabled = true; del.textContent = 'Eliminando…';
+    const r = await enviar('borrar_foto', { id: f.id });
+    if (!r || !r.ok) { del.disabled = false; del.textContent = 'Eliminar esta foto'; toast((r && r.mensaje) || 'No se pudo eliminar.', 'err'); return; }
+    cerrarSheet(); toast('Foto eliminada.'); pintarFotosCard(true);
+  });
+}
+function abrirComparar(fotos){
+  const conVista = VISTAS_FOTO.filter(v => fotos.some(f => f.vista === v));
+  let vista = conVista.find(v => fotos.filter(f => f.vista === v).length > 1) || conVista[0];
+  const body = abrirHoja(`<div class="eyebrow">Fotos de progreso</div><div class="h2" style="margin:2px 0 10px;font-size:22px">Antes y después</div>
+    <div class="seg" id="cmp-vista">${conVista.map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div><div id="cmp"></div>`);
+  const pintar = () => {
+    body.querySelectorAll('#cmp-vista button').forEach(x => x.classList.toggle('on', x.dataset.v === vista));
+    const lista = fotos.filter(f => f.vista === vista).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+    const opts = sel => lista.map((f, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(fechaOpcion(f.fecha))}</option>`).join('');
+    const lado = (id, i) => { const f = lista[i]; return `<div class="cmp-lado"><select class="select" id="${id}">${opts(i)}</select><img class="foto-grande" src="${esc(f.url)}" alt="${esc(f.fecha)}"><div class="sub num" style="margin-top:4px">${f.peso != null ? fmt(f.peso) + ' kg' : '&nbsp;'}</div></div>`; };
+    let ia = 0, ib = lista.length - 1;
+    const render = () => {
+      const fa = lista[ia], fb = lista[ib];
+      const dias = Math.round((new Date(fb.fecha) - new Date(fa.fecha)) / 864e5);
+      const dPeso = fa.peso != null && fb.peso != null ? fb.peso - fa.peso : null;
+      body.querySelector('#cmp').innerHTML = (lista.length < 2 ? '<p class="sub" style="margin-top:10px">Solo hay una foto de esta vista. Toma otra más adelante para comparar.</p>' : '')
+        + `<div class="cmp">${lado('cmp-a', ia)}${lado('cmp-b', ib)}</div>`
+        + (lista.length > 1 ? `<p class="sub" style="margin-top:8px;text-align:center">${dias} días entre ambas${dPeso != null ? ' · ' + (dPeso > 0 ? '+' : dPeso < 0 ? '−' : '') + fmt(Math.abs(dPeso)) + ' kg' : ''}</p>` : '');
+      body.querySelector('#cmp-a').addEventListener('change', e => { ia = +e.target.value; render(); });
+      body.querySelector('#cmp-b').addEventListener('change', e => { ib = +e.target.value; render(); });
+    };
+    render();
+  };
+  body.querySelectorAll('#cmp-vista button').forEach(b => b.addEventListener('click', () => { vista = b.dataset.v; pintar(); }));
+  pintar();
 }
 function dlTxt(d, u, dir){
   if (d == null || isNaN(d) || Math.abs(d) < 0.005) return '<span class="dl">=</span>';
@@ -1513,18 +2432,65 @@ function vistaFuerza(el, p){
   if (!cargas.length) { el.innerHTML = `<div class="empty">${ICON.chart}<div>Aún no hay series con carga registradas.</div></div>`; return; }
   if (!cargas.some(c => c.ejercicio === S.ejercicio)) S.ejercicio = cargas[0].ejercicio;
   const c = cargas.find(x => x.ejercicio === S.ejercicio), pts = c.puntos;
-  const ult = pts[pts.length - 1], d = pts.length > 1 ? ult.carga - pts[0].carga : null;
-  el.innerHTML = `<div class="section-title">Carga por ejercicio</div>
+  // Métrica del gráfico: carga de la mejor serie, 1RM estimado (Epley) o volumen del día (kg × reps)
+  const METRICAS = [['carga', 'Carga máx.', 'Mejor serie · última sesión'], ['e1rm', '1RM estimado', 'Fuerza máxima estimada · última sesión'], ['vol', 'Volumen', 'Kilos movidos (kg × reps) · última sesión']];
+  if (!METRICAS.some(m => m[0] === S.fuerzaMet) || (S.fuerzaMet === 'e1rm' && !pts.some(x => x.e1rm))) S.fuerzaMet = 'carga';
+  const met = METRICAS.find(m => m[0] === S.fuerzaMet), k = met[0];
+  const ptsM = pts.filter(x => x[k] != null);
+  const ult = ptsM[ptsM.length - 1] || pts[pts.length - 1], d = ptsM.length > 1 ? ult[k] - ptsM[0][k] : null;
+  const big = k === 'carga' ? `${fmt(ult.carga)} kg <span class="sub">× ${ult.reps ?? '—'}</span>` : k === 'e1rm' ? `${fmt(ult.e1rm, 1)} kg` : `${fmt(ult.vol, 0)} kg <span class="sub">${ult.series || ''} series</span>`;
+  el.innerHTML = `<div class="section-title">Progreso por ejercicio</div>
     <section class="card">
       <select class="select" id="sel-ej" aria-label="Ejercicio">${cargas.map(x => `<option ${x.ejercicio === S.ejercicio ? 'selected' : ''}>${esc(x.ejercicio)}</option>`).join('')}</select>
-      <div class="chart-head" style="margin-top:14px"><div><div class="sub">Mejor serie · última sesión</div><div class="big num">${fmt(ult.carga)} kg <span class="sub">× ${ult.reps ?? '—'}</span></div>${d != null ? deltaTxt(d, 'kg', 1) : ''}</div><div class="sub num">${pts.length} sesiones</div></div>
-      ${pts.length > 1 ? '<div class="chart-box"><canvas id="c-ej" aria-label="Carga de ' + esc(c.ejercicio) + '"></canvas></div>' : ''}
-      ${tablaToggle('t-ej', ['Fecha', 'Carga', 'Reps'], pts.slice().reverse().map(x => [fechaCorta(x.fecha), fmt(x.carga) + ' kg', x.reps ?? '—']))}
+      <div class="chips" style="margin-top:12px">${METRICAS.filter(m => m[0] !== 'e1rm' || pts.some(x => x.e1rm)).map(m => `<button class="chip ${m[0] === k ? 'on' : ''}" data-met="${m[0]}">${m[1]}</button>`).join('')}</div>
+      <div class="chart-head" style="margin-top:14px"><div><div class="sub">${met[2]}</div><div class="big num">${big}</div>${d != null ? deltaTxt(d, 'kg', 1) : ''}</div><div class="sub num">${pts.length} sesiones</div></div>
+      ${ptsM.length > 1 ? '<div class="chart-box"><canvas id="c-ej" aria-label="' + esc(met[1]) + ' de ' + esc(c.ejercicio) + '"></canvas></div>' : ''}
+      ${k === 'e1rm' ? '<p class="sub" style="margin-top:8px">Estimación con la fórmula de Epley a partir de tus series de 1 a 12 repeticiones. No hace falta probar tu máximo.</p>' : ''}
+      ${tablaToggle('t-ej', ['Fecha', 'Mejor serie', '1RM est.', 'Volumen'], pts.slice().reverse().map(x => [fechaCorta(x.fecha), fmt(x.carga) + ' kg × ' + (x.reps ?? '—'), x.e1rm != null ? fmt(x.e1rm, 1) + ' kg' : '—', x.vol != null ? fmt(x.vol, 0) + ' kg' : '—']))}
     </section>
     ${(p.prs || []).length ? `<div class="section-title">Récords recientes</div><section class="card" style="padding:4px 16px">${p.prs.map(x => `<div class="list-row"><div><div style="font-weight:550">${esc(x.ejercicio)}</div><div class="sub">${fechaCorta(x.fecha)}</div></div><b class="num">${fmt(x.carga)} kg × ${x.reps ?? '—'}</b></div>`).join('')}</section>` : ''}`;
   $('#sel-ej').addEventListener('change', e => { S.ejercicio = e.target.value; limpiarCharts(); vistaFuerza(el, p); });
+  el.querySelectorAll('[data-met]').forEach(b => b.addEventListener('click', () => { S.fuerzaMet = b.dataset.met; limpiarCharts(); vistaFuerza(el, p); }));
   activarTablas(el);
-  if (pts.length > 1) lineChart('c-ej', pts.map(x => ({ x: x.fecha, y: x.carga, extra: x.reps != null ? '× ' + x.reps + ' reps' : '' })), 'kg');
+  if (ptsM.length > 1) lineChart('c-ej', ptsM.map(x => ({ x: x.fecha, y: x[k], extra: k === 'carga' && x.reps != null ? '× ' + x.reps + ' reps' : k === 'vol' && x.series ? x.series + ' series' : '' })), 'kg');
+}
+// Semana en curso (lunes a hoy) vs la semana pasada, series por grupo muscular, récords y resumen de la IA
+function vistaSemana(el, p){
+  const s = p.semana;
+  if (!s) { el.innerHTML = `<div class="empty">${ICON.chart}<div>Aún no hay datos de esta semana.</div></div>`; return; }
+  const a = s.actual, b = s.anterior;
+  const comp = (v, w, u, dec = 0) => v == null ? '<div class="delta">Sin datos</div>' : w == null ? '<div class="delta">Semana pasada: —</div>'
+    : `<div class="delta num">Semana pasada: ${fmt(w, dec)}${u}</div>`;
+  const tile = (lbl, v, u, w, dec = 0) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val num">${v == null ? '—' : fmt(v, dec)}<small>${u}</small></div>${comp(v, w, u, dec)}</div>`;
+  const maxG = Math.max(20, ...a.grupos.map(g => g.n));
+  const grupos = a.grupos.length ? a.grupos.map(g => {
+    const est = g.n < 10 ? 'Bajo' : g.n > 20 ? 'Alto' : 'En rango';
+    return `<div class="gr-row"><span class="gr-n">${esc(g.grupo)}</span><span class="gr-bar"><i style="width:${Math.min(100, 100 * g.n / maxG)}%"></i><b style="left:${100 * 10 / maxG}%"></b><b style="left:${100 * 20 / maxG}%"></b></span><span class="gr-v num">${fmt(g.n, 1)}</span><span class="gr-e ${est === 'En rango' ? 'ok' : ''}">${est}</span></div>`;
+  }).join('') : '<p class="sub">Todavía no registras series esta semana.</p>';
+  const diasTxt = s.diaSemana === 1 ? 'hoy lunes' : 'de lunes a hoy (' + s.diaSemana + ' días)';
+  el.innerHTML = `<div class="section-title">Esta semana · <span style="text-transform:none;letter-spacing:0">${diasTxt}</span></div>
+    <div class="tiles">${tile('Sesiones', a.sesiones, '', b.sesiones)}${tile('Series', a.series, '', b.series)}${tile('Volumen', a.volumen, ' kg', b.volumen)}${tile('Sueño medio', a.sueno, ' h', b.sueno, 1)}${tile('Pasos / día', a.pasos, '', b.pasos)}${tile('Energía', a.energia, '/5', b.energia, 1)}</div>
+    <section class="card" style="margin-top:12px" id="ia-sem"><div class="row between"><div style="font-weight:650">Resumen de tu Coach IA</div></div>
+      <p class="sub" style="margin-top:4px">Cómo vas esta semana y qué hacer en los días que quedan.</p>
+      <button class="btn-primary" id="btn-ia-sem" style="margin-top:12px">✨ Ver mi resumen</button></section>
+    <div class="section-title">Series por grupo muscular</div>
+    <section class="card">${grupos}<p class="sub" style="margin-top:10px">Cuenta 1 serie para el músculo principal y ½ para los secundarios. Referencia para progresar: 10 a 20 por semana (marcas en la barra).</p></section>
+    ${a.prs.length ? `<div class="section-title">Récords de la semana 🏆</div><section class="card" style="padding:4px 16px">${a.prs.map(x => `<div class="list-row"><div><div style="font-weight:550">${esc(x.ejercicio)}</div><div class="sub">${fechaCorta(x.fecha)}</div></div><b class="num">${fmt(x.carga)} kg × ${x.reps ?? '—'}</b></div>`).join('')}</section>` : ''}`;
+  const btn = $('#btn-ia-sem');
+  if (S.usuarioId) btn.hidden = true;
+  else if (S.resumenIA && S.resumenIA.dia === new Date().toDateString()) mostrarResumenIA(S.resumenIA.texto);
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Preparando tu resumen…';
+    const r = await enviar('resumen_semana', {});
+    if (!r || !r.ok || !r.texto) { btn.disabled = false; btn.textContent = '✨ Ver mi resumen'; toast((r && r.mensaje) || 'No pude preparar el resumen ahora.', 'err'); return; }
+    S.resumenIA = { dia: new Date().toDateString(), texto: r.texto };
+    mostrarResumenIA(r.texto);
+  });
+}
+function mostrarResumenIA(t){
+  const c = $('#ia-sem'); if (!c) return;
+  c.innerHTML = `<div class="row between"><div style="font-weight:650">Resumen de tu Coach IA</div><button class="btn-ghost" id="btn-ia-otra" style="padding:4px 10px;font-size:13px">Actualizar</button></div><p class="ia-txt">${esc(t)}</p>`;
+  $('#btn-ia-otra').addEventListener('click', () => { S.resumenIA = null; limpiarCharts(); renderProgreso(S.cache['progreso:' + (S.usuarioId || 'yo')]); setTimeout(() => { const b = $('#btn-ia-sem'); if (b) b.click(); }, 0); });
 }
 function vistaConstancia(el, p){
   const sem = p.semanas || [];
@@ -1664,9 +2630,16 @@ function salirApp(){ LLAVE = ''; try { localStorage.removeItem('llaveApp'); } ca
 async function iniciar(){
   if (TG) { TG.ready(); TG.expand(); TG.onEvent && TG.onEvent('themeChanged', () => { aplicarTema(); limpiarCharts(); render(); }); }
   aplicarTema();
+  iniciarBloqueo();
+  $('#tema-chip').addEventListener('click', abrirTema);
   if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="demo-flag">DEMO</div>');
   if (!INIT && !DEMO && !LLAVE) { pantallaLlave(); return; }
   if (INIT || DEMO) { const b = $('#app-chip'); b.hidden = false; b.addEventListener('click', abrirLlave); }
+  { const m = $('#msg-chip'); m.hidden = false; m.addEventListener('click', abrirMensajes); }
+  $('#cola-chip').addEventListener('click', () => { toast('📶 ' + colaLeer().length + ' registro(s) esperando señal. Se envían solos.'); vaciarCola(); });
+  pintarCola(); vaciarCola();
+  setInterval(() => { vaciarCola(); revisarNoLeidos(); }, 180000);
+  document.addEventListener('visibilitychange', () => { actualizarPantalla(); if (document.visibilityState === 'visible') { vaciarCola(); revisarNoLeidos(); } });
   try {
     const r = await api('inicio');
     if (r.usuarios && r.usuarios.length) {
@@ -1677,11 +2650,29 @@ async function iniciar(){
     }
   } catch (e) { if (!INIT && !DEMO && !LLAVE) pantallaLlave(e.message); else error(e.message); return; }
   render();
+  actualizarPantalla();
+  revisarNoLeidos();
+  setTimeout(activarPush, 1500);
 }
 
 // ─── Datos de demostración (solo con ?demo, fuera de Telegram) ──
 const DEMO_SERIES = {}, DEMO_BORRADAS = {}, DEMO_MOLESTIA = {}, DEMO_MEDIDAS = [], DEMO_AVISOS = [], DEMO_AGUA = [500, 250];
-let DEMO_SESION = 'Lunes';
+let DEMO_SESION = 'Lunes', DEMO_CONF = null, DEMO_MENU_OK = false;
+// Fotos de demostración: siluetas dibujadas (sin fotos reales)
+const demoSilueta = (ancho, tono) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="${tono}"/><g fill="#8a8a8f"><circle cx="150" cy="70" r="34"/><rect x="${150 - ancho / 2}" y="112" width="${ancho}" height="150" rx="40"/><rect x="${150 - ancho / 2 + 6}" y="250" width="${ancho / 2 - 10}" height="130" rx="20"/><rect x="${154}" y="250" width="${ancho / 2 - 10}" height="130" rx="20"/></g></svg>`);
+const DEMO_FOTOS = [
+  { id: 'f1', fecha: new Date(Date.now() - 56 * 864e5).toISOString().slice(0, 10), vista: 'Frente', peso: 68.2, nota: 'Inicio del plan', url: demoSilueta(118, '#e9e9e6') },
+  { id: 'f2', fecha: new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10), vista: 'Frente', peso: 67.1, nota: '', url: demoSilueta(110, '#e9e9e6') },
+  { id: 'f3', fecha: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), vista: 'Frente', peso: 66.1, nota: 'Semana 8', url: demoSilueta(102, '#e9e9e6') },
+  { id: 'f4', fecha: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), vista: 'Perfil', peso: 66.1, nota: '', url: demoSilueta(80, '#e9e9e6') },
+];
+const DEMO_MSGS = [
+  { id: 'm1', de: 'coach', texto: '¡Buen trabajo esta semana! Mañana sube 2,5 kg en hip thrust si las 3 series salen limpias.', fecha: new Date(Date.now() - 26 * 3600e3).toISOString(), leido: true },
+  { id: 'm2', de: 'yo', texto: 'Dale, ¿y si me molesta la rodilla en la prensa?', fecha: new Date(Date.now() - 25 * 3600e3).toISOString(), leido: true },
+  { id: 'm3', de: 'coach', texto: 'Baja el rango y avísame la molestia 0-10 en la app. Si pasa de 3, cámbiala por la isométrica en pared.', fecha: new Date(Date.now() - 40 * 60e3).toISOString(), leido: false },
+];
+const DEMO_COMIDO = new Set(), DEMO_COMIDAS = [{ id: 'c1', momento: 'Desayuno', descripcion: '[foto] Avena con yogur y plátano', kcal: 430, prot: 26, carb: 60, gras: 9, comentario: 'Buen desayuno; súmale una fuente de proteína extra si entrenas temprano.' }];
+const DEMO_CK = { sueno: null, dolor: null, fc: null, energia: null, estres: null, pasos: null, pasosAyer: 7420, siesta: null, metaPasos: 8000, metaSueno: 8, fcBase: 58.4, suenoSemana: { noches: 3, prom: 6.8, ok: 1 }, semaforo: null };
 const DEMO_SEMANA = [['Glúteo y cuádriceps',false],['Tren superior',true],['Femoral y glúteo posterior',false],['Full body (circuito)',false],['Hombros y core',false]].map(([s, h], i) => ({ dia:['Lunes','Martes','Miércoles','Jueves','Viernes'][i], sesion:s, hecha:h, omitida:false }));
 async function demoEnviar(accion, d){
   await new Promise(r => setTimeout(r, 500));
@@ -1703,6 +2694,39 @@ async function demoEnviar(accion, d){
   if (accion === 'registrar_medidas') { DEMO_MEDIDAS.push({ fecha: new Date().toISOString().slice(0, 10), ...d.medidas }); return { ok: true, mensaje: 'Medidas guardadas.' }; }
   if (accion === 'registrar_agua') { DEMO_AGUA.push(d.ml); return { ok: true, mensaje: '💧 +' + d.ml + ' ml', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
   if (accion === 'llave_app') return { ok: true, llave: 'ca1.123456789.' + 'd3m0'.repeat(10) };
+  if (accion === 'checkin') {
+    const { pasosAyer, pasos, ...resto } = d;
+    Object.assign(DEMO_CK, resto, pasos === undefined ? {} : pasosAyer ? { pasosAyer: pasos } : { pasos });
+    const s = DEMO_CK.sueno, dol = DEMO_CK.dolor;
+    const sem = vacio(s) && vacio(dol) && vacio(DEMO_CK.fc) ? null : (s < 6 || dol >= 5) ? '🔴 Día de recuperación: baja la intensidad.' : (s < 7 || dol >= 4) ? '🟡 Día normal: sigue tu plan sin buscar récords; prioriza técnica y descansos completos.' : '🟢 Listo para entrenar fuerte: buen día para intentar subir carga o una rep más.';
+    return { ok: true, mensaje: 'Check-in guardado.', semaforo: sem };
+  }
+  if (accion === 'entreno_si') { DEMO_CONF = 'si'; return { ok: true, mensaje: '💪 ¡Vamos! Hoy: ' + DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion }; }
+  if (accion === 'entreno_no') { DEMO_CONF = 'no'; return { ok: true, mensaje: 'Descansar también es parte del plan cuando el cuerpo lo pide.', plan: 'Esta semana te quedan 1 día de entreno y 3 sesiones pendientes. ¿Cómo lo recuperamos?', opciones: [{ id: 'Sáb', texto: '📅 Recupero el sábado' }, { id: 'comb', texto: '🔀 Combinar dos sesiones en una' }, { id: 'omit', texto: '⏭️ Omitir una sesión esta semana' }] }; }
+  if (accion === 'recuperar') return { ok: true, mensaje: '⏭️ Ok, esta semana omitimos una sesión.' };
+  if (accion === 'registrar_comida') {
+    const c = { id: 'c' + (DEMO_COMIDAS.length + 1), momento: 'Almuerzo', descripcion: (d.foto ? '[foto] ' : '') + (d.texto || 'Plato con pollo, arroz y ensalada'), kcal: 610, prot: 42, carb: 65, gras: 16, comentario: 'Muy buen aporte de proteína. 💪' };
+    DEMO_COMIDAS.push(c);
+    return { ok: true, mensaje: '🍽️ Almuerzo registrado\n' + c.descripcion + '\n~610 kcal · Proteína 42 g · Carbos 65 g · Grasas 16 g\n💪 Proteína hoy: ' + DEMO_COMIDAS.reduce((a, x) => a + x.prot, 0) + ' de 140 g\n' + c.comentario, comida: c };
+  }
+  if (accion === 'comer_plato') { DEMO_COMIDO.add(d.id); DEMO_COMIDAS.push({ id: 'c' + (DEMO_COMIDAS.length + 1), momento: 'Almuerzo', descripcion: 'Menú: plato del día', kcal: 650, prot: 45, carb: 70, gras: 15, comentario: '' }); return { ok: true, mensaje: '🍽️ Registré el plato\n💪 Proteína hoy: ' + DEMO_COMIDAS.reduce((a, x) => a + x.prot, 0) + ' / 140 g' }; }
+  if (accion === 'comer_receta') { DEMO_COMIDAS.push({ id: 'c' + (DEMO_COMIDAS.length + 1), momento: 'Snack', descripcion: 'Receta: idea del coach', kcal: 300, prot: 30, carb: 20, gras: 10, comentario: '' }); return { ok: true, mensaje: '🍽️ Registrada\n💪 Proteína hoy: ' + DEMO_COMIDAS.reduce((a, x) => a + x.prot, 0) + ' / 140 g' }; }
+  if (accion === 'favorita') return { ok: true, mensaje: '⭐ Guardada en tus favoritas.' };
+  if (accion === 'borrar_comida') { const i = DEMO_COMIDAS.findIndex(x => x.id === d.id); if (i >= 0) DEMO_COMIDAS.splice(i, 1); return { ok: true, mensaje: 'Comida borrada.' }; }
+  if (accion === 'ideas_receta') return { ok: true, intro: '🍳 Te faltan 70 g de proteína y quedan ~1.200 kcal hoy.\nTe propongo opciones rápidas y altas en proteína.', opciones: [1, 2, 3].map(i => ({ id: 'r' + i, nombre: ['Bowl de atún con quínoa', 'Wrap de pollo y palta', 'Yogur griego con frutos rojos y granola'][i - 1], momento: d.momento || 'Once / merienda', tiempo: 10 + i * 5, kcal: 350 + i * 50, prot: 25 + i * 5, carb: 30, gras: 10, ingredientes: ['Ingrediente 1', 'Ingrediente 2'], preparacion: ['Paso 1', 'Paso 2'] })) };
+  if (accion === 'compras') return { ok: true, mensaje: '🛒 Lista de compras (desde hoy hasta el domingo)\n\n🥩 Proteínas\n• Pechuga de pollo 1,2 kg\n• Salmón 600 g\n\n🥬 Verduras y frutas\n• Plátanos 6\n• Lechuga 2\n\n🍚 Despensa\n• Arroz 1 kg\n• Avena 500 g' };
+  if (accion === 'foto_progreso') { DEMO_FOTOS.push({ id: 'f' + (DEMO_FOTOS.length + 1), fecha: new Date().toISOString().slice(0, 10), vista: d.vista, peso: 66.1, nota: d.nota || '', url: 'data:image/jpeg;base64,' + d.foto }); return { ok: true, mensaje: '📸 Foto guardada en tu progreso.' }; }
+  if (accion === 'borrar_foto') { const f = DEMO_FOTOS.find(x => x.id === d.id); if (f) f.borrada = true; return { ok: true, mensaje: 'Foto eliminada.' }; }
+  if (accion === 'resumen_semana') { await new Promise(r => setTimeout(r, 900)); return { ok: true, texto: '¡Vas muy bien esta semana! Llevas 3 sesiones y 38 series, con un récord en hip thrust: 65 kg × 12. 🏆\n\nTus glúteos y cuádriceps ya están en buen rango de series; los isquiotibiales van un poco bajos, así que en tu próxima sesión suma 2 series de peso muerto rumano.\n\nPara lo que queda de semana: apunta a 7,5 h de sueño y a llegar a los 8.000 pasos al menos 2 días. ¡Vamos con todo! 💪' }; }
+  if (accion === 'enviar_mensaje') {
+    DEMO_MSGS.push({ id: 'm' + (DEMO_MSGS.length + 1), de: S.usuarioId ? 'coach' : 'yo', texto: d.texto, fecha: new Date().toISOString(), leido: true });
+    if (S.usuarioId) return { ok: true, mensaje: 'Enviado ✉️' };
+    await new Promise(r => setTimeout(r, 900));
+    const respuesta = '¡Buena pregunta! En la demo no hay IA conectada, pero en la app real te respondo al tiro: entrenamiento, comidas o cualquier otro tema. 💪';
+    DEMO_MSGS.push({ id: 'm' + (DEMO_MSGS.length + 1), de: 'coach', texto: respuesta, fecha: new Date().toISOString(), leido: true });
+    return { ok: true, respuesta, ia: true };
+  }
+  if (accion === 'aprobar_menu') { DEMO_MENU_OK = true; return { ok: true, mensaje: '✅ Menú aprobado (28 platos). Ya le avisé.' }; }
   if (accion === 'deshacer_agua') { const ml = DEMO_AGUA.pop() || 0; return { ok: true, mensaje: ml ? 'Quité ' + ml + ' ml.' : 'Hoy no hay agua registrada.', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
   return { ok: false, mensaje: 'Acción desconocida' };
 }
@@ -1733,6 +2757,14 @@ async function demoApi(accion){
   const conTec = (nombre, extra) => ({ tecnica:(TEC[nombre] || [])[0] || '', errores:(TEC[nombre] || [])[1] || '', grupos:(TEC[nombre] || [])[2] || [],
     secundarios:(EXTRA[nombre] || [])[0] || [], fotoId:(EXTRA[nombre] || [])[1] || '', ...extra });
   if (accion === 'inicio') return { ...base, usuarios:[{ id:'u1', nombre:'Usuaria Demo' }, { id:'u2', nombre:'Usuario Dos' }] };
+  if (accion === 'fotos') return { ...base, fotos: DEMO_FOTOS.filter(f => !f.borrada).slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1) };
+  const nlDemo = () => S.usuarioId ? 0 : DEMO_MSGS.filter(m => m.de === 'coach' && !m.leido).length;
+  if (accion === 'no_leidos') return { ...base, noLeidos: nlDemo() };
+  if (accion === 'mensajes') {
+    const lista = DEMO_MSGS.map(m => ({ ...m }));
+    if (!S.usuarioId) DEMO_MSGS.forEach(m => { if (m.de === 'coach') m.leido = true; });
+    return { ...base, mensajes: lista, comoCoach: !!S.usuarioId };
+  }
   if (accion === 'hoy') {
     const ej = [
       ['Activación de glúteo con banda','Calentamiento','',2,'12',null,null,60,'Clamshell + abducción lateral',[]],
@@ -1766,18 +2798,40 @@ async function demoApi(accion){
         hechas, alternativas, reemplazoId: reem.length ? reem[reem.length - 1].ejercicioId : null });
     });
     const sesDemo = DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion;
-    return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado:'entreno', sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
+    return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado: DEMO_CONF === 'no' ? 'no_entrena' : DEMO_CONF || Object.values(DEMO_SERIES).length ? 'entreno' : 'sin_confirmar', vistaPrevia: !DEMO_CONF && !Object.values(DEMO_SERIES).length, checkin: DEMO_CK, ciclo: true, sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
       lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA, agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 },
       plan: DEMO_SEMANA.map((s, k) => ({ dia: s.dia, sesion: s.sesion, ejercicios: ej.slice(k % 2, ej.length - (k % 3)).map(e => ({ nombre: e.nombre, seccion: e.seccion, superserie: e.superserie, series: e.series, reps: e.reps, carga: e.carga, rir: e.rir,
         descanso: e.descanso, notas: e.notas, orden: e.orden, equipo: e.equipo, fotoId: e.fotoId, zonaActiva: e.zonaActiva })) })) } };
   }
   if (accion === 'progreso') {
     const medidas = Array.from({ length: 12 }, (_, i) => ({ fecha: dAtras(77 - i * 7), 'Peso kg': +(68.4 - i * 0.22 + Math.sin(i) * 0.25).toFixed(1), 'Cintura cm': +(78 - i * 0.3).toFixed(1), 'Cadera cm': +(100 - i * 0.1).toFixed(1), '% grasa': +(29 - i * 0.25).toFixed(1) })).concat(DEMO_MEDIDAS);
-    const mk = (nombre, ini, paso) => ({ ejercicio:nombre, puntos: Array.from({ length: 9 }, (_, i) => ({ fecha: dAtras(60 - i * 7), carga: ini + Math.floor(i / 2) * paso, reps: 10 + (i % 2) * 2, pr: i === 8 })) });
+    const mk = (nombre, ini, paso) => ({ ejercicio:nombre, puntos: Array.from({ length: 9 }, (_, i) => { const carga = ini + Math.floor(i / 2) * paso, reps = 10 + (i % 2) * 2;
+      return { fecha: dAtras(60 - i * 7), carga, reps, pr: i === 8, e1rm: Math.round(carga * (1 + reps / 30) * 10) / 10, vol: carga * reps * 3 + (i % 3) * 40, series: 3 }; }) });
+    const dSem = (hoyD.getDay() + 6) % 7 + 1;
+    const semana = { diaSemana: dSem, metaPasos: 8000, metaSueno: 8,
+      actual: { sesiones: Math.min(dSem, 3), series: 38, volumen: 9120, sueno: 6.9, pasos: 7650, energia: 3.8, cumplimiento: 74,
+        grupos: [{ grupo: 'Glúteos', n: 14 }, { grupo: 'Cuádriceps', n: 11.5 }, { grupo: 'Isquiotibiales', n: 7 }, { grupo: 'Espalda', n: 6 }, { grupo: 'Core', n: 4.5 }],
+        prs: [{ fecha: dAtras(1), ejercicio: 'Hip thrust en máquina', carga: 65, reps: 12 }] },
+      anterior: { sesiones: 4, series: 46, volumen: 10480, sueno: 6.6, pasos: 8120, energia: 3.5, cumplimiento: 70, grupos: [], prs: [] } };
     const semanas = Array.from({ length: 8 }, (_, i) => { const d = new Date(lunes); d.setDate(d.getDate() - (7 - i) * 7); return { semana: iso(d), cumplimiento: [62, 70, 58, 75, 81, 77, 85, 72][i], entrenos: [3, 4, 2, 4, 5, 4, 5, 2][i] }; });
     return { ...base, progreso:{ medidas, cargas:[mk('Hip thrust en máquina', 45, 5), mk('Prensa de piernas 45°', 70, 5), mk('Jalón al pecho', 30, 2.5)], semanas,
       metas:[{ meta:'Bajar a 65 kg', unidad:'kg', inicial:68.4, actual:66.1, objetivo:65, limite: dAtras(-60), estado:'En curso' }, { meta:'Hip thrust 80 kg × 10', unidad:'kg', inicial:45, actual:65, objetivo:80, estado:'En curso' }, { meta:'Entrenar 4 veces por semana', unidad:'días', inicial:2, actual:4, objetivo:4, estado:'Lograda' }],
-      prs:[{ fecha: dAtras(3), ejercicio:'Hip thrust en máquina', carga:65, reps:12 }, { fecha: dAtras(10), ejercicio:'Prensa de piernas 45°', carga:90, reps:12 }] } };
+      prs:[{ fecha: dAtras(3), ejercicio:'Hip thrust en máquina', carga:65, reps:12 }, { fecha: dAtras(10), ejercicio:'Prensa de piernas 45°', carga:90, reps:12 }], semana } };
+  }
+  if (accion === 'comidas') {
+    const pl = (dia, sem, mom, plato, prot, kcal, comido, aprobado = true) => ({ id: 'p' + dia + mom.length + sem, semana: sem, dia, momento: mom, plato, prot, kcal, carb: Math.round(kcal / 10), gras: Math.round(kcal / 40),
+      ingredientes: ['150 g de pollo', '1 taza de arroz', 'Ensalada verde'], preparacion: 'Cocina el arroz, saltea el pollo con ajo y sirve con la ensalada.', comido: comido || DEMO_COMIDO.has('p' + dia + mom.length + sem), aprobado });
+    const dS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], hoyN = dS[hoyD.getDay()], manN = dS[(hoyD.getDay() + 1) % 7];
+    const L = iso(lunes), Lp = (() => { const d = new Date(lunes); d.setDate(d.getDate() + 7); return iso(d); })();
+    const dia = (n, s) => [pl(n, s, 'Desayuno', 'Avena con yogur griego y plátano', 28, 450), pl(n, s, 'Almuerzo', 'Pollo al ajo con arroz y ensalada', 45, 650), pl(n, s, 'Once / merienda', 'Pan integral con huevo y palta', 22, 380), pl(n, s, 'Cena', 'Salmón con papas y verduras', 38, 560)];
+    const semAct = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map(d => ({ dia: d, platos: dia(d, L) }));
+    const prop = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map(d => ({ dia: d, platos: dia(d, Lp).map(p => ({ ...p, aprobado: false })) }));
+    const manSem = hoyD.getDay() === 0 ? Lp : L, hoyPl = dia(hoyN, L), manPl = DEMO_MENU_OK ? dia(manN, manSem) : hoyD.getDay() === 0 ? [] : dia(manN, L);
+    const reg = DEMO_COMIDAS;
+    const s = k => reg.reduce((a, x) => a + (x[k] || 0), 0);
+    return { ...base, comidas: { fecha: iso(hoyD), dia: hoyN, diaManana: manN, metas: { prot: 140, kcal: 2600 }, consumo: { kcal: s('kcal'), prot: s('prot'), carb: s('carb'), gras: s('gras') }, registradas: reg,
+      hoy: hoyPl, manana: manPl, semanas: [{ semana: L, aprobada: true, platos: 28, dias: semAct }].concat(DEMO_MENU_OK ? [{ semana: Lp, aprobada: true, platos: 28, dias: prop.map(d => ({ ...d, platos: d.platos.map(p => ({ ...p, aprobado: true })) })) }] : [{ semana: Lp, aprobada: false, platos: 28, dias: prop }]),
+      favoritas: [{ id: 'f1', nombre: 'Omelette de claras con espinaca', momento: 'Desayuno', kcal: 320, prot: 32, carb: 12, gras: 14, tiempo: 10, ingredientes: ['4 claras + 1 huevo', '1 taza de espinaca', '30 g de queso fresco'], preparacion: ['Bate los huevos', 'Saltea la espinaca', 'Cuaja el omelette y agrega el queso'] }], esAdmin: true } };
   }
   if (accion === 'guia') return { ...base, guia:{ ejercicios: [
     ['Abducción de cadera en máquina','Aislamiento','Máquina','15-20'],['Activación de glúteo con banda','Aislamiento','Bandas','12-15'],['Elíptica','Cardio','Máquina','10-20 min'],

@@ -404,6 +404,8 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 .candado-in .btn-primary{margin-top:12px;min-width:200px}
 .candado-in .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font:inherit;font-size:13px;padding:6px}
 html,body{overscroll-behavior-y:contain}
+.foto-btns{display:flex;gap:8px;margin-top:12px}
+.foto-btns .btn-ghost{flex:1;display:block;text-align:center;padding:11px}
 .ptr{position:fixed;left:50%;top:0;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--surface);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transform:translateY(-50px);opacity:0;pointer-events:none}
 .ptr.listo{color:var(--text)}
 .ptr.gira svg{animation:ptr-gira .8s linear infinite}
@@ -2182,6 +2184,12 @@ function abrirRegistrada(id){
   });
 }
 // Foto → JPEG de máx. 1024 px (≈150–300 KB) en base64, para que la IA la analice
+// Dos botones: con "capture" la app de Android abre la cámara directo; sin él, solo la galería
+function botonesFoto(id){
+  return `<div class="foto-btns">
+    <label class="btn-ghost">📷 Cámara<input type="file" accept="image/*" capture="environment" id="${id}-cam" hidden></label>
+    <label class="btn-ghost">🖼️ Galería<input type="file" accept="image/*" id="${id}" hidden></label></div>`;
+}
 function fotoABase64(file, max = 1024, calidad = 0.75){
   return new Promise((ok, mal) => {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -2200,14 +2208,15 @@ function abrirRegistrarComida(){
   const body = abrirHoja(`<div class="eyebrow">Registrar comida</div><div class="h2" style="margin:2px 0 4px;font-size:22px">¿Qué comiste?</div>
     <p class="sub">Con una foto del plato, una frase o ambas. Si sabes los gramos, mejor: por ejemplo «almuerzo 150 g de pollo, 1 taza de arroz y ensalada».</p>
     <textarea class="ck-in" id="cm-txt" rows="3" maxlength="400" placeholder="Describe tu comida (opcional con foto)"></textarea>
-    <label class="btn-ghost" style="display:block;text-align:center;margin-top:10px;padding:11px">📸 Tomar o elegir foto<input type="file" accept="image/*" id="cm-foto" hidden></label>
+    ${botonesFoto('cm-foto')}
     <img class="foto-prev" id="cm-prev" hidden alt="">
     <button class="btn-primary" id="cm-ok">Calcular y guardar</button>`);
-  body.querySelector('#cm-foto').addEventListener('change', async ev => {
+  body.querySelectorAll('#cm-foto, #cm-foto-cam').forEach(inp => inp.addEventListener('change', async ev => {
     const f = ev.target.files && ev.target.files[0]; if (!f) return;
     try { foto = await fotoABase64(f); const im = body.querySelector('#cm-prev'); im.src = 'data:image/jpeg;base64,' + foto; im.hidden = false; }
     catch (e) { toast(e.message, 'err'); }
-  });
+    ev.target.value = '';
+  }));
   body.querySelector('#cm-ok').addEventListener('click', async ev => {
     const texto = body.querySelector('#cm-txt').value.trim();
     if (!texto && !foto) { toast('Escribe lo que comiste o agrega una foto.', 'err'); return; }
@@ -2385,16 +2394,17 @@ function abrirNuevaFoto(){
   const body = abrirHoja(`<div class="eyebrow">Fotos de progreso</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Nueva foto</div>
     <p class="sub">Consejo: misma hora (idealmente en la mañana), misma luz y ropa ajustada. Cuerpo completo, cámara a la altura del pecho.</p>
     <div class="ck-q">¿Qué vista es?</div><div class="chips-sm" id="nf-vista">${VISTAS_FOTO.map(v => `<button type="button" data-v="${v}" class="${v === vista ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <label class="btn-ghost" style="display:block;text-align:center;margin-top:12px;padding:11px">📷 Tomar o elegir foto<input type="file" accept="image/*" id="nf-foto" hidden></label>
+    ${botonesFoto('nf-foto')}
     <img class="foto-prev" id="nf-prev" hidden alt="" style="max-height:320px;margin-left:auto;margin-right:auto">
     <input class="ck-in" id="nf-nota" maxlength="300" placeholder="Nota (opcional): por ejemplo, semana 6 del plan">
     <button class="btn-primary" id="nf-ok">Guardar foto</button>`);
   body.querySelectorAll('#nf-vista button').forEach(b => b.addEventListener('click', () => { vista = b.dataset.v; body.querySelectorAll('#nf-vista button').forEach(x => x.classList.toggle('on', x === b)); }));
-  body.querySelector('#nf-foto').addEventListener('change', async ev => {
+  body.querySelectorAll('#nf-foto, #nf-foto-cam').forEach(inp => inp.addEventListener('change', async ev => {
     const f = ev.target.files && ev.target.files[0]; if (!f) return;
     try { foto = await fotoABase64(f, 1400, 0.8); const im = body.querySelector('#nf-prev'); im.src = 'data:image/jpeg;base64,' + foto; im.hidden = false; }
     catch (e) { toast(e.message, 'err'); }
-  });
+    ev.target.value = '';
+  }));
   body.querySelector('#nf-ok').addEventListener('click', async ev => {
     if (!foto) { toast('Primero toma o elige una foto.', 'err'); return; }
     const b = ev.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…';

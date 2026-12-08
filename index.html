@@ -413,6 +413,11 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 .candado-in .btn-primary{margin-top:12px;min-width:200px}
 .candado-in .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font:inherit;font-size:13px;padding:6px}
 html,body{overscroll-behavior-y:contain}
+.aviso-version{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.aviso-version b{font-size:14px}
+.aviso-version .sub{font-size:12.5px}
+.aviso-version .btn-primary{width:auto;margin:0;padding:9px 14px}
+.aviso-version .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font-size:13px;padding:6px}
 .porque-btn{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);text-align:left}
 .porque-btn b{display:block;font-weight:650;font-size:14px}
 .porque-btn .sub{font-size:12.5px}
@@ -1183,6 +1188,38 @@ try { if (LN && LN.addListener) LN.addListener('localNotificationActionPerformed
 // LocalNotifications solo se usa para pedir el permiso de notificaciones. Con alarma nativa la página no
 // toca su propia alarma al final (sonaría doble); los pitidos 3-2-1 sí.
 const LN = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+
+// ─── Aviso de versión nueva (solo app de Android) ────────────────
+// publicar/version.json (lo genera tools/publicar-version.mjs) dice cuál es el último APK. Si el instalado es más viejo,
+// aparece un aviso con botón para descargarlo. "Después" lo esconde hasta mañana. En Telegram no aplica: siempre carga la última.
+const PAGINA = 'https://202603109023.github.io/coach-app/';
+const APP_NAT = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.App : null;
+const NAVEGADOR = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.Browser : null;
+async function revisarVersion(){
+  if (!APP_NAT || DEMO) return;
+  try {
+    const [info, r] = await Promise.all([APP_NAT.getInfo(), fetch(PAGINA + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(x => x.ok ? x.json() : null)]);
+    if (!r || !(Number(r.build) > Number(info.build))) return;
+    const omitida = (() => { try { return JSON.parse(localStorage.getItem('versionOmitida') || 'null'); } catch (e) { return null; } })();
+    if (omitida && omitida.build === r.build && Date.now() - omitida.t < 20 * 3600e3) return;
+    mostrarAvisoVersion(r, info.version);
+  } catch (e) { /* sin señal o página caída: se revisa en la próxima apertura */ }
+}
+function mostrarAvisoVersion(r, actual){
+  if ($('#aviso-version')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div class="aviso-version" id="aviso-version" role="status">
+    <div style="flex:1;min-width:0"><b>📲 Versión ${esc(r.version)} disponible</b><div class="sub">Tienes la ${esc(actual)}.${r.notas ? ' ' + esc(r.notas) : ''}</div></div>
+    <button type="button" class="btn-primary" id="av-ok">Actualizar</button><button type="button" class="lnk" id="av-no">Después</button></div>`);
+  $('#av-ok').addEventListener('click', async () => {
+    const url = r.apk || PAGINA + 'CoachFitness.apk';
+    try { if (NAVEGADOR) await NAVEGADOR.open({ url }); else window.open(url, '_blank'); } catch (e) { window.open(url, '_blank'); }
+    toast('Cuando termine la descarga, abre el archivo e instálalo encima. Tus datos no se pierden.');
+  });
+  $('#av-no').addEventListener('click', () => {
+    try { localStorage.setItem('versionOmitida', JSON.stringify({ build: r.build, t: Date.now() })); } catch (e) {}
+    $('#aviso-version').remove();
+  });
+}
 const AD = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.AlarmaDescanso : null;
 const ALARMA_ID = 7001, CANAL = 'descanso';
 async function prepararAlarmaNativa(){
@@ -2832,6 +2869,7 @@ async function iniciar(){
   actualizarPantalla();
   revisarNoLeidos();
   setTimeout(activarPush, 1500);
+  setTimeout(revisarVersion, 4000);
 }
 
 // ─── Datos de demostración (solo con ?demo, fuera de Telegram) ──

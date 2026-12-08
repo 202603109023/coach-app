@@ -845,8 +845,10 @@ async function enviar(accion, datos){
   if (COLA_OK.includes(accion) && colaLeer().length) await vaciarCola();   // primero lo pendiente, para no desordenar series
   let res, r;
   try {
-    // keepalive: la petición sigue aunque la app pase a segundo plano (bloquear el teléfono tras guardar)
-    res = await fetch(API, { method:'POST', keepalive: true, headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ ...cred(), accion, usuarioId: S.usuarioId, datos }) });
+    // keepalive: la petición sigue aunque la app pase a segundo plano (bloquear el teléfono tras guardar).
+    // El navegador rechaza keepalive con cuerpos de más de 64 KB (fotos): esos van sin keepalive.
+    const cuerpo = JSON.stringify({ ...cred(), accion, usuarioId: S.usuarioId, datos });
+    res = await fetch(API, { method:'POST', keepalive: cuerpo.length < 60000, headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: cuerpo });
   } catch (e) {
     if (COLA_OK.includes(accion)) {
       colaGuardar(colaLeer().concat([{ accion, usuarioId: S.usuarioId, datos, t: Date.now() }]));

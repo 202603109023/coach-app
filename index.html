@@ -404,6 +404,25 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 .candado-in .btn-primary{margin-top:12px;min-width:200px}
 .candado-in .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font:inherit;font-size:13px;padding:6px}
 html,body{overscroll-behavior-y:contain}
+.porque-btn{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);text-align:left}
+.porque-btn b{display:block;font-weight:650;font-size:14px}
+.porque-btn .sub{font-size:12.5px}
+.porque-btn .ico{font-size:20px;flex-shrink:0}
+.porque-btn .chev-r{display:inline-flex;transform:rotate(-90deg);color:var(--muted)}
+.porque{background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.porque .block-t{margin:0 0 4px}
+.porque p{font-size:13.5px;color:var(--text-2);margin:0}
+.px-intro{font-size:15px;color:var(--text);margin:0 0 12px}
+.px-sec{border-top:1px solid var(--border);padding:2px 0}
+.px-sec summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:650;display:flex;justify-content:space-between;align-items:center}
+.px-sec summary::-webkit-details-marker{display:none}
+.px-sec summary::after{content:'+';color:var(--muted);font-weight:400;font-size:20px;line-height:1}
+.px-sec[open] summary::after{content:'−'}
+.px-sec p{margin:0 0 12px}
+.tm-dato{font-size:12.5px;color:var(--text-2);line-height:1.35;margin-top:6px}
+.chat-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.chat-borrar{flex-shrink:0;font-size:13px;color:var(--text-2);border:1px solid var(--border);border-radius:999px;padding:5px 11px;margin-top:4px;white-space:nowrap}
+.chat-borrar.peligro{color:#fff;background:#C0392B;border-color:#C0392B}
 .foto-btns{display:flex;gap:8px;margin-top:12px}
 .foto-btns .btn-ghost{flex:1;display:block;text-align:center;padding:11px}
 .ptr{position:fixed;left:50%;top:0;z-index:60;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--surface);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;color:var(--text-2);transform:translateY(-50px);opacity:0;pointer-events:none}
@@ -1193,9 +1212,9 @@ function cancelarAlarmaNativa(){
   try { (AD ? AD.cancelar({ id: ALARMA_ID }) : LN.cancel({ notifications: [{ id: ALARMA_ID }] })).catch(() => {}); } catch (e) {}
 }
 // ---- Descanso ----
-function iniciarDescanso(seg, texto){
+function iniciarDescanso(seg, texto, dato){
   cancelarAvisoBot(); cancelarAlarmaNativa();
-  TIMER = { modo: 'descanso', fin: Date.now() + seg * 1000, total: seg, texto: texto || '' };
+  TIMER = { modo: 'descanso', fin: Date.now() + seg * 1000, total: seg, texto: texto || '', dato: dato || '' };
   guardarTimer(); pintarTimer(); programarAvisoBot(0); programarAlarmaNativa();
 }
 function ajustarDescanso(d){
@@ -1242,6 +1261,7 @@ function pintarTimer(){
   const des = TIMER.modo === 'descanso';
   el.innerHTML = `<div class="tm-top"><span class="tm-lbl" id="tm-lbl"></span><span class="tm-acc"><button type="button" class="tm-tg" data-tm="probar" aria-label="Probar sonido">🔊</button><button type="button" class="tm-tg${modoMusica() ? '' : ' off'}" data-tm="musica" aria-label="Modo música: la alarma no pausa tu música">🎵 Música</button>${des ? `<button type="button" class="tm-tg${avisoTg() ? '' : ' off'}" data-tm="tg">🔔 Telegram</button>` : ''}</span></div>
     <div class="tm-mid"><span class="tm-t num" id="tm-t"></span><span class="tm-sig" id="tm-sig">${esc(TIMER.texto)}</span></div>
+    ${des && TIMER.dato ? `<div class="tm-dato">💡 ${esc(TIMER.dato)}</div>` : ''}
     <div class="tm-bar"><i id="tm-bar"></i></div>
     <div class="tm-btns" id="tm-btns">${des
       ? `<button type="button" data-tm="-15">−15 s</button><button type="button" data-tm="+15">+15 s</button><button type="button" class="main" data-tm="saltar">Saltar</button>`
@@ -1353,7 +1373,7 @@ function descansoTras(i){
   if (!(seg >= 10)) return;
   const h = (sig.hechas || []).length, tot = sig.series || 0;
   const texto = sig === e ? 'Serie ' + (h + 1) + (tot ? ' de ' + tot : '') + ' · ' + e.nombre : 'Siguiente: ' + sig.nombre;
-  iniciarDescanso(seg, texto);
+  iniciarDescanso(seg, texto, datoDescanso(e));
 }
 
 // ─── REEMPLAZOS (máquina ocupada) ────────────────────────────────
@@ -1715,6 +1735,7 @@ function renderHoy(r){
       <div class="progress-row"><span>Progreso de la sesión</span><b class="num">${hechos}/${ej.length}</b></div>
       <div class="bar ${pct === 100 ? 'ok' : ''}"><i style="width:${pct}%"></i></div>
     </section>`;
+    if ((h.plan || []).length) html += botonPorque();
     if ((h.semana || []).length > 1) html += `<button type="button" class="btn-ghost swap-btn" style="margin:12px 0 0" data-sesiones>${ICON_CAMBIO}¿No es tu sesión? Cambiar sesión de hoy</button>`;
     if (h.vistaPrevia) html += S.usuarioId
       ? `<div class="notice" style="margin-top:12px">${ICON.info}<div>Aún no confirma si entrena hoy.</div></div>`
@@ -1766,6 +1787,7 @@ function renderHoy(r){
     }[h.estado] || ['Sin sesión', ''];
     html += `<section class="card" style="text-align:center;padding:28px 20px"><div class="muted">${ICON.rest}</div><div class="h2" style="margin-top:6px">${msg[0]}</div><p class="sub" style="margin-top:6px">${msg[1]}</p>
       ${(h.semana || []).length ? `<button type="button" class="btn-ghost swap-btn" style="margin:14px 0 0" data-sesiones>${ICON_CAMBIO}Quiero entrenar: elegir sesión</button>` : ''}</section>`;
+    if ((h.plan || []).length) html += botonPorque();
   }
 
   if ((h.semana || []).length) {
@@ -1777,6 +1799,7 @@ function renderHoy(r){
   }
   $('#view').innerHTML = html;
   $('#view').querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', abrirCheckin));
+  $('#view').querySelectorAll('[data-porque]').forEach(b => b.addEventListener('click', abrirPlanExplicado));
   $('#view').querySelectorAll('[data-entreno]').forEach(b => b.addEventListener('click', () => b.dataset.entreno === 'si' ? entrenoSi(b) : abrirHoyNo()));
   document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.toggle, art = b.closest('.ex');
@@ -1858,8 +1881,39 @@ document.addEventListener('click', ev => {
 });
 
 // Orden pensado para entrenar: prescripción → registrar → lo hecho hoy → cómo se hace
+// ─── Plan explicado ──────────────────────────────────────────────
+// La IA explica la rutina como el coach (Motor › explicarPlan); se guarda y solo se reescribe si el plan cambia.
+// "hoy" trae planEx {ej, desc} cuando ya está escrita: el porqué de cada ejercicio y el dato para el descanso.
+const sinGuiones = id => String(id || '').replace(/-/g, '');
+function planExHoy(){ const c = S.cache['hoy:' + (S.usuarioId || 'yo')]; return c && c.hoy && c.hoy.planEx && c.hoy.planEx.listo ? c.hoy.planEx : null; }
+const idDelPlan = e => (e.original && e.original.ejercicioId) || e.ejercicioId;
+function porqueEj(e){ const p = planExHoy(); return p ? (p.ej || {})[sinGuiones(idDelPlan(e))] || '' : ''; }
+function datoDescanso(e){ const p = planExHoy(); return p ? (p.desc || {})[sinGuiones(idDelPlan(e))] || '' : ''; }
+function botonPorque(){
+  return `<button type="button" class="porque-btn" data-porque><span class="ico">🧭</span><span style="flex:1"><b>¿Por qué esta rutina?</b><span class="sub">Cómo está armada, los descansos, pros y contras y cómo progresar</span></span><span class="chev-r">${ICON.chev}</span></button>`;
+}
+async function abrirPlanExplicado(){
+  const body = abrirHoja(`<div class="eyebrow">Tu plan explicado</div><div class="h2" style="margin:2px 0 10px;font-size:22px">¿Por qué esta rutina?</div>
+    <div id="px-body">${planExHoy() ? '' : '<p class="sub" style="margin-bottom:10px">Tu Coach IA está preparando la explicación de tu plan. La primera vez puede tardar hasta un minuto…</p>'}<div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`);
+  const el = body.querySelector('#px-body');
+  let r;
+  try { r = await api('plan_explicado'); }
+  catch (e) { if (el.isConnected) el.innerHTML = `<div class="notice warn">${ICON.alert}<div>${esc(e.message)}</div></div>`; return; }
+  const p = r.plan || {};
+  // Ya escrita: los ejercicios de Hoy y el temporizador también la usan
+  const key = 'hoy:' + (S.usuarioId || 'yo'), c = S.cache[key];
+  if (c && c.hoy && !(c.hoy.planEx && c.hoy.planEx.listo)) {
+    c.hoy.planEx = { listo: true, ej: p.ej || {}, desc: p.desc || {} };
+    if (S.tab === 'hoy') { const y = window.scrollY; renderHoy(c); window.scrollTo(0, y); }
+  }
+  if (!el.isConnected) return;
+  el.innerHTML = (p.intro ? `<p class="prose px-intro">${esc(p.intro)}</p>` : '') +
+    (p.secciones || []).map((s, k) => `<details class="px-sec"${k === 0 ? ' open' : ''}><summary>${esc(s.t)}</summary><p class="prose">${esc(s.x)}</p></details>`).join('') +
+    `<p class="sub" style="margin-top:14px">En Hoy, cada ejercicio muestra por qué está en tu plan, y el temporizador te recuerda para qué sirve el descanso. Si tu rutina cambia, esta explicación se actualiza sola.</p>`;
+}
 function detalleEjercicio(e, i){
-  let h = `<div class="kv num">
+  const porque = porqueEj(e);
+  let h = (porque ? `<div class="porque"><div class="block-t">¿Por qué está en tu plan?</div><p>${esc(porque)}</p></div>` : '') + `<div class="kv num">
     <div><span>Series</span><b>${e.series || '—'}</b></div>
     <div><span>Reps</span><b>${esc(e.reps || '—')}</b></div>
     <div><span>Carga</span><b>${e.carga ? fmt(e.carga) : '—'}</b></div>
@@ -2045,12 +2099,33 @@ function htmlChat(lista, comoCoach){
 }
 async function abrirMensajes(){
   const ver = S.usuarioId ? ($('#user-select').selectedOptions[0] || {}).textContent : null;
-  const body = abrirHoja(`<div class="eyebrow">${ver ? 'Bandeja' : 'Chat'}</div><div class="h2" style="margin:2px 0 10px;font-size:22px">${ver ? 'Mensajes con ' + esc(ver) : 'Tu Coach IA'}</div>
+  const body = abrirHoja(`<div class="eyebrow">${ver ? 'Bandeja' : 'Chat'}</div>
+    <div class="chat-cab"><div class="h2" style="margin:2px 0 10px;font-size:22px">${ver ? 'Mensajes con ' + esc(ver) : 'Tu Coach IA'}</div>${ver ? '' : '<button type="button" class="chat-borrar" id="chat-borrar" aria-label="Borrar conversación">🗑️ Borrar</button>'}</div>
     <div class="chat" id="chat"><p class="sub" style="text-align:center;margin:18px 0">Cargando…</p></div>
     <form class="chat-in" id="chat-form"><textarea name="t" rows="1" maxlength="1500" placeholder="${ver ? 'Escríbele como coach…' : 'Escribe un mensaje…'}"></textarea><button>Enviar</button></form>`);
   const chat = body.querySelector('#chat'), f = body.querySelector('#chat-form'), ta = f.querySelector('textarea');
   let lista = [], comoCoach = !!ver;
   const pintar = () => { chat.innerHTML = htmlChat(lista, comoCoach); chat.scrollTop = chat.scrollHeight; };
+  // Borrar toda la conversación: primer toque pide confirmar, el segundo (en 4 s) borra
+  const bb = body.querySelector('#chat-borrar');
+  if (bb) {
+    let armado = null;
+    bb.addEventListener('click', async () => {
+      if (!lista.length) { toast('El chat ya está vacío.'); return; }
+      if (!armado) {
+        bb.textContent = '¿Borrar todo? Toca otra vez'; bb.classList.add('peligro');
+        armado = setTimeout(() => { armado = null; bb.textContent = '🗑️ Borrar'; bb.classList.remove('peligro'); }, 4000);
+        return;
+      }
+      clearTimeout(armado); armado = null;
+      bb.disabled = true; bb.textContent = 'Borrando…';
+      const r = await enviar('borrar_chat', {});
+      bb.disabled = false; bb.textContent = '🗑️ Borrar'; bb.classList.remove('peligro');
+      if (!r || !r.ok) { toast((r && r.mensaje) || 'No se pudo borrar.', 'err'); return; }
+      lista = []; pintar(); invalidar('mensajes'); pintarNoLeidos(0);
+      toast('Conversación borrada. La IA empieza de cero.'); vibrar('success');
+    });
+  }
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(130, ta.scrollHeight) + 'px'; });
   f.addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -2739,6 +2814,26 @@ const DEMO_FOTOS = [
   { id: 'f3', fecha: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), vista: 'Frente', peso: 66.1, nota: 'Semana 8', url: demoSilueta(102, '#e9e9e6') },
   { id: 'f4', fecha: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), vista: 'Perfil', peso: 66.1, nota: '', url: demoSilueta(80, '#e9e9e6') },
 ];
+let DEMO_PLAN = null;
+function demoPlanExplicado(){
+  return { v: 1, h: 'demo', fecha: new Date().toISOString().slice(0, 10),
+    intro: 'Tu plan está pensado para fortalecer glúteos y piernas cuidando tu rodilla izquierda. Son 4 sesiones a la semana que haces en orden, el día que puedas.',
+    secciones: [
+      { t: 'Cómo está armada', x: 'Alternamos sesiones de glúteo y cuádriceps con sesiones de tren superior y core, así cada grupo descansa al menos 48 horas antes de volver a trabajarlo. Dentro de cada sesión empiezas con activación, sigues con los ejercicios principales cuando tienes más energía y terminas con accesorios y cardio suave.' },
+      { t: 'Por qué así', x: 'Estás en la fase de Acumulación: más series con cargas moderadas para construir músculo y técnica. Es la base para que en las próximas fases puedas subir peso con seguridad.' },
+      { t: 'Los descansos', x: 'En hip thrust y prensa descansas 90 segundos porque mueven mucho peso y la fuerza tarda en recuperarse; si acortas, la siguiente serie sale con menos repeticiones. En la superserie A haces los dos ejercicios seguidos y descansas al final. Si descansas de más, se enfría el músculo y la sesión se alarga sin beneficio.' },
+      { t: 'Lo que ganas y lo que sacrificas', x: 'Ganas volumen en glúteos y una progresión segura para la rodilla. A cambio, el cardio es corto y no hay sentadilla profunda con barra por ahora: lo dejamos para cuando la rodilla esté estable.' },
+      { t: 'Cómo progresar', x: 'Cuando completes todas las series en la parte alta del rango (por ejemplo 12 repeticiones) con el RIR indicado, sube 2,5 kg. RIR 2 significa que al terminar la serie podrías haber hecho 2 repeticiones más.' },
+      { t: 'Tus cuidados', x: 'La isométrica en pared prepara la rodilla antes de cargarla y la sentadilla goblet va a un cajón bajo para limitar la flexión. Si la molestia pasa de 3 sobre 10, cambia el ejercicio.' },
+    ],
+    ej: { ex0: 'Despierta los glúteos para que trabajen más en los ejercicios principales; pocas series y sin fatiga.', ex1: 'Prepara la rodilla con fuerza sin movimiento antes de cargarla; 30 segundos para activar sin irritar.',
+      ex2: 'Tu ejercicio principal de glúteo: 4×10-12 con RIR 2 para acumular volumen con técnica limpia.', ex3: 'Principal de cuádriceps con espalda apoyada, más amable con la rodilla que la sentadilla con barra.',
+      ex4: 'Trabaja el patrón de sentadilla con poca carga y rango controlado mientras la rodilla se recupera.', ex5: 'Accesorio para glúteo medio, estabiliza la cadera y la rodilla; va en superserie para ahorrar tiempo.',
+      ex6: 'Termina de cansar el glúteo sin cargar la columna ni la rodilla.', ex7: 'Cardio suave para la salud del corazón sin restar recuperación a las piernas.' },
+    desc: { ex0: 'Descanso corto: es activación, no buscamos fatiga.', ex1: '45 s bastan para volver a sostener la posición sin irritar la rodilla.',
+      ex2: '90 s para recuperar fuerza; si acortas, pierdes repeticiones en la siguiente serie.', ex3: '90 s porque mueve mucho peso; con menos, la técnica se resiente.',
+      ex4: '75 s: carga moderada, pero queremos cada serie con buena técnica.', ex6: '60 s: accesorio ligero, recuperas rápido.' } };
+}
 const DEMO_MSGS = [
   { id: 'm1', de: 'coach', texto: '¡Buen trabajo esta semana! Mañana sube 2,5 kg en hip thrust si las 3 series salen limpias.', fecha: new Date(Date.now() - 26 * 3600e3).toISOString(), leido: true },
   { id: 'm2', de: 'yo', texto: 'Dale, ¿y si me molesta la rodilla en la prensa?', fecha: new Date(Date.now() - 25 * 3600e3).toISOString(), leido: true },
@@ -2791,6 +2886,7 @@ async function demoEnviar(accion, d){
   if (accion === 'foto_progreso') { DEMO_FOTOS.push({ id: 'f' + (DEMO_FOTOS.length + 1), fecha: new Date().toISOString().slice(0, 10), vista: d.vista, peso: 66.1, nota: d.nota || '', url: 'data:image/jpeg;base64,' + d.foto }); return { ok: true, mensaje: '📸 Foto guardada en tu progreso.' }; }
   if (accion === 'borrar_foto') { const f = DEMO_FOTOS.find(x => x.id === d.id); if (f) f.borrada = true; return { ok: true, mensaje: 'Foto eliminada.' }; }
   if (accion === 'resumen_semana') { await new Promise(r => setTimeout(r, 900)); return { ok: true, texto: '¡Vas muy bien esta semana! Llevas 3 sesiones y 38 series, con un récord en hip thrust: 65 kg × 12. 🏆\n\nTus glúteos y cuádriceps ya están en buen rango de series; los isquiotibiales van un poco bajos, así que en tu próxima sesión suma 2 series de peso muerto rumano.\n\nPara lo que queda de semana: apunta a 7,5 h de sueño y a llegar a los 8.000 pasos al menos 2 días. ¡Vamos con todo! 💪' }; }
+  if (accion === 'borrar_chat') { const n = DEMO_MSGS.length; DEMO_MSGS.length = 0; return { ok: true, borrados: n }; }
   if (accion === 'enviar_mensaje') {
     DEMO_MSGS.push({ id: 'm' + (DEMO_MSGS.length + 1), de: S.usuarioId ? 'coach' : 'yo', texto: d.texto, fecha: new Date().toISOString(), leido: true });
     if (S.usuarioId) return { ok: true, mensaje: 'Enviado ✉️' };
@@ -2838,6 +2934,10 @@ async function demoApi(accion){
     if (!S.usuarioId) DEMO_MSGS.forEach(m => { if (m.de === 'coach') m.leido = true; });
     return { ...base, mensajes: lista, comoCoach: !!S.usuarioId };
   }
+  if (accion === 'plan_explicado') {
+    if (!DEMO_PLAN) { await new Promise(r => setTimeout(r, 1500)); DEMO_PLAN = demoPlanExplicado(); }
+    return { ...base, plan: DEMO_PLAN };
+  }
   if (accion === 'hoy') {
     const ej = [
       ['Activación de glúteo con banda','Calentamiento','',2,'12',null,null,60,'Clamshell + abducción lateral',[]],
@@ -2872,6 +2972,7 @@ async function demoApi(accion){
     });
     const sesDemo = DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion;
     return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado: DEMO_CONF === 'no' ? 'no_entrena' : DEMO_CONF || Object.values(DEMO_SERIES).length ? 'entreno' : 'sin_confirmar', vistaPrevia: !DEMO_CONF && !Object.values(DEMO_SERIES).length, checkin: DEMO_CK, ciclo: true, sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
+      planEx: DEMO_PLAN ? { listo: true, ej: DEMO_PLAN.ej, desc: DEMO_PLAN.desc } : { listo: false },
       lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA, agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 },
       plan: DEMO_SEMANA.map((s, k) => ({ dia: s.dia, sesion: s.sesion, ejercicios: ej.slice(k % 2, ej.length - (k % 3)).map(e => ({ nombre: e.nombre, seccion: e.seccion, superserie: e.superserie, series: e.series, reps: e.reps, carga: e.carga, rir: e.rir,
         descanso: e.descanso, notas: e.notas, orden: e.orden, equipo: e.equipo, fotoId: e.fotoId, zonaActiva: e.zonaActiva })) })) } };

@@ -328,6 +328,15 @@ input,select{font:inherit;color:inherit}
 .chips-sm{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .chips-sm button{min-width:34px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:13px;font-weight:550;color:var(--text-2);background:var(--surface)}
 .chips-sm button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips-sm.rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chips-sm.rpe button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;min-width:0;line-height:1.15}
+.chips-sm.rpe button b{font-size:15px}
+.chips-sm.rpe button small{font-size:10px;font-weight:500;opacity:.85;white-space:nowrap}
+.chips-sm.rpe button i{font-style:normal;font-size:9.5px;font-weight:600}
+.chips-sm.rpe button.meta:not(.on){border:1.5px dashed var(--text-2)}
+.rpe-pista{font-size:12.5px;color:var(--text-2);margin-top:6px;line-height:1.35}
+.rpe-pista.baja{color:var(--ok)}
+.rpe-pista.alta{color:var(--warn)}
 .chips-sm.mol button.on.v-ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .chips-sm.mol button.on.v-mid{background:var(--warn);border-color:var(--warn);color:#fff}
 .chips-sm.mol button.on.v-bad{background:var(--danger);border-color:var(--danger);color:#fff}
@@ -1881,6 +1890,27 @@ document.addEventListener('click', ev => {
 });
 
 // Orden pensado para entrenar: prescripción → registrar → lo hecho hoy → cómo se hace
+// ─── RPE con su equivalencia en RIR ──────────────────────────────
+// RPE = 10 − RIR. Bajo cada número se ve cuántas repeticiones quedaban, y se marca la meta del plan (RIR objetivo).
+const RPE_TXT = { 10: 'al fallo', 9: 'quedaba 1', 8: 'quedaban 2', 7: 'quedaban 3', 6: 'quedaban 4+' };
+function rpeMeta(e){ const r = Number(e.rir); return e.rir !== null && e.rir !== undefined && e.rir !== '' && r >= 0 && r <= 4 ? 10 - Math.round(r) : null; }
+function htmlRpe(e){
+  const meta = rpeMeta(e);
+  return `<div class="log-opt"><span class="fieldlbl">Esfuerzo RPE (opcional) · ¿cuántas más podías hacer bien?</span>
+    <div class="chips-sm rpe" data-chips="rpe" data-meta="${meta ?? ''}">${[6, 7, 8, 9, 10].map(n => `<button type="button" data-v="${n}" class="${n === meta ? 'meta' : ''}"><b>${n}</b><small>RIR ${n === 6 ? '4+' : 10 - n}</small>${n === meta ? '<i>🎯 meta</i>' : ''}</button>`).join('')}</div>
+    <div class="rpe-pista" aria-live="polite">${meta ? `Tu plan pide RIR ${10 - meta}: termina sintiendo que ${10 - meta === 0 ? 'no podías hacer ni una más' : 'te quedaba' + (10 - meta === 1 ? ' 1 repetición' : 'n ' + (10 - meta) + ' repeticiones')} → RPE ${meta}.` : 'RPE 8 = te quedaban 2 repeticiones con buena técnica.'}</div></div>`;
+}
+// Al elegir: compara con la meta y sugiere qué hacer con el peso
+function pistaRpe(grupo, v){
+  const el = grupo.parentElement.querySelector('.rpe-pista'); if (!el) return;
+  const meta = Number(grupo.dataset.meta) || null;
+  el.classList.remove('baja', 'ok', 'alta');
+  if (v === null || !meta) { if (v !== null) el.textContent = 'RPE ' + v + ': ' + RPE_TXT[v] + (v < 10 ? ' con buena técnica.' : '.'); return; }
+  if (v < meta) { el.textContent = '💪 RPE ' + v + ' = ' + RPE_TXT[v] + '. Te sobró energía (meta RPE ' + meta + '): en la próxima serie o sesión puedes subir un poco el peso.'; el.classList.add('baja'); }
+  else if (v === meta) { el.textContent = '👌 Justo en la meta. Mantén este peso.'; el.classList.add('ok'); }
+  else { el.textContent = '⚠️ RPE ' + v + ' = ' + RPE_TXT[v] + '. Más duro que la meta (RPE ' + meta + '): mantén o baja un poco el peso, y cuida la técnica.'; el.classList.add('alta'); }
+}
+
 // ─── Plan explicado ──────────────────────────────────────────────
 // La IA explica la rutina como el coach (Motor › explicarPlan); se guarda y solo se reescribe si el plan cambia.
 // "hoy" trae planEx {ej, desc} cuando ya está escrita: el porqué de cada ejercicio y el dato para el descanso.
@@ -1963,7 +1993,7 @@ function formularioSerie(e, i){
     <div class="log-head"><b>${total && hechas >= total ? 'Serie extra' : 'Registrar serie ' + (hechas + 1) + (total ? ' de ' + total : '')}</b>${e.ultima ? `<span class="sub num">Última vez: ${e.ultima.reps}${e.unidad !== 'kg' ? ' ' + e.unidad : ''}${e.ultima.carga ? ' × ' + fmt(e.ultima.carga) + ' kg' : ''}</span>` : ''}</div>
     <div class="log-grid">${campos}${stepper('series', 1, 1, 'Series')}</div>
     ${e.unidad !== 'kg' ? `<button type="button" class="btn-ghost crono-btn" data-crono="${i}">${ICON.play}Iniciar cronómetro</button>` : ''}
-    ${e.unidad === 'kg' ? `<div class="log-opt"><span class="fieldlbl">Esfuerzo RPE (opcional)</span><div class="chips-sm" data-chips="rpe">${[6, 7, 8, 9, 10].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></div>` : ''}
+    ${e.unidad === 'kg' ? htmlRpe(e) : ''}
     ${pideMolestia ? `<div class="log-opt"><span class="fieldlbl">Molestia en la zona en cuidado (0-10)${e.zonaActiva ? ' · obligatoria' : ''}</span><div class="chips-sm mol" data-chips="molestia">${Array.from({ length: 11 }, (_, n) => `<button type="button" data-v="${n}" class="${n <= 2 ? 'v-ok' : n <= 4 ? 'v-mid' : 'v-bad'}">${n}</button>`).join('')}</div>
       <label class="alarm"><input type="checkbox" name="alarma"/> Hinchazón, adormecimiento o pérdida de fuerza</label></div>` : ''}
     <button type="submit" class="btn-primary">Guardar</button>
@@ -1984,6 +2014,7 @@ $('#view').addEventListener('click', ev => {
     const grupo = chip.parentElement, on = !chip.classList.contains('on');
     grupo.querySelectorAll('button').forEach(b => b.classList.remove('on'));
     if (on) chip.classList.add('on');
+    if (grupo.dataset.chips === 'rpe') pistaRpe(grupo, on ? +chip.dataset.v : null);
     return;
   }
   const und = ev.target.closest('[data-undo]');

@@ -121,6 +121,10 @@ input,select{font:inherit;color:inherit}
 .burbuja time{display:block;font-size:11px;opacity:.65;margin-top:3px}
 .chat-dia{align-self:center;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
 .chat-in{display:flex;gap:8px;align-items:flex-end;margin-top:6px}
+.as-prop{border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:2px;background:var(--surface);font-size:14px;line-height:1.38;max-width:92%}
+.as-prop .sub{font-size:12.5px;margin-top:3px}
+.as-prop button{margin-top:8px;padding:7px 14px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:13.5px}
+.as-prop button:disabled{opacity:.55}
 .chat-in textarea{flex:1;min-height:44px;max-height:130px;padding:11px 12px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:15px;resize:none}
 .chat-in button{flex-shrink:0;height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:15px}
 .chat-in button:disabled{opacity:.5}
@@ -1108,6 +1112,7 @@ function renderClientes(r){
         <button type="button" class="btn-ghost" data-ver="rutina">✏️ Rutina</button>
         <button type="button" class="btn-ghost" data-ver="ficha">⚙️ Ficha</button>
         <button type="button" class="btn-ghost" data-ver="exportar">📤 Exportar</button>
+        <button type="button" class="btn-ghost" data-ver="asistente">🤖 Asistente IA</button>
       </div>
       <div class="sub" style="margin-top:8px;font-size:12px">${c.canal === 'app' ? '📱 App' : '💬 Telegram'}${c.canal === 'app' ? (c.push ? ' · 🔔 notificaciones activas' : ' · 🔕 sin notificaciones') : ''}</div>
     </div>`;
@@ -1121,6 +1126,7 @@ function renderClientes(r){
     else if (a === 'rutina') abrirEditorRutina(id);
     else if (a === 'ficha') abrirFicha(id, cl.find(c => c.id === id).nombre);
     else if (a === 'exportar') abrirExportar(id, cl.find(c => c.id === id).nombre);
+    else if (a === 'asistente') abrirAsistente(id, cl.find(c => c.id === id).nombre);
     else verCliente(id, a);
   })));
   enlazarCoach();
@@ -1182,8 +1188,10 @@ async function abrirFicha(id, nombre){
     if (c.t === 'num') return `<input class="ck-in" id="${id}" inputmode="decimal" value="${v === null || v === undefined ? '' : esc(String(v).replace('.', ','))}" placeholder="${c.min}–${c.max}">`;
     return `<input class="ck-in" id="${id}" maxlength="60" value="${esc(v || '')}">`;
   };
+  const ETQ_FICHA = { 'Notas del admin': 'Notas privadas (no las ve el cliente)', 'Metas automáticas': '🧮 Metas automáticas: recalcular proteína y agua cada vez que registre su peso' };
   body.querySelector('#fi-cont').innerHTML = grupos.map(g => `<div class="section-title" style="margin-top:14px">${esc(g)}</div>` +
-    campos.map((c, i) => c.g !== g ? '' : `<label class="ed-campo" style="margin-top:8px"><span>${esc(c.k === 'Notas del admin' ? 'Notas privadas (no las ve el cliente)' : c.k)}</span>${ctrl(c, i)}</label>`).join('')).join('') +
+    campos.map((c, i) => c.g !== g ? '' : `<label class="ed-campo" style="margin-top:8px"><span>${esc(ETQ_FICHA[c.k] || c.k)}</span>${ctrl(c, i)}</label>`).join('') +
+    (g === 'Metas diarias' ? `<button type="button" class="btn-ghost" id="fi-calc" style="margin-top:10px;width:100%">🧮 Calcular proteína y agua según su peso y objetivo</button><div class="pre" id="fi-calc-res" hidden style="margin-top:8px"></div>` : '')).join('') +
     `<button type="button" class="btn-primary" id="fi-ok">Guardar ficha</button>
     <div class="section-title" style="margin-top:18px">Cuenta</div>
     <div class="ed-tools"><button type="button" class="btn-ghost" id="fi-cod">🔑 Código nuevo</button><button type="button" class="btn-ghost" id="fi-pausa" style="color:var(--danger)">⏸️ Pausar cuenta</button></div>
@@ -1216,6 +1224,26 @@ async function abrirFicha(id, nombre){
     toast(res.mensaje); hojaInvitacion('Código nuevo de ' + nombre.split(' ')[0], res);
   });
   body.querySelector('#fi-pausa').addEventListener('click', () => cambiarPausa(id, true, nombre));
+  // Cálculo de metas: usa lo que está en el formulario (objetivo, comidas, días) aunque aún no se haya guardado
+  const campoEl = k => { const i = campos.findIndex(c => c.k === k); return i < 0 ? null : body.querySelector('#fi' + i); };
+  const calc = body.querySelector('#fi-calc');
+  if (calc) calc.addEventListener('click', async () => {
+    const res = body.querySelector('#fi-calc-res'), dEl = campoEl('Días disponibles');
+    calc.disabled = true; calc.textContent = 'Calculando…';
+    const r = await enviarComo(id, 'calcular_metas', { objetivo: (campoEl('Objetivo principal') || {}).value || '', comidasDia: ((campoEl('Comidas al día') || {}).value || '').replace(',', '.'),
+      dias: dEl ? [...dEl.querySelectorAll('input:checked')].map(x => x.value) : undefined });
+    calc.disabled = false; calc.textContent = '🧮 Calcular proteína y agua según su peso y objetivo';
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No se pudo calcular.', 'err'); return; }
+    const m = r.metas, f = n => String(n).replace('.', ',');
+    res.hidden = false;
+    res.textContent = `Peso: ${f(m.peso)} kg (promedio de ${m.nPesos} registro${m.nPesos === 1 ? '' : 's'}, último ${m.fechaPeso.split('-').reverse().join('-')})` +
+      `${m.base !== m.peso ? `\nIMC ${f(m.imc)}: la proteína se calcula sobre un peso de referencia de ${m.base} kg` : ''}` +
+      `\n\nProteína: ${m.proteina} g/día (${f(m.gkg)} g/kg · rango ${m.rango[0]}–${m.rango[1]} g)\n→ ≈ ${m.porComida} g en cada una de sus ${m.comidas} comidas` +
+      `\n\nAgua: ${f(m.agua / 1000)} L/día · ${f((m.agua + m.aguaEntreno) / 1000)} L los días de entreno` +
+      `\n\nPuse estos valores en Meta proteína y Meta agua. Revísalos y toca «Guardar ficha» para aplicarlos.`;
+    const p = campoEl('Meta proteína g'), a = campoEl('Meta agua ml');
+    if (p) p.value = m.proteina; if (a) a.value = m.agua;
+  });
 }
 // ─── EXPORTAR: informe PDF y Excel con todo el historial (se arman en el teléfono, sin librerías) ───
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -1491,6 +1519,58 @@ async function compartirArchivo(blob, nombre, titulo){
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 // id = cliente (coach) o null = mis propios datos
+// ---------- Asistente IA del coach: conversa sobre un cliente con todos sus datos y propone cambios que el coach aplica ----------
+const ASIST = {};   // conversación por cliente, solo mientras la app está abierta
+const ASIST_SUG = ['Revisa su última semana y dime qué ajustarías', '¿Su proteína y agua están bien para su objetivo?', '¿Qué cargas puede subir y cuáles mantener?', 'Revisa sus comidas de hoy: macros y qué mejorar', 'Arma una pauta de proteína por comida'];
+function mdBasico(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[-*•]\s+/gm, '• '); }
+function textoProp(p){
+  if (p.tipo === 'metas') return '🎯 Metas: ' + [p.proteina ? 'proteína ' + fmt(p.proteina, 0) + ' g' : '', p.agua ? 'agua ' + fmt(p.agua / 1000, 2) + ' L' : '', p.calorias ? fmt(p.calorias, 0) + ' kcal' : ''].filter(Boolean).join(' · ');
+  if (p.tipo === 'carga') return '🏋️ ' + p.ejercicio + ': ' + (p.de != null ? fmt(p.de) + ' → ' : '') + fmt(p.carga) + ' kg';
+  return '📝 Nota privada: ' + p.texto;
+}
+function abrirAsistente(id, nombre){
+  const conv = ASIST[id] || (ASIST[id] = []);
+  const body = abrirHoja(`<div class="chat-cab"><div><div class="eyebrow">Asistente IA · segunda opinión</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(nombre)}</div></div>
+      <button type="button" class="chat-borrar" id="as-nuevo">Nueva</button></div>
+    <p class="sub" style="font-size:12.5px;margin:0 0 8px">Ve su ficha, medidas, rutina, entrenos, check-ins, comidas, agua y lesiones. Lo que propone solo se aplica si tocas «Aplicar».</p>
+    <div class="chat" id="as-chat"></div>
+    <div class="chips" id="as-sug" style="margin:6px 0 2px"></div>
+    <div class="chat-in"><textarea id="as-txt" rows="1" maxlength="2000" placeholder="Pregúntale sobre ${esc(nombre.split(' ')[0])}…"></textarea><button type="button" id="as-env">Enviar</button></div>`);
+  const chat = body.querySelector('#as-chat'), txt = body.querySelector('#as-txt'), env = body.querySelector('#as-env');
+  let ocupado = false;
+  const pintar = () => {
+    chat.innerHTML = conv.length ? conv.map((m, i) => m.rol === 'coach' ? `<div class="burbuja yo">${esc(m.texto)}</div>`
+      : `<div class="burbuja coach" style="max-width:92%">${mdBasico(m.texto)}</div>` + (m.acciones || []).map((p, j) => `<div class="as-prop">${esc(textoProp(p))}${p.motivo ? `<div class="sub">${esc(p.motivo)}</div>` : ''}
+          <button type="button" data-ap="${i}:${j}" ${p.hecho ? 'disabled' : ''}>${p.hecho ? '✓ Aplicado' : 'Aplicar'}</button></div>`).join('')).join('')
+      : `<div class="sub" style="text-align:center;padding:18px 6px">Pregunta lo que quieras sobre este cliente, o elige una sugerencia.</div>`;
+    if (ocupado) chat.insertAdjacentHTML('beforeend', '<div class="burbuja coach pend">Revisando sus datos…</div>');
+    body.querySelector('#as-sug').innerHTML = conv.length ? '' : ASIST_SUG.map(s => `<button type="button" class="chip">${esc(s)}</button>`).join('');
+    body.querySelectorAll('#as-sug .chip').forEach(b => b.addEventListener('click', () => preguntar(b.textContent)));
+    chat.querySelectorAll('[data-ap]').forEach(b => b.addEventListener('click', () => aplicar(b)));
+    chat.scrollTop = chat.scrollHeight;
+  };
+  const preguntar = async q => {
+    q = String(q || '').trim(); if (!q || ocupado) return;
+    const historial = conv.slice(-10).map(m => ({ rol: m.rol, texto: m.texto }));
+    conv.push({ rol: 'coach', texto: q }); txt.value = ''; ocupado = true; env.disabled = true; pintar();
+    const r = await enviarComo(id, 'asistente', { pregunta: q, historial });
+    ocupado = false; env.disabled = false;
+    if (!r.ok) { conv.pop(); txt.value = q; pintar(); toast(r.mensaje || 'El asistente no respondió.'); return; }
+    conv.push({ rol: 'ia', texto: r.respuesta, acciones: r.acciones || [] }); pintar();
+  };
+  const aplicar = async b => {
+    const [i, j] = b.dataset.ap.split(':').map(Number), p = conv[i].acciones[j];
+    b.disabled = true; b.textContent = 'Aplicando…';
+    const r = await enviarComo(id, 'asistente_aplicar', { propuesta: p });
+    if (!r.ok) { b.disabled = false; b.textContent = 'Aplicar'; toast(r.mensaje || 'No se pudo aplicar.'); return; }
+    p.hecho = true; vibrar('success'); toast(r.mensaje); invalidar('clientes', 'hoy', 'comidas'); pintar();
+  };
+  env.addEventListener('click', () => preguntar(txt.value));
+  txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); preguntar(txt.value); } });
+  body.querySelector('#as-nuevo').addEventListener('click', () => { if (ocupado) return; conv.length = 0; pintar(); });
+  pintar();
+}
+
 async function abrirExportar(id, nombre){
   const propio = !id;
   const body = abrirHoja(`<div class="eyebrow">Exportar datos</div><div class="h2" style="margin:2px 0 6px;font-size:22px">${esc(nombre)}</div>
@@ -3438,9 +3518,10 @@ function abrirMedidas(p){
     const b = ev.target.querySelector('.btn-primary'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…';
     const r = await enviar('registrar_medidas', { medidas });
     if (!r || !r.ok) { b.disabled = false; b.textContent = 'Guardar medidas'; vibrar('error'); toast((r && r.mensaje) || 'No se pudo guardar.', 'err'); return; }
-    vibrar('success'); toast(r.pendiente ? r.mensaje : 'Medidas guardadas.'); cerrarSheet();
+    vibrar('success'); toast(r.pendiente || r.metas ? r.mensaje : 'Medidas guardadas.'); cerrarSheet();
     if (r.pendiente) return;
     invalidar('progreso'); S.progresoVista = 'cuerpo';
+    if (r.metas) invalidar('hoy', 'comidas', 'inicio');   // metas automáticas nuevas de proteína y agua
     try { renderProgreso(await api('progreso')); } catch (e) { error(e.message); }
   });
 }
@@ -4000,6 +4081,11 @@ async function demoEnviar(accion, d){
   if (accion === 'pausar_cliente') { DEMO_PAUSADOS.add(S.usuarioId); return { ok: true, mensaje: '⏸️ Quedó en pausa: no recibe avisos ni puede entrar a la app.' }; }
   if (accion === 'activar_cliente') { DEMO_PAUSADOS.delete(S.usuarioId); return { ok: true, mensaje: '▶️ Está activo de nuevo.' }; }
   if (accion === 'avisos_leidos') { DEMO_AVISOS_C.forEach(a => a.leido = true); return { ok: true }; }
+  if (accion === 'asistente') { await new Promise(r => setTimeout(r, 900)); return { ok: true,
+    respuesta: '**Resumen de la semana**\n• Entrenó 3 de 4 días; en Prensa subió de 80 a 85 kg × 10 con RPE 8: hay margen.\n• Proteína promedio ≈ 95 g/día frente a una meta de 130 g: le faltan ~35 g, sobre todo en desayuno y cena.\n• Agua: 1,6 L de media, por debajo de los 2,25 L.\n\n**Sugerencias**\n• Sumar una porción de proteína (yogur griego o huevos) en el desayuno.\n• Subir la Prensa a 87,5 kg manteniendo 10 reps.',
+    acciones: [{ tipo: 'carga', filaId: 'demo', ejercicio: 'Prensa de piernas', de: 85, carga: 87.5, motivo: 'Completó 10 reps con RPE 8 dos sesiones seguidas.' }, { tipo: 'nota', texto: 'Reforzar proteína en desayuno y cena; revisar agua en 1 semana.' }] }; }
+  if (accion === 'asistente_aplicar') return { ok: true, mensaje: d.propuesta.tipo === 'nota' ? '📝 Nota agregada a su ficha (privada)' : '✅ Aplicado (demo)' };
+  if (accion === 'calcular_metas') return { ok: true, metas: { peso: 66.1, base: 66.1, objetivo: d.objetivo || 'Recomposición', gkg: 2, rango: [120, 160], proteina: 130, comidas: Number(d.comidasDia) || 4, porComida: Math.round(130 / (Number(d.comidasDia) || 4) / 5) * 5, agua: 2250, aguaEntreno: 500, imc: 24.3, fechaPeso: new Date().toISOString().slice(0, 10), nPesos: 3 } };
   if (accion === 'resolver_propuesta') { DEMO_PEND_C = DEMO_PEND_C.filter(p => p.id !== d.id); return { ok: true, mensaje: d.aprobar ? (d.tipo === 'meta' ? '✅ Activada' : '✅ Aprobada · aplicado: carga 70 kg') : (d.tipo === 'meta' ? '❌ Descartada' : '❌ Rechazada') }; }
   if (accion === 'aprobar_menu') { DEMO_MENU_OK = true; return { ok: true, mensaje: '✅ Menú aprobado (28 platos). Ya le avisé.' }; }
   if (accion === 'deshacer_agua') { const ml = DEMO_AGUA.pop() || 0; return { ok: true, mensaje: ml ? 'Quité ' + ml + ' ml.' : 'Hoy no hay agua registrada.', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }

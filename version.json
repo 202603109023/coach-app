@@ -1,6 +1,6 @@
 {
-  "version": "2.6",
-  "build": 16,
+  "version": "2.7",
+  "build": 17,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Exportar datos: informe PDF y Excel con todo el historial (por cliente y en Ajustes)"
+  "notas": "Asistente IA para coaches · metas de proteína y agua según peso y objetivo"
 }

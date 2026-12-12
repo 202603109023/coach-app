@@ -417,6 +417,15 @@ body.timer-on .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 html,body{overscroll-behavior-y:contain}
 .aviso-version{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .aviso-version b{font-size:14px}
+/* Modo coach/dueño: distintivo y acento propios para no confundir la vista del coach con la de un cliente */
+body.modo-coach{--accent:#1E4E6E;--accent-ink:#FFFFFF;--accent-soft:#E3ECF2}
+:root[data-theme="dark"] body.modo-coach{--accent:#8FC1E0;--accent-ink:#0E1A22;--accent-soft:#1B2A33}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.modo-coach{--accent:#8FC1E0;--accent-ink:#0E1A22;--accent-soft:#1B2A33}}
+.rol-chip{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px}
+body.modo-coach .topbar{border-bottom:2px solid var(--accent)}
+.viendo-a{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--accent-soft);font-size:13px}
+.tab[hidden],.viendo-a[hidden]{display:none}
+.viendo-a .lnk{margin-left:auto;background:none;border:0;color:var(--accent);text-decoration:underline;font-size:13px}
 .aviso-version .sub{font-size:12.5px}
 .aviso-version .btn-primary{width:auto;margin:0;padding:9px 14px}
 .cl-luz{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:4px;box-shadow:0 0 0 4px var(--surface-2)}
@@ -426,6 +435,22 @@ html,body{overscroll-behavior-y:contain}
 .cl-alertas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cl-acc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .cl-acc .btn-ghost{flex:1;min-width:90px}
+/* Panel del coach: nuevo cliente, avisos, ficha */
+.cl-top{display:flex;gap:8px;margin:4px 0 12px}
+.cl-top .btn-primary{flex:1.4;margin:0}
+.cl-top .btn-ghost{flex:1;position:relative}
+.cl-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.cl-badge[hidden]{display:none}
+.cl-pausa{padding:8px 0;border-bottom:1px solid var(--line)}
+.cl-pausa:last-child{border-bottom:0}
+textarea.ck-in{font-family:inherit;font-size:15px;line-height:1.4}
+.fi-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.fi-chip input{position:absolute;opacity:0;pointer-events:none}
+.fi-chip span{display:inline-block;padding:6px 11px;border-radius:999px;border:1px solid var(--line);font-size:13px;cursor:pointer}
+.fi-chip input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff}
+.av-aviso{display:block;border:0;font:inherit;color:inherit;cursor:pointer}
+.av-aviso.nuevo{box-shadow:inset 3px 0 0 var(--accent)}
+.av-txt{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 /* Editor de rutinas */
 .ed .lnk{background:none;border:0;padding:4px 0;color:var(--text-2);font-size:14px;font-weight:550}
 .ed-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}
@@ -497,7 +522,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="app">
   <header class="topbar" id="topbar">
     <div>
-      <div class="eyebrow" id="fecha">Coach Fitness</div>
+      <div class="eyebrow"><span id="fecha">Coach Fitness</span><span class="rol-chip" id="rol-chip" hidden></span></div>
       <h1 id="titulo">Hoy</h1>
       <div class="lema">Show up. Lift. Repeat.</div>
     </div>
@@ -961,10 +986,35 @@ function vibrar(tipo){ try { TG && TG.HapticFeedback && TG.HapticFeedback.notifi
 
 // ─── Navegación ──────────────────────────────────────────────────
 const TITULOS = { hoy:'Hoy', checkin:'Check-in', comidas:'Comidas', progreso:'Progreso', guia:'Guía de ejercicios', clientes:'Mis clientes' };
+// ─── Modo coach ─────────────────────────────────────────────────
+// Coach (sin entreno propio): ve Mis clientes y la Guía; las pestañas del cliente aparecen solo al abrir a uno.
+// Dueño y coach llevan un distintivo y otro color para no confundirse con la vista de un cliente.
+const TABS_CLIENTE = ['hoy', 'checkin', 'comidas', 'progreso'];
+const esCoachSolo = () => S.rol === 'Coach';
+function aplicarTabsCoach(){
+  if (!esCoachSolo()) return;
+  const viendo = !!S.usuarioId;
+  document.querySelectorAll('.tab').forEach(b => { if (TABS_CLIENTE.includes(b.dataset.tab)) b.hidden = !viendo; });
+  const v = $('#viendo-a');
+  if (v) { v.hidden = !viendo; if (viendo) v.querySelector('b').textContent = ($('#user-select').selectedOptions[0] || {}).textContent || ''; }
+}
+function aplicarModo(rol){
+  S.rol = rol || 'Usuario';
+  const staff = S.rol === 'Coach' || S.rol === 'Dueño';
+  document.body.classList.toggle('modo-coach', staff);
+  if (!staff) return;
+  const chip = $('#rol-chip'); chip.hidden = false; chip.textContent = S.rol === 'Dueño' ? 'Dueño' : 'Coach';
+  if (S.rol === 'Coach' && !$('#viendo-a')) {
+    $('#topbar').insertAdjacentHTML('afterend', '<div class="viendo-a" id="viendo-a" hidden>Estás viendo la app de <b></b><button type="button" class="lnk" id="viendo-salir">Volver a mis clientes</button></div>');
+    $('#viendo-salir').addEventListener('click', () => { const sel = $('#user-select'); sel.value = ''; S.usuarioId = null; S.abiertos.clear(); irA('clientes'); });
+  }
+}
 function irA(tab){
   if (ED && !salirEditorOk()) return;
   ED = null;
+  if (esCoachSolo() && !S.usuarioId && TABS_CLIENTE.includes(tab)) tab = 'clientes';
   S.tab = tab;
+  aplicarTabsCoach();
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#titulo').textContent = TITULOS[tab];
   window.scrollTo(0, 0);
@@ -1007,8 +1057,21 @@ const SEMAFORO = { verde: ['var(--ok)', 'Va bien'], amarillo: ['var(--warn)', 'A
 function renderClientes(r){
   limpiarCharts();
   const cl = r.clientes || [];
-  $('#cl-dot').hidden = !cl.some(c => c.semaforo === 'rojo');
-  if (!cl.length) { $('#view').innerHTML = `<div class="notice" style="margin-top:8px">${ICON.info}<div>Aún no tienes clientes activos. Créalos desde Telegram con <b>/nuevo Nombre</b>.</div></div>`; return; }
+  S.clRojo = cl.some(c => c.semaforo === 'rojo');
+  $('#cl-dot').hidden = !S.clRojo;
+  // Clientes nuevos (creados desde la app) también aparecen en el selector de arriba
+  const sel = $('#user-select');
+  if (sel) cl.forEach(c => { if (![...sel.options].some(o => o.value === c.id)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`); });
+  const pausados = r.pausados || [];
+  const barraCoach = `<div class="cl-top"><button type="button" class="btn-primary" id="cl-nuevo">＋ Nuevo cliente</button><button type="button" class="btn-ghost" id="cl-avisos">🔔 Avisos<span class="cl-badge" id="cl-av-n" hidden></span></button></div>`;
+  const htmlPausados = pausados.length ? `<div class="section-title">En pausa</div><section class="card" style="padding:4px 16px">${pausados.map(p => `<div class="row cl-pausa"><span style="flex:1">${esc(p.nombre)}</span><button type="button" class="btn-ghost" data-activar="${esc(p.id)}">▶️ Reactivar</button></div>`).join('')}</section>` : '';
+  const enlazarCoach = () => {
+    $('#cl-nuevo').addEventListener('click', abrirNuevoCliente);
+    $('#cl-avisos').addEventListener('click', abrirAvisos);
+    $('#view').querySelectorAll('[data-activar]').forEach(b => b.addEventListener('click', () => cambiarPausa(b.dataset.activar, false, pausados.find(p => p.id === b.dataset.activar).nombre)));
+    contarAvisos();
+  };
+  if (!cl.length) { $('#view').innerHTML = barraCoach + `<div class="notice" style="margin-top:12px">${ICON.info}<div>Aún no tienes clientes activos. Toca <b>＋ Nuevo cliente</b> para crear el primero: te doy su código y el mensaje de invitación listo para enviar.</div></div>` + htmlPausados; enlazarCoach(); return; }
   const cuenta = k => cl.filter(c => c.semaforo === k).length;
   const resumen = ['rojo', 'amarillo', 'verde', 'gris'].filter(k => cuenta(k)).map(k => `<span class="pill"><span class="dot" style="background:${SEMAFORO[k][0]}"></span>${cuenta(k)} ${SEMAFORO[k][1].toLowerCase()}</span>`).join('');
   const barras = c => {
@@ -1041,19 +1104,166 @@ function renderClientes(r){
         <button type="button" class="btn-ghost" data-ver="chat">Escribir</button>
         ${c.menuPorAprobar ? '<button type="button" class="btn-ghost" data-ver="comidas">Aprobar menú</button>' : '<button type="button" class="btn-ghost" data-ver="progreso">Progreso</button>'}
         <button type="button" class="btn-ghost" data-ver="rutina">✏️ Rutina</button>
+        <button type="button" class="btn-ghost" data-ver="ficha">⚙️ Ficha</button>
       </div>
       <div class="sub" style="margin-top:8px;font-size:12px">${c.canal === 'app' ? '📱 App' : '💬 Telegram'}${c.canal === 'app' ? (c.push ? ' · 🔔 notificaciones activas' : ' · 🔕 sin notificaciones') : ''}</div>
     </div>`;
   };
-  $('#view').innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0 12px">${resumen}</div>
-    <div class="stack" style="display:flex;flex-direction:column;gap:12px">${cl.map(tarjeta).join('')}</div>
-    <p class="sub" style="margin:14px 2px 0;font-size:12px">El semáforo usa el cumplimiento de los últimos 7 días (agua, comidas, proteína y entreno) y los días sin registrar. Crea, pausa o renueva códigos desde Telegram: /nuevo, /pausar, /codigo.</p>`;
+  $('#view').innerHTML = barraCoach + `<div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0 12px">${resumen}</div>
+    <div class="stack" style="display:flex;flex-direction:column;gap:12px">${cl.map(tarjeta).join('')}</div>${htmlPausados}
+    <p class="sub" style="margin:14px 2px 0;font-size:12px">El semáforo usa el cumplimiento de los últimos 7 días (agua, comidas, proteína y entreno) y los días sin registrar. En ⚙️ Ficha editas sus datos, le das un código nuevo o lo pausas.</p>`;
   $('#view').querySelectorAll('.cl-card').forEach(card => card.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
     const id = card.dataset.id, a = b.dataset.ver;
     if (a === 'chat') { const sel = $('#user-select'); sel.value = id; S.usuarioId = id; S.abiertos.clear(); abrirMensajes(); }
     else if (a === 'rutina') abrirEditorRutina(id);
+    else if (a === 'ficha') abrirFicha(id, cl.find(c => c.id === id).nombre);
     else verCliente(id, a);
   })));
+  enlazarCoach();
+}
+
+// ─── PANEL DEL COACH: cuentas, ficha y avisos ────────────────────
+async function enviarComo(id, accion, datos){
+  const prev = S.usuarioId; S.usuarioId = id || null;
+  try { return await enviar(accion, datos); } finally { S.usuarioId = prev; }
+}
+function refrescarClientes(){ if (S.tab === 'clientes') render(); }
+// Invitación lista para mandar por WhatsApp o copiar (el mismo texto que /nuevo en Telegram)
+function hojaInvitacion(titulo, r){
+  const body = abrirHoja(`<div class="eyebrow">Invitación</div><div class="h2" style="margin:2px 0 6px;font-size:22px">${esc(titulo)}</div>
+    <p class="sub">Código de acceso: <b class="num" style="font-size:18px;letter-spacing:1px">${esc(r.codigo)}</b>. Envíale este mensaje:</p>
+    <div class="pre" id="inv-txt">${esc(r.invitacion)}</div>
+    <div class="ed-tools" style="margin-top:12px"><button type="button" class="btn-primary" id="inv-wa" style="margin:0">Enviar por WhatsApp</button><button type="button" class="btn-ghost" id="inv-cp">Copiar</button></div>`);
+  body.querySelector('#inv-cp').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(r.invitacion); toast('Invitación copiada.'); } catch (e) { toast('Mantén presionado el texto para copiarlo.'); }
+  });
+  body.querySelector('#inv-wa').addEventListener('click', async () => {
+    if (navigator.share) { try { await navigator.share({ text: r.invitacion }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    window.open('https://wa.me/?text=' + encodeURIComponent(r.invitacion), '_blank');
+  });
+}
+function abrirNuevoCliente(){
+  const body = abrirHoja(`<div class="eyebrow">Mis clientes</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Nuevo cliente</div>
+    <p class="sub">Creo su cuenta, te doy el código y el mensaje para enviarle. Después completas su ficha y su rutina.</p>
+    <label class="ed-campo" style="margin-top:12px"><span>Nombre y apellido</span><input class="ck-in" id="nc-nombre" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Ej. Camila Rojas"></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Sexo</span><select class="ck-in" id="nc-sexo"><option value="">Prefiero no indicarlo</option><option>Mujer</option><option>Hombre</option></select></label>
+    <button type="button" class="btn-primary" id="nc-ok">Crear cuenta</button>`);
+  body.querySelector('#nc-ok').addEventListener('click', async ev => {
+    const nombre = body.querySelector('#nc-nombre').value.trim();
+    if (nombre.length < 2) { toast('Escribe el nombre y apellido.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'Creando…';
+    const r = await enviarComo(null, 'crear_cliente', { nombre, sexo: body.querySelector('#nc-sexo').value });
+    b.disabled = false; b.textContent = 'Crear cuenta';
+    if (!r || !r.ok) { toast((r && r.mensaje) || 'No se pudo crear la cuenta.', 'err'); return; }
+    vibrar('success'); toast(r.mensaje);
+    hojaInvitacion('Cuenta de ' + nombre.split(' ')[0] + ' lista', r);
+    refrescarClientes();
+  });
+  setTimeout(() => body.querySelector('#nc-nombre').focus(), 250);
+}
+async function abrirFicha(id, nombre){
+  const body = abrirHoja(`<div class="eyebrow">Ficha</div><div class="h2" style="margin:2px 0 8px;font-size:22px">${esc(nombre)}</div><div id="fi-cont"><div class="skel"></div><div class="skel"></div></div>`);
+  let r;
+  try { r = await pedirComo(id, 'ficha'); } catch (e) { body.querySelector('#fi-cont').innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
+  if (!body.querySelector('#fi-cont')) return;
+  const esMujer = (r.campos.find(c => c.k === 'Sexo') || {}).valor === 'Mujer';
+  const campos = r.campos.filter(c => !c.soloMujer || esMujer);
+  const grupos = [...new Set(campos.map(c => c.g))];
+  const ctrl = (c, i) => {
+    const v = c.valor, id = 'fi' + i;
+    if (c.t === 'sel') return `<select class="ck-in" id="${id}"><option value="">—</option>${(c.opciones || []).map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    if (c.t === 'multi') return `<div class="fi-chips" id="${id}">${(c.opciones || []).map(o => `<label class="fi-chip"><input type="checkbox" value="${esc(o)}"${(v || []).includes(o) ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+    if (c.t === 'check') return `<label class="ajuste" style="margin:0"><input type="checkbox" id="${id}"${v ? ' checked' : ''}><span>Sí</span></label>`;
+    if (c.t === 'texto') return `<textarea class="ck-in" id="${id}" rows="${c.max > 600 ? 4 : 2}" maxlength="${c.max}">${esc(v || '')}</textarea>`;
+    if (c.t === 'num') return `<input class="ck-in" id="${id}" inputmode="decimal" value="${v === null || v === undefined ? '' : esc(String(v).replace('.', ','))}" placeholder="${c.min}–${c.max}">`;
+    return `<input class="ck-in" id="${id}" maxlength="60" value="${esc(v || '')}">`;
+  };
+  body.querySelector('#fi-cont').innerHTML = grupos.map(g => `<div class="section-title" style="margin-top:14px">${esc(g)}</div>` +
+    campos.map((c, i) => c.g !== g ? '' : `<label class="ed-campo" style="margin-top:8px"><span>${esc(c.k === 'Notas del admin' ? 'Notas privadas (no las ve el cliente)' : c.k)}</span>${ctrl(c, i)}</label>`).join('')).join('') +
+    `<button type="button" class="btn-primary" id="fi-ok">Guardar ficha</button>
+    <div class="section-title" style="margin-top:18px">Cuenta</div>
+    <div class="ed-tools"><button type="button" class="btn-ghost" id="fi-cod">🔑 Código nuevo</button><button type="button" class="btn-ghost" id="fi-pausa" style="color:var(--danger)">⏸️ Pausar cuenta</button></div>
+    <p class="sub" style="font-size:12px;margin-top:6px">El código nuevo anula el anterior (su app pide entrar otra vez). En pausa no recibe avisos ni puede entrar, y no se borra nada.</p>`;
+  body.querySelector('#fi-ok').addEventListener('click', async ev => {
+    const datos = {};
+    campos.forEach((c, i) => {
+      const el = body.querySelector('#fi' + i);
+      let v;
+      if (c.t === 'multi') v = [...el.querySelectorAll('input:checked')].map(x => x.value);
+      else if (c.t === 'check') v = el.checked;
+      else v = el.value.trim();
+      const antes = c.valor === undefined ? null : c.valor;
+      const igual = c.t === 'multi' ? JSON.stringify([...(antes || [])].sort()) === JSON.stringify([...v].sort())
+        : c.t === 'check' ? !!antes === v : c.t === 'num' ? (v === '' ? antes === null : Number(v.replace(',', '.')) === antes) : String(antes ?? '') === v;
+      if (!igual) datos[c.k] = v;
+    });
+    if (!Object.keys(datos).length) { toast('No hay cambios.'); return; }
+    const b = ev.currentTarget; b.disabled = true;
+    const res = await enviarComo(id, 'guardar_ficha', { campos: datos });
+    b.disabled = false;
+    if (!res || !res.ok) { toast((res && res.mensaje) || 'No se pudo guardar.', 'err'); return; }
+    vibrar('success'); toast(res.mensaje); cerrarSheet();
+    invalidar('hoy', 'comidas', 'progreso', 'inicio'); refrescarClientes();
+  });
+  body.querySelector('#fi-cod').addEventListener('click', async () => {
+    if (!confirm('¿Darle un código nuevo a ' + nombre + '? El actual dejará de funcionar y tendrá que entrar con el nuevo.')) return;
+    const res = await enviarComo(id, 'renovar_codigo', {});
+    if (!res || !res.ok) { toast((res && res.mensaje) || 'No se pudo renovar.', 'err'); return; }
+    toast(res.mensaje); hojaInvitacion('Código nuevo de ' + nombre.split(' ')[0], res);
+  });
+  body.querySelector('#fi-pausa').addEventListener('click', () => cambiarPausa(id, true, nombre));
+}
+async function cambiarPausa(id, pausar, nombre){
+  if (pausar && !confirm('¿Pausar la cuenta de ' + nombre + '? No podrá entrar a la app ni recibirá avisos hasta que la reactives. No se borra nada.')) return;
+  const res = await enviarComo(id, pausar ? 'pausar_cliente' : 'activar_cliente', {});
+  if (!res || !res.ok) { toast((res && res.mensaje) || 'No se pudo cambiar.', 'err'); return; }
+  toast(res.mensaje); cerrarSheet();
+  if (S.usuarioId === id) { const sel = $('#user-select'); sel.value = ''; S.usuarioId = null; }
+  refrescarClientes();
+}
+async function pedirAvisos(){
+  const prev = S.usuarioId; S.usuarioId = null; delete S.cache['avisos:yo'];
+  try { return await api('avisos'); } finally { S.usuarioId = prev; }
+}
+async function contarAvisos(){
+  try {
+    const r = await pedirAvisos(), n = (r.sinLeer || 0) + (r.pendientes || []).length, b = $('#cl-av-n');
+    if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
+    $('#cl-dot').hidden = !(S.clRojo || n);
+  } catch (e) {}
+}
+const ICONO_AVISO = { Alerta: '⚠️', Propuesta: '🤖', Reporte: '📊', Mensaje: '💬' };
+async function abrirAvisos(){
+  const body = abrirHoja(`<div class="eyebrow">Mis clientes</div><div class="h2" style="margin:2px 0 8px;font-size:22px">Avisos</div><div id="av-cont"><div class="skel"></div><div class="skel"></div></div>`);
+  let r;
+  try { r = await pedirAvisos(); } catch (e) { body.querySelector('#av-cont').innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
+  if (!body.querySelector('#av-cont')) return;
+  const cuando = s => { if (!s) return ''; const d = new Date(s.length > 10 ? s : s + 'T12:00:00'); return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) + (s.length > 10 ? ' · ' + d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) : ''); };
+  const pend = r.pendientes || [], avs = r.avisos || [];
+  let html = '';
+  if (pend.length) html += `<div class="section-title">Por aprobar</div>` + pend.map((p, i) => `<div class="card av-item" style="margin-top:8px">
+      <div class="sub" style="font-size:12px">${p.tipo === 'meta' ? '🎯 Meta propuesta' : '🤖 Propuesta de la IA'} · ${esc(p.cliente)}</div>
+      <div class="n" style="font-weight:650;margin-top:2px">${esc(p.titulo)}</div>
+      ${p.detalle ? `<div class="sub" style="white-space:pre-line;margin-top:4px">${esc(p.detalle)}</div>` : ''}
+      <div class="entreno-btns" style="margin-top:10px"><button type="button" class="si" data-res="${i}" data-ok="1">${p.tipo === 'meta' ? '✅ Activar' : '✅ Aprobar'}</button><button type="button" data-res="${i}" data-ok="0">${p.tipo === 'meta' ? 'Descartar' : 'Rechazar'}</button></div>
+    </div>`).join('');
+  html += `<div class="section-title">Recientes</div>`;
+  html += avs.length ? avs.map(a => `<button type="button" class="card av-item av-aviso${a.leido ? '' : ' nuevo'}" data-u="${esc(a.usuarioId || '')}" style="margin-top:8px;text-align:left;width:100%">
+      <div class="sub" style="font-size:12px">${/^\p{Extended_Pictographic}/u.test(a.titulo) ? '' : (ICONO_AVISO[a.tipo] || '🔔') + ' '}${esc(a.tipo)}${a.cliente ? ' · ' + esc(a.cliente) : ''} · ${esc(cuando(a.fecha))}</div>
+      <div class="n" style="font-weight:600;margin-top:2px">${esc(a.titulo)}</div>
+      ${a.texto && a.texto !== a.titulo ? `<div class="sub av-txt" style="white-space:pre-line;margin-top:4px">${esc(a.texto)}</div>` : ''}
+    </button>`).join('') : `<p class="sub">${S.rol === 'Dueño' ? 'Los avisos de tus clientes te siguen llegando a tu panel de Telegram. Aquí apruebas también lo pendiente de todos los clientes.' : 'Sin avisos todavía. Aquí llegan las alertas, mensajes y reportes semanales de tus clientes.'}</p>`;
+  body.querySelector('#av-cont').innerHTML = html;
+  body.querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', async () => {
+    const p = pend[+b.dataset.res], aprobar = b.dataset.ok === '1';
+    const card = b.closest('.av-item'); card.querySelectorAll('button').forEach(x => x.disabled = true);
+    const res = await enviarComo(p.usuarioId, 'resolver_propuesta', { id: p.id, tipo: p.tipo, aprobar });
+    if (!res || !res.ok) { toast((res && res.mensaje) || 'No se pudo.', res && /Ya estaba/i.test(res.mensaje || '') ? '' : 'err'); card.querySelectorAll('button').forEach(x => x.disabled = false); if (!(res && /ya estaba|no existe/i.test(res.mensaje || ''))) return; }
+    else { vibrar('success'); toast(res.mensaje || 'Listo'); }
+    card.remove(); contarAvisos();
+  }));
+  body.querySelectorAll('.av-aviso[data-u]').forEach(b => b.addEventListener('click', () => { if (b.dataset.u) { cerrarSheet(); verCliente(b.dataset.u, 'hoy'); } }));
+  if (r.sinLeer) { enviarComo(null, 'avisos_leidos', {}).then(() => contarAvisos()).catch(() => {}); }
 }
 
 // ─── EDITOR DE RUTINAS (solo coach) ──────────────────────────────
@@ -1524,7 +1734,7 @@ async function activarPush(){
         if (tab === 'chat') abrirMensajes(); else if (tab && TITULOS[tab]) irA(tab);
       });
       // Con la app abierta: aviso dentro de la app y contador de no leídos
-      PN.addListener('pushNotificationReceived', n => { toast('💬 ' + ((n && n.body) || 'Nuevo mensaje').slice(0, 120)); revisarNoLeidos(); });
+      PN.addListener('pushNotificationReceived', n => { toast('💬 ' + ((n && n.body) || 'Nuevo mensaje').slice(0, 120)); revisarNoLeidos(); if (S.tab === 'clientes') contarAvisos(); });
     }
     await PN.register();
   } catch (e) {}
@@ -3331,12 +3541,19 @@ async function iniciar(){
   document.addEventListener('visibilitychange', () => { actualizarPantalla(); if (document.visibilityState === 'visible') { vaciarCola(); revisarNoLeidos(); } });
   try {
     const r = await api('inicio');
-    if (r.usuarios && r.usuarios.length) {
+    aplicarModo(r.yo && r.yo.rol);
+    if ((r.usuarios && r.usuarios.length) || S.rol === 'Coach' || S.rol === 'Dueño') {
       const sel = $('#user-select');
-      sel.innerHTML = `<option value="">${esc(r.yo.nombre.split(' ')[0])} (yo)</option>` + r.usuarios.map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
-      sel.hidden = false;
-      sel.addEventListener('change', () => { S.usuarioId = sel.value || null; S.abiertos.clear(); if (S.tab === 'clientes') irA('hoy'); else render(); });
+      const primera = esCoachSolo() ? 'Mis clientes' : esc(r.yo.nombre.split(' ')[0]) + ' (yo)';
+      sel.innerHTML = `<option value="">${primera}</option>` + (r.usuarios || []).map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+      sel.hidden = !(r.usuarios || []).length;
+      sel.addEventListener('change', () => {
+        S.usuarioId = sel.value || null; S.abiertos.clear();
+        if (esCoachSolo() && !S.usuarioId) irA('clientes');
+        else if (S.tab === 'clientes') irA('hoy'); else { aplicarTabsCoach(); render(); }
+      });
       $('#tab-clientes').hidden = false;     // panel del coach
+      if (esCoachSolo()) irA('clientes');    // el coach entra directo a sus clientes
     }
   } catch (e) { if (!INIT && !DEMO && !LLAVE) pantallaLlave(e.message); else error(e.message); return; }
   render();
@@ -3351,6 +3568,16 @@ async function iniciar(){
 
 // ─── Datos de demostración (solo con ?demo, fuera de Telegram) ──
 let DEMO_RUTINA = null;
+const DEMO_NUEVOS = [], DEMO_PAUSADOS = new Set(['u9']),DEMO_FICHA = { Sexo: 'Mujer', Edad: 31, 'Estatura cm': 165, 'Objetivo principal': 'Hipertrofia', Nivel: 'Intermedio', 'Modo rutina': 'Flexible (pregunta diaria)', 'Días disponibles': ['Lunes', 'Miércoles', 'Viernes'], 'Equipo disponible': ['Gimnasio completo'], 'Meta proteína g': 120, 'Meta agua ml': 2500, 'Comidas al día': 4, 'Registra ciclo': true, 'No come': 'Champiñones', 'Notas del admin': 'Rodilla derecha sensible al bajar escaleras.' };
+const DEMO_AVISOS_C = [
+  { id: 'a1', tipo: 'Alerta', titulo: '⚠️ Molestia · Camila Rojas', texto: 'Marcó 6/10 en rodilla en sentadilla goblet. Le sugerí bajar el rango y sumar isométricos.', leido: false, usuarioId: 'u3', cliente: 'Camila Rojas', h: 2 },
+  { id: 'a2', tipo: 'Mensaje', titulo: '💬 Mensaje · Usuario Dos', texto: '¿Puedo cambiar el entreno del jueves para el sábado?', leido: false, usuarioId: 'u2', cliente: 'Usuario Dos', h: 5 },
+  { id: 'a3', tipo: 'Reporte', titulo: '📊 Reporte semanal · Usuaria Demo', texto: '4/4 sesiones · 52 series · récord en hip thrust 65 kg × 12.\nAgua 92 % · proteína 88 %. Sueño promedio 7,1 h.\nSugerencia: subir 2,5 kg en prensa.', leido: true, usuarioId: 'u1', cliente: 'Usuaria Demo', h: 30 },
+];
+let DEMO_PEND_C = [
+  { tipo: 'ia', id: 'p1', usuarioId: 'u1', cliente: 'Usuaria Demo', titulo: 'Subir carga en Hip thrust', detalle: 'Lunes: 65 → 70 kg\nMotivo: 2 sesiones seguidas con RIR 3 en todas las series.' },
+  { tipo: 'meta', id: 'm1', usuarioId: 'u3', cliente: 'Camila Rojas', titulo: 'Meta: Bajar cintura', detalle: '78 → 74 cm' },
+];
 const DEMO_SERIES = {}, DEMO_BORRADAS = {}, DEMO_MOLESTIA = {}, DEMO_MEDIDAS = [], DEMO_AVISOS = [], DEMO_AGUA = [500, 250];
 let DEMO_SESION = 'Lunes', DEMO_CONF = null, DEMO_MENU_OK = false;
 // Fotos de demostración: siluetas dibujadas (sin fotos reales)
@@ -3456,6 +3683,18 @@ async function demoEnviar(accion, d){
     let n = 100; DEMO_RUTINA = d.filas.map(f => ({ ...f, id: f.id && antes.has(f.id) ? f.id : 'rf' + (n++) }));
     return { ok: true, mensaje: '✅ Rutina guardada (' + [nuevos && nuevos + ' nuevos', quitados && quitados + ' quitados', 'cambios aplicados'].filter(Boolean).join(' · ') + ')' + (d.aviso ? '. Ya le avisé.' : '.') };
   }
+  if (accion === 'crear_cliente') {
+    const codigo = 'K7MQ-4XPA';
+    DEMO_NUEVOS.push({ id: 'n' + (DEMO_NUEVOS.length + 1), nombre: d.nombre });
+    return { ok: true, codigo, mensaje: '✅ Cuenta creada para ' + d.nombre.split(' ')[0] + '. Compártele la invitación y completa su ficha.',
+      invitacion: '¡Hola ' + d.nombre.split(' ')[0] + '! 👋 Ya tienes tu cuenta en Coach Fitness 💪\n\n1️⃣ Instala la app:\n• Android: https://202603109023.github.io/coach-app/CoachFitness.apk\n• iPhone: abre https://202603109023.github.io/coach-app/ en Safari → Compartir → «Agregar a inicio»\n\n2️⃣ Ábrela y escribe tu código: ' + codigo + '\n\nEl código es personal: no lo compartas.' };
+  }
+  if (accion === 'guardar_ficha') { Object.assign(DEMO_FICHA, d.campos); return { ok: true, mensaje: '✅ Ficha guardada' }; }
+  if (accion === 'renovar_codigo') return { ok: true, codigo: 'P3RT-9WZE', invitacion: 'Tu código nuevo de Coach Fitness: P3RT-9WZE', mensaje: '🔑 Código nuevo. El anterior dejó de funcionar.' };
+  if (accion === 'pausar_cliente') { DEMO_PAUSADOS.add(S.usuarioId); return { ok: true, mensaje: '⏸️ Quedó en pausa: no recibe avisos ni puede entrar a la app.' }; }
+  if (accion === 'activar_cliente') { DEMO_PAUSADOS.delete(S.usuarioId); return { ok: true, mensaje: '▶️ Está activo de nuevo.' }; }
+  if (accion === 'avisos_leidos') { DEMO_AVISOS_C.forEach(a => a.leido = true); return { ok: true }; }
+  if (accion === 'resolver_propuesta') { DEMO_PEND_C = DEMO_PEND_C.filter(p => p.id !== d.id); return { ok: true, mensaje: d.aprobar ? (d.tipo === 'meta' ? '✅ Activada' : '✅ Aprobada · aplicado: carga 70 kg') : (d.tipo === 'meta' ? '❌ Descartada' : '❌ Rechazada') }; }
   if (accion === 'aprobar_menu') { DEMO_MENU_OK = true; return { ok: true, mensaje: '✅ Menú aprobado (28 platos). Ya le avisé.' }; }
   if (accion === 'deshacer_agua') { const ml = DEMO_AGUA.pop() || 0; return { ok: true, mensaje: ml ? 'Quité ' + ml + ' ml.' : 'Hoy no hay agua registrada.', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
   return { ok: false, mensaje: 'Acción desconocida' };
@@ -3465,7 +3704,9 @@ async function demoApi(accion){
   const hoyD = new Date(), iso = d => d.toISOString().slice(0, 10);
   const dAtras = n => { const d = new Date(hoyD); d.setDate(d.getDate() - n); return iso(d); };
   const lunes = (() => { const d = new Date(hoyD); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
-  const base = { ok:true, yo:{ nombre:'Admin Demo', rol:'Admin' }, usuario:{ id:'u1', nombre:'Usuaria Demo' } };
+  // ?demo=coach muestra la app como la ve un coach (sin entreno propio); ?demo, como el dueño
+  const rolDemo = /[?&]demo=coach\b/.test(location.search) ? 'Coach' : 'Dueño';
+  const base = { ok:true, yo:{ nombre: rolDemo === 'Coach' ? 'Coach Demo' : 'Admin Demo', rol: rolDemo }, usuario:{ id:'u1', nombre:'Usuaria Demo' } };
   // Mismo formato que quedó en Notion (💡 tip + pasos)
   const TEC = {
     'Activación de glúteo con banda':['💡 Mantén la tensión en la banda todo el recorrido y la pelvis estable.\n1. Tumbada de lado, banda en las rodillas.\n2. Pies juntos: abre la rodilla de arriba.\n3. Pelvis fija, sin rotarla.\n4. Baja controlado y repite del otro lado.','Rotar la pelvis, perder la tensión de la banda.',['Glúteos']],
@@ -3487,16 +3728,30 @@ async function demoApi(accion){
   const conTec = (nombre, extra) => ({ tecnica:(TEC[nombre] || [])[0] || '', errores:(TEC[nombre] || [])[1] || '', grupos:(TEC[nombre] || [])[2] || [],
     secundarios:(EXTRA[nombre] || [])[0] || [], fotoId:(EXTRA[nombre] || [])[1] || '', ...extra });
   if (accion === 'inicio') return { ...base, usuarios:[{ id:'u1', nombre:'Usuaria Demo' }, { id:'u2', nombre:'Usuario Dos' }] };
+  if (accion === 'avisos') return { ...base, pendientes: DEMO_PEND_C, avisos: DEMO_AVISOS_C.map(a => ({ ...a, fecha: new Date(Date.now() - a.h * 36e5).toISOString() })), sinLeer: DEMO_AVISOS_C.filter(a => !a.leido).length };
+  if (accion === 'ficha') {
+    const OP = { Sexo: ['Mujer', 'Hombre'], 'Objetivo principal': ['Hipertrofia', 'Pérdida de grasa', 'Fuerza', 'Salud general'], Nivel: ['Principiante', 'Intermedio', 'Avanzado'], 'Modo rutina': ['Fijo por día', 'Flexible (pregunta diaria)'],
+      'Días disponibles': ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], 'Equipo disponible': ['Gimnasio completo', 'Mancuernas', 'Bandas', 'Peso corporal'], 'Tiempo para cocinar': ['Poco (≤15 min)', 'Medio (15-30 min)', 'Mucho'], 'Anticoncepción hormonal': ['No', 'Sí'] };
+    const F = [['Nombre','titulo','Datos'],['Sexo','sel','Datos'],['Edad','num','Datos',10,100],['Estatura cm','num','Datos',100,230],['Objetivo principal','sel','Entrenamiento'],['Nivel','sel','Entrenamiento'],['Modo rutina','sel','Entrenamiento'],
+      ['Días disponibles','multi','Entrenamiento'],['Equipo disponible','multi','Entrenamiento'],['Meta proteína g','num','Metas diarias',0,400],['Meta agua ml','num','Metas diarias',0,8000],['Meta calorías','num','Metas diarias',0,8000],['Meta sueño h','num','Metas diarias',0,14],['Meta pasos','num','Metas diarias',0,60000],
+      ['Comidas al día','num','Alimentación',1,8],['Tiempo para cocinar','sel','Alimentación'],['Preferencias alimentarias','texto','Alimentación'],['No come','texto','Alimentación'],['Alergias / intolerancias','texto','Alimentación'],
+      ['Registra ciclo','check','Ciclo'],['Duración ciclo días','num','Ciclo',20,45],['Anticoncepción hormonal','sel','Ciclo'],['Notas del admin','texto','Notas del coach']];
+    return { ...base, campos: F.map(([k, t, g, min, max]) => ({ k, t, g, min, max: max || (t === 'texto' ? (k === 'Notas del admin' ? 1500 : 500) : undefined), soloMujer: g === 'Ciclo', opciones: OP[k], valor: k === 'Nombre' ? 'Camila Rojas' : DEMO_FICHA[k] ?? null })) };
+  }
   if (accion === 'clientes') {
     const d7 = ps => ps.map((p, i) => ({ f: dAtras(7 - i), p })).filter(x => x.p !== null);
-    return { ...base, clientes: [
+    const vacio = { series:0, agua:0, metaAgua:2000, comidas:0, metaComidas:3, checkin:false, noEntrena:null };
+    const lista = [
+      { id:'u9', nombre:'Andrés Pino', semaforo:'gris', prom7:null, dias7:[], diasInactivo:null, alertas:[], menuPorAprobar:null, lesiones:0, canal:'app', push:true, hoy: vacio },
+      ...DEMO_NUEVOS.map(n => ({ id: n.id, nombre: n.nombre, semaforo:'gris', prom7:null, dias7:[], diasInactivo:null, alertas:['Completa su ficha y su rutina'], menuPorAprobar:null, lesiones:0, canal:'app', push:false, hoy: vacio })),
       { id:'u2', nombre:'Usuario Dos', semaforo:'rojo', prom7:41, dias7:d7([70, 55, 40, 30, null, null, null]), diasInactivo:4, alertas:['4 días sin registrar', 'Menú por aprobar'], menuPorAprobar:dAtras(0), lesiones:0, canal:'app', push:false,
         hoy:{ series:0, agua:0, metaAgua:2500, comidas:0, metaComidas:4, checkin:false, noEntrena:null } },
       { id:'u3', nombre:'Camila Rojas', semaforo:'amarillo', prom7:68, dias7:d7([80, 62, 75, 58, 66, 71, 64]), diasInactivo:0, alertas:['1 lesión activa'], menuPorAprobar:null, lesiones:1, canal:'app', push:true,
         hoy:{ series:0, agua:1250, metaAgua:2000, comidas:2, metaComidas:5, checkin:true, noEntrena:'Trabajo' } },
       { id:'u1', nombre:'Usuaria Demo', semaforo:'verde', prom7:88, dias7:d7([92, 85, 90, 78, 95, 88, 86]), diasInactivo:0, alertas:[], menuPorAprobar:null, lesiones:0, canal:'telegram', push:false,
         hoy:{ series:9, agua:1750, metaAgua:2000, comidas:3, metaComidas:5, checkin:true, noEntrena:null } },
-    ] };
+    ];
+    return { ...base, clientes: lista.filter(c => !DEMO_PAUSADOS.has(c.id)), pausados: lista.filter(c => DEMO_PAUSADOS.has(c.id)).map(c => ({ id: c.id, nombre: c.nombre })) };
   }
   if (accion === 'rutina_editar') {
     const CAT = [['Hip thrust','Glúteos','Barra','Bisagra de cadera',[]],['Prensa de piernas','Cuádriceps','Máquina','Sentadilla',['Rodilla']],['Sentadilla goblet','Cuádriceps','Mancuernas','Sentadilla',['Rodilla']],

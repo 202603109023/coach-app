@@ -438,7 +438,8 @@ body.modo-coach .topbar{border-bottom:2px solid var(--accent)}
 .cl-hoy{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:12px;font-size:13px;color:var(--text-2)}
 .cl-alertas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cl-acc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.cl-acc .btn-ghost{flex:1;min-width:90px}
+.cl-acc .btn-ghost{flex:1;min-width:90px;white-space:nowrap;font-size:13.5px;padding-left:6px;padding-right:6px}
+.co-acc .btn-ghost{white-space:nowrap;padding-left:6px;padding-right:6px;min-width:0}
 /* Panel del coach: nuevo cliente, avisos, ficha */
 .cl-top{display:flex;gap:8px;margin:4px 0 12px}
 .cl-top .btn-primary{flex:1.4;margin:0}
@@ -1069,11 +1070,13 @@ function renderClientes(r){
   const sel = $('#user-select');
   if (sel) cl.forEach(c => { if (![...sel.options].some(o => o.value === c.id)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`); });
   const pausados = r.pausados || [];
-  const barraCoach = `<div class="cl-top"><button type="button" class="btn-primary" id="cl-nuevo">＋ Nuevo cliente</button><button type="button" class="btn-ghost" id="cl-avisos">🔔 Avisos<span class="cl-badge" id="cl-av-n" hidden></span></button></div>`;
+  const barraCoach = `<div class="cl-top"><button type="button" class="btn-primary" id="cl-nuevo">＋ Nuevo cliente</button><button type="button" class="btn-ghost" id="cl-avisos">🔔 Avisos<span class="cl-badge" id="cl-av-n" hidden></span></button></div>`
+    + (S.rol === 'Dueño' ? `<button type="button" class="btn-ghost" id="cl-coaches" style="width:100%;margin:-4px 0 12px">👔 Coaches: crear, pagos y suspensiones</button>` : '');
   const htmlPausados = pausados.length ? `<div class="section-title">En pausa</div><section class="card" style="padding:4px 16px">${pausados.map(p => `<div class="row cl-pausa"><span style="flex:1">${esc(p.nombre)}</span><button type="button" class="btn-ghost" data-activar="${esc(p.id)}">▶️ Reactivar</button></div>`).join('')}</section>` : '';
   const enlazarCoach = () => {
     $('#cl-nuevo').addEventListener('click', abrirNuevoCliente);
     $('#cl-avisos').addEventListener('click', abrirAvisos);
+    if ($('#cl-coaches')) $('#cl-coaches').addEventListener('click', abrirCoaches);
     $('#view').querySelectorAll('[data-activar]').forEach(b => b.addEventListener('click', () => cambiarPausa(b.dataset.activar, false, pausados.find(p => p.id === b.dataset.activar).nombre)));
     contarAvisos();
   };
@@ -1112,7 +1115,10 @@ function renderClientes(r){
         <button type="button" class="btn-ghost" data-ver="rutina">✏️ Rutina</button>
         <button type="button" class="btn-ghost" data-ver="ficha">⚙️ Ficha</button>
         <button type="button" class="btn-ghost" data-ver="exportar">📤 Exportar</button>
-        <button type="button" class="btn-ghost" data-ver="asistente">🤖 Asistente IA</button>
+        <button type="button" class="btn-ghost" data-ver="asistente">🤖 Asistente</button>
+        <button type="button" class="btn-ghost" data-ver="lesiones">🩹 Lesiones</button>
+        <button type="button" class="btn-ghost" data-ver="metas">🎯 Metas</button>
+        <button type="button" class="btn-ghost" data-ver="menu">🍽️ Menú</button>
       </div>
       <div class="sub" style="margin-top:8px;font-size:12px">${c.canal === 'app' ? '📱 App' : '💬 Telegram'}${c.canal === 'app' ? (c.push ? ' · 🔔 notificaciones activas' : ' · 🔕 sin notificaciones') : ''}</div>
     </div>`;
@@ -1127,6 +1133,9 @@ function renderClientes(r){
     else if (a === 'ficha') abrirFicha(id, cl.find(c => c.id === id).nombre);
     else if (a === 'exportar') abrirExportar(id, cl.find(c => c.id === id).nombre);
     else if (a === 'asistente') abrirAsistente(id, cl.find(c => c.id === id).nombre);
+    else if (a === 'lesiones') abrirLesiones(id, cl.find(c => c.id === id).nombre);
+    else if (a === 'metas') abrirMetasCliente(id, cl.find(c => c.id === id).nombre);
+    else if (a === 'menu') abrirMenuCliente(id, cl.find(c => c.id === id).nombre);
     else verCliente(id, a);
   })));
   enlazarCoach();
@@ -1151,6 +1160,231 @@ function hojaInvitacion(titulo, r){
     if (navigator.share) { try { await navigator.share({ text: r.invitacion }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     window.open('https://wa.me/?text=' + encodeURIComponent(r.invitacion), '_blank');
   });
+}
+// ---------- Coaches (solo el Dueño): lista, nuevo coach, pagos, suspender/activar y código nuevo ----------
+const PLANES = ['Mensual', 'Anual', 'Prueba'];
+function textoPago(c){
+  if (c.diasPago === null) return 'Sin pagos registrados';
+  if (c.diasPago < 0) return '⚠️ Venció hace ' + (-c.diasPago) + ' día' + (c.diasPago === -1 ? '' : 's');
+  const f = c.pagadoHasta.split('-').reverse().join('-');
+  return (c.diasPago <= 5 ? '⏳ Vence en ' + c.diasPago + ' día' + (c.diasPago === 1 ? '' : 's') + ' (' + f + ')' : 'Pagado hasta el ' + f) + (c.plan ? ' · ' + c.plan : '');
+}
+async function abrirCoaches(){
+  const body = abrirHoja(`<div class="eyebrow">Dueño</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Coaches</div>
+    <p class="sub">Cada coach entra a la app con su código y crea a sus propios clientes. Si lo suspendes, sus clientes quedan en pausa hasta que lo reactives (no se borra nada).</p>
+    <button type="button" class="btn-primary" id="co-nuevo">＋ Nuevo coach</button><div id="co-lista"><div class="skel"></div><div class="skel"></div></div>`);
+  body.querySelector('#co-nuevo').addEventListener('click', abrirNuevoCoach);
+  const r = await enviarComo(null, 'coaches', { op: 'lista' });
+  const cont = body.querySelector('#co-lista'); if (!cont) return;
+  if (!r.ok) { cont.innerHTML = `<p class="sub">${esc(r.mensaje || 'No se pudo cargar.')}</p>`; return; }
+  if (!r.coaches.length) { cont.innerHTML = `<p class="sub" style="margin-top:14px">Aún no tienes coaches. Toca <b>＋ Nuevo coach</b> para crear el primero.</p>`; return; }
+  cont.innerHTML = r.coaches.map(c => `<section class="card" style="margin-top:12px" data-co="${esc(c.id)}">
+      <div class="row" style="justify-content:space-between;gap:8px"><b style="font-size:16px">${esc(c.nombre)}</b><span class="pill ${c.estado === 'Suspendido' ? 'warn' : ''}">${c.estado === 'Suspendido' ? '⛔ Suspendido' : '✅ Activo'}</span></div>
+      <div class="sub" style="margin-top:4px">${c.clientes} cliente${c.clientes === 1 ? '' : 's'} activo${c.clientes === 1 ? '' : 's'} · ${c.push ? '🔔 notificaciones' : '🔕 sin notificaciones'}</div>
+      <div class="sub" style="margin-top:2px">${esc(textoPago(c))}</div>
+      <div class="cl-acc co-acc"><button type="button" class="btn-ghost" data-op="pago">💳 Pago</button>
+        <button type="button" class="btn-ghost" data-op="${c.estado === 'Suspendido' ? 'activar' : 'suspender'}">${c.estado === 'Suspendido' ? '▶️ Reactivar' : '⛔ Suspender'}</button>
+        <button type="button" class="btn-ghost" data-op="codigo">🔑 Código</button></div></section>`).join('');
+  cont.querySelectorAll('[data-co]').forEach(card => card.querySelectorAll('[data-op]').forEach(b => b.addEventListener('click', async () => {
+    const c = r.coaches.find(x => x.id === card.dataset.co), op = b.dataset.op, nom = c.nombre.split(' ')[0];
+    if (op === 'pago') return abrirPagoCoach(c);
+    if (op === 'suspender' && !confirm('¿Suspender a ' + c.nombre + '?\n\nNo podrá entrar a la app y ' + (c.clientes ? (c.clientes === 1 ? 'su cliente quedará' : 'sus ' + c.clientes + ' clientes quedarán') + ' en pausa' : 'no tiene clientes activos') + '. No se borra nada y puedes reactivarlo cuando quieras.')) return;
+    if (op === 'codigo' && !confirm('¿Darle un código nuevo a ' + nom + '?\n\nEl código actual dejará de funcionar y tendrá que entrar con el nuevo.')) return;
+    b.disabled = true;
+    const x = await enviarComo(null, 'coaches', { op, coachId: c.id });
+    b.disabled = false;
+    if (!x.ok) { toast(x.mensaje || 'No se pudo.', 'err'); return; }
+    vibrar('success'); toast(x.mensaje);
+    if (op === 'codigo') { hojaInvitacion('Código nuevo para ' + nom, x); return; }
+    invalidar('clientes'); abrirCoaches();
+  })));
+}
+function abrirNuevoCoach(){
+  const body = abrirHoja(`<div class="eyebrow">Coaches</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Nuevo coach</div>
+    <p class="sub">Creo su cuenta de coach y te doy el código y el mensaje para enviarle. Sus clientes los crea él/ella desde la app.</p>
+    <label class="ed-campo" style="margin-top:12px"><span>Nombre y apellido</span><input class="ck-in" id="nco-nombre" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Ej. Carlos Ruiz"></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Primer pago (opcional)</span><select class="ck-in" id="nco-dias"><option value="">Sin registrar todavía</option><option value="7">7 días · prueba</option><option value="30">30 días · mensual</option><option value="365">365 días · anual</option></select></label>
+    <button type="button" class="btn-primary" id="nco-ok">Crear cuenta de coach</button>`);
+  body.querySelector('#nco-ok').addEventListener('click', async ev => {
+    const nombre = body.querySelector('#nco-nombre').value.trim(), dias = body.querySelector('#nco-dias').value;
+    if (nombre.length < 2) { toast('Escribe el nombre y apellido.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'Creando…';
+    const r = await enviarComo(null, 'coaches', { op: 'crear', nombre, dias, plan: dias === '7' ? 'Prueba' : dias === '365' ? 'Anual' : dias ? 'Mensual' : '' });
+    b.disabled = false; b.textContent = 'Crear cuenta de coach';
+    if (!r.ok) { toast(r.mensaje || 'No se pudo crear la cuenta.', 'err'); return; }
+    vibrar('success'); toast(r.mensaje);
+    hojaInvitacion('Cuenta de coach de ' + nombre.split(' ')[0] + ' lista', r);
+  });
+  setTimeout(() => body.querySelector('#nco-nombre').focus(), 250);
+}
+function abrirPagoCoach(c){
+  const body = abrirHoja(`<div class="eyebrow">Pago</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(c.nombre)}</div>
+    <p class="sub">${esc(textoPago(c))}. Los días se suman desde hoy o desde donde vencía, lo que sea más tarde.${c.estado === 'Suspendido' ? ' Al registrar el pago se reactiva junto con sus clientes.' : ''}</p>
+    <label class="ed-campo" style="margin-top:12px"><span>Días pagados</span><input class="ck-in" id="pc-dias" inputmode="numeric" maxlength="3" value="30"></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Plan</span><select class="ck-in" id="pc-plan"><option value="">Sin cambiar${c.plan ? ' (' + esc(c.plan) + ')' : ''}</option>${PLANES.map(p => `<option>${p}</option>`).join('')}</select></label>
+    <button type="button" class="btn-primary" id="pc-ok">Registrar pago</button>`);
+  body.querySelector('#pc-ok').addEventListener('click', async ev => {
+    const dias = parseInt(body.querySelector('#pc-dias').value, 10);
+    if (!(dias >= 1 && dias <= 400)) { toast('Indica entre 1 y 400 días.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true;
+    const r = await enviarComo(null, 'coaches', { op: 'pago', coachId: c.id, dias, plan: body.querySelector('#pc-plan').value });
+    b.disabled = false;
+    if (!r.ok) { toast(r.mensaje || 'No se pudo registrar.', 'err'); return; }
+    vibrar('success'); toast(r.mensaje); invalidar('clientes'); abrirCoaches();
+  });
+}
+// ---------- Lesiones del cliente (el coach las registra y actualiza; la app y la IA las respetan) ----------
+const fechaDMY = iso => iso ? iso.split('-').reverse().join('-') : '';
+async function abrirLesiones(id, nombre){
+  const body = abrirHoja(`<div class="eyebrow">Lesiones</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(nombre)}</div>
+    <p class="sub">La app evita los ejercicios que exigen una zona lesionada y la IA respeta tus indicaciones al proponer rutinas y cargas.</p>
+    <button type="button" class="btn-primary" id="le-nueva">＋ Registrar lesión</button><div id="le-lista"><div class="skel"></div></div>`);
+  let r;
+  try { r = await pedirComo(id, 'lesiones'); } catch (e) { const c = body.querySelector('#le-lista'); if (c) c.innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
+  const cont = body.querySelector('#le-lista'); if (!cont) return;
+  body.querySelector('#le-nueva').addEventListener('click', () => formLesion(id, nombre, null, r.opciones));
+  cont.innerHTML = r.lesiones.length ? r.lesiones.map((l, i) => `<section class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between;gap:8px"><b style="font-size:16px">${esc(l.nombre)}</b><span class="pill ${/^activa/i.test(l.estado) ? 'warn' : ''}">${esc(l.estado || '—')}</span></div>
+      <div class="sub" style="margin-top:3px">${esc(l.zona)}${l.lado && l.lado !== 'No aplica' ? ' · ' + esc(l.lado) : ''}${l.fecha ? ' · desde ' + fechaDMY(l.fecha) : ''}${l.alta ? ' · alta ' + fechaDMY(l.alta) : ''}</div>
+      ${l.ultimoRojo ? `<div class="sub" style="margin-top:2px">Última molestia fuerte: ${fechaDMY(l.ultimoRojo)} · sesiones sin dolor seguidas: ${l.verdes}</div>` : ''}
+      ${l.indicaciones ? `<div class="pre" style="margin-top:8px;font-size:13.5px">${esc(l.indicaciones)}</div>` : ''}
+      <div class="cl-acc"><button type="button" class="btn-ghost" data-le="${i}">✏️ Editar</button></div></section>`).join('')
+    : `<p class="sub" style="margin-top:14px">No tiene lesiones registradas. Si te cuenta de una molestia o lesión, regístrala aquí.</p>`;
+  cont.querySelectorAll('[data-le]').forEach(b => b.addEventListener('click', () => formLesion(id, nombre, r.lesiones[+b.dataset.le], r.opciones)));
+}
+function formLesion(id, nombre, l, op){
+  const sel = (sid, ops, v, vacio) => `<select class="ck-in" id="${sid}">${vacio ? `<option value="">${vacio}</option>` : ''}${ops.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const body = abrirHoja(`<div class="eyebrow">${esc(nombre)}</div><div class="h2" style="margin:2px 0 8px;font-size:22px">${l ? 'Editar lesión' : 'Registrar lesión'}</div>
+    <label class="ed-campo"><span>Lesión</span><input class="ck-in" id="lf-nom" maxlength="80" value="${esc(l ? l.nombre : '')}" placeholder="Ej. Tendinopatía rotuliana"></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Zona</span>${sel('lf-zona', op.zonas, l && l.zona, 'Elige la zona')}</label>
+    <label class="ed-campo" style="margin-top:8px"><span>Lado</span>${sel('lf-lado', op.lados, l ? l.lado : 'No aplica')}</label>
+    <label class="ed-campo" style="margin-top:8px"><span>Estado</span>${sel('lf-est', op.estados, l ? l.estado : op.estados[0])}</label>
+    <label class="ed-campo" style="margin-top:8px"><span>Desde (fecha de la lesión)</span><input class="ck-in" id="lf-fecha" type="date" value="${esc(l ? l.fecha : new Date().toISOString().slice(0, 10))}"></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Indicaciones (fisio o tuyas)</span><textarea class="ck-in" id="lf-ind" rows="3" maxlength="1500" placeholder="Ej. Evitar flexión profunda de rodilla; prensa solo hasta 90°">${esc(l ? l.indicaciones : '')}</textarea></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Descripción (opcional)</span><textarea class="ck-in" id="lf-desc" rows="2" maxlength="1500">${esc(l ? l.descripcion : '')}</textarea></label>
+    <p class="sub" style="font-size:12.5px">«${esc(op.estados[op.estados.length - 1] || 'Recuperada')}» la da de alta pero la app la sigue vigilando.</p>
+    <button type="button" class="btn-primary" id="lf-ok">Guardar lesión</button>`);
+  body.querySelector('#lf-ok').addEventListener('click', async ev => {
+    const v = k => body.querySelector(k).value;
+    if (v('#lf-nom').trim().length < 2) { toast('Escribe qué lesión es.', 'err'); return; }
+    if (!v('#lf-zona')) { toast('Elige la zona.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true;
+    const r = await enviarComo(id, 'guardar_lesion', { id: l ? l.id : null, nombre: v('#lf-nom'), zona: v('#lf-zona'), lado: v('#lf-lado'), estado: v('#lf-est'), fecha: v('#lf-fecha'), indicaciones: v('#lf-ind'), descripcion: v('#lf-desc') });
+    b.disabled = false;
+    if (!r.ok) { toast(r.mensaje || 'No se guardó.', 'err'); return; }
+    vibrar('success'); toast(r.mensaje); invalidar('clientes', 'hoy'); abrirLesiones(id, nombre);
+  });
+}
+// ---------- Metas de progreso del cliente ----------
+async function abrirMetasCliente(id, nombre){
+  const body = abrirHoja(`<div class="eyebrow">Metas de progreso</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(nombre)}</div>
+    <p class="sub">Escríbela como la dirías; la IA la interpreta y la app mide el avance con sus registros.</p>
+    <label class="ed-campo" style="margin-top:8px"><span>Nueva meta</span><textarea class="ck-in" id="mt-txt" rows="2" maxlength="300" placeholder="Ej. bajar la cintura de 78 a 74 cm para febrero · press banca 60 kg × 5 para marzo · entrenar 4 veces por semana"></textarea></label>
+    <button type="button" class="btn-primary" id="mt-ok">🎯 Crear meta</button><div id="mt-lista"><div class="skel"></div></div>`);
+  body.querySelector('#mt-ok').addEventListener('click', async ev => {
+    const texto = body.querySelector('#mt-txt').value.trim();
+    if (texto.length < 5) { toast('Escribe la meta.', 'err'); return; }
+    const b = ev.currentTarget; b.disabled = true; b.textContent = 'Creando… (5–15 s)';
+    const r = await enviarComo(id, 'crear_meta', { texto });
+    b.disabled = false; b.textContent = '🎯 Crear meta';
+    if (!r.ok) { toast(r.mensaje || 'No se creó.', 'err'); return; }
+    vibrar('success'); toast(r.mensaje); invalidar('progreso'); abrirMetasCliente(id, nombre);
+  });
+  let r;
+  try { r = await pedirComo(id, 'metas_cliente'); } catch (e) { const c = body.querySelector('#mt-lista'); if (c) c.innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
+  const cont = body.querySelector('#mt-lista'); if (!cont) return;
+  const pct = m => { const a = m.actual ?? m.inicial; if (a == null || m.inicial == null || m.objetivo == null || m.objetivo === m.inicial) return null; return Math.max(0, Math.min(100, 100 * (a - m.inicial) / (m.objetivo - m.inicial))); };
+  cont.innerHTML = r.metas.length ? r.metas.map((m, i) => { const p = pct(m); return `<section class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between;gap:8px"><b style="font-size:15.5px">${esc(m.meta)}</b><span class="pill ${m.estado === 'Pendiente' ? 'warn' : ''}">${m.estado === 'Lograda' ? '🏆 Lograda' : m.estado === 'Pendiente' ? 'Por aprobar' : esc(m.estado)}</span></div>
+      <div class="sub" style="margin-top:3px">${fmt(m.inicial)} → ${fmt(m.objetivo)} ${esc(m.unidad)} · actual ${fmt(m.actual ?? m.inicial)} ${esc(m.unidad)}${m.limite ? ' · plazo ' + fechaDMY(m.limite) : ''}</div>
+      ${p !== null && m.estado !== 'Lograda' ? `<div class="bar" style="margin-top:8px"><i style="width:${p}%"></i></div>` : ''}
+      <div class="cl-acc">${m.estado === 'Pendiente' ? `<button type="button" class="btn-ghost" data-mt="${i}" data-a="si">✅ Activar</button><button type="button" class="btn-ghost" data-mt="${i}" data-a="no">❌ Descartar</button>` : `<button type="button" class="btn-ghost" data-mt="${i}" data-a="quitar">🗑️ Quitar</button>`}</div></section>`; }).join('')
+    : `<p class="sub" style="margin-top:14px">Aún no tiene metas. Cuando el cliente proponga una desde su app, aparece aquí para que la actives.</p>`;
+  cont.querySelectorAll('[data-mt]').forEach(b => b.addEventListener('click', async () => {
+    const m = r.metas[+b.dataset.mt], a = b.dataset.a;
+    if (a === 'quitar' && !confirm('¿Quitar la meta «' + m.meta + '»?')) return;
+    b.disabled = true;
+    const x = a === 'quitar' ? await enviarComo(id, 'quitar_meta', { id: m.id }) : await enviarComo(id, 'resolver_propuesta', { id: m.id, tipo: 'meta', aprobar: a === 'si' });
+    b.disabled = false;
+    if (!x.ok) { toast(x.mensaje || 'No se pudo.', 'err'); return; }
+    vibrar('success'); toast(x.mensaje || 'Listo.'); invalidar('progreso'); abrirMetasCliente(id, nombre);
+  }));
+}
+// ---------- Catálogo: el coach agrega o edita ejercicios (va a la Guía y al editor de rutinas de todos) ----------
+let OPC_EJ = null;
+async function formEjercicio(e, opts){
+  opts = opts || {};
+  const soloVideo = !!(e && !e.editable);
+  const body = abrirHoja(`<div class="eyebrow">Catálogo de ejercicios</div><div class="h2" style="margin:2px 0 8px;font-size:22px">${soloVideo ? 'Agregar video' : e ? 'Editar ejercicio' : 'Ejercicio nuevo'}</div><div id="fe"><div class="skel"></div></div>`);
+  if (!OPC_EJ) {
+    const r = await enviarComo(null, 'ejercicio_opciones', {});
+    if (!r.ok) { const c = body.querySelector('#fe'); if (c) c.innerHTML = `<p class="sub">${esc(r.mensaje || 'No pude cargar las opciones.')}</p>`; return; }
+    OPC_EJ = r.opciones;
+  }
+  const cont = body.querySelector('#fe'); if (!cont) return;
+  const o = OPC_EJ, v = e || {};
+  const chips = (sid, ops, sel) => `<div class="chips" id="${sid}" style="margin-top:4px;flex-wrap:wrap;overflow:visible">${ops.map(x => `<button type="button" class="chip${(sel || []).includes(x) ? ' on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  const select = (sid, ops, val, vacio) => `<select class="ck-in" id="${sid}"><option value="">${vacio}</option>${ops.map(x => `<option${x === val ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  const campoVideo = `<label class="ed-campo" style="margin-top:8px"><span>Video (enlace, opcional)</span><input class="ck-in" id="fe-video" type="url" inputmode="url" value="${esc(v.video || '')}" placeholder="https://youtube.com/…"></label>`;
+  cont.innerHTML = soloVideo ? `<p class="sub"><b>${esc(v.nombre)}</b> aún no tiene video. Pega el enlace (YouTube, Drive, Instagram…) y quedará para todos los coaches y clientes.</p>${campoVideo}<button type="button" class="btn-primary" id="fe-ok">Guardar video</button>`
+    : `<p class="sub">Queda en el catálogo compartido: aparece en la Guía y en el editor de rutinas de todos los coaches.</p>
+    <label class="ed-campo"><span>Nombre</span><input class="ck-in" id="fe-nom" maxlength="80" value="${esc(v.nombre || opts.nombre || '')}" placeholder="Ej. Remo con mancuerna a una mano"></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Equipo</span>${select('fe-eq', o.equipos, v.equipo, 'Elige el equipo')}</label>
+    <label class="ed-campo" style="margin-top:8px"><span>Tipo de movimiento</span>${select('fe-pat', o.patrones, v.patron, 'Elige el tipo')}</label>
+    <div class="ed-campo" style="margin-top:8px"><span>Músculo principal (hasta 3)</span>${chips('fe-gr', o.grupos, v.grupos)}</div>
+    <div class="ed-campo" style="margin-top:8px"><span>Músculos secundarios (opcional)</span>${chips('fe-sec', o.secundarios, v.secundarios)}</div>
+    <div class="ed-campo" style="margin-top:8px"><span>Zonas que exige (la app lo evita si el cliente tiene una lesión ahí)</span>${chips('fe-zo', o.zonas, v.zonas)}</div>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <label class="ed-campo" style="flex:1"><span>Nivel</span>${select('fe-niv', o.niveles, v.nivel, '—')}</label>
+      <label class="ed-campo" style="flex:1"><span>Reps sugeridas</span><input class="ck-in" id="fe-rango" maxlength="20" value="${esc(v.rango || '')}" placeholder="8-12"></label>
+      <label class="ed-campo" style="flex:1"><span>Subir de a (kg)</span><input class="ck-in" id="fe-inc" inputmode="decimal" value="${v.incremento ?? ''}" placeholder="2,5"></label></div>
+    <label class="ed-campo" style="margin-top:8px"><span>Técnica (cómo se hace)</span><textarea class="ck-in" id="fe-tec" rows="3" maxlength="1500">${esc(v.tecnica || '')}</textarea></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Errores comunes (opcional)</span><textarea class="ck-in" id="fe-err" rows="2" maxlength="1500">${esc(v.errores || '')}</textarea></label>
+    ${campoVideo}
+    <button type="button" class="btn-primary" id="fe-ok">${e ? 'Guardar cambios' : 'Agregar al catálogo'}</button>`;
+  cont.querySelectorAll('.chips').forEach(g => g.addEventListener('click', ev => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    if (g.id === 'fe-gr' && !b.classList.contains('on') && g.querySelectorAll('.chip.on').length >= 3) { toast('Hasta 3 músculos principales.', 'err'); return; }
+    b.classList.toggle('on');
+  }));
+  const val = k => { const x = cont.querySelector(k); return x ? x.value.trim() : ''; };
+  const marcados = k => [...cont.querySelectorAll(k + ' .chip.on')].map(b => b.dataset.v);
+  cont.querySelector('#fe-ok').addEventListener('click', async ev => {
+    const datos = soloVideo ? { id: v.id, video: val('#fe-video') } : { id: v.id || null, nombre: val('#fe-nom'), equipo: val('#fe-eq'), patron: val('#fe-pat'), grupos: marcados('#fe-gr'), secundarios: marcados('#fe-sec'),
+      zonas: marcados('#fe-zo'), nivel: val('#fe-niv'), rango: val('#fe-rango'), incremento: val('#fe-inc'), tecnica: val('#fe-tec'), errores: val('#fe-err'), video: val('#fe-video') };
+    if (soloVideo && !datos.video) { toast('Pega el enlace del video.', 'err'); return; }
+    if (!soloVideo) {
+      if (datos.nombre.length < 3) { toast('Escribe el nombre del ejercicio.', 'err'); return; }
+      if (!datos.equipo || !datos.patron) { toast('Elige el equipo y el tipo de movimiento.', 'err'); return; }
+      if (!datos.grupos.length) { toast('Elige al menos un músculo principal.', 'err'); return; }
+    }
+    const b = ev.currentTarget; b.disabled = true;
+    const r = await enviarComo(null, 'guardar_ejercicio', datos);
+    b.disabled = false;
+    if (!r.ok) { toast(r.mensaje || 'No se guardó.', 'err'); return; }
+    vibrar('success'); toast(r.mensaje); invalidar('guia', 'rutina_editar');
+    if (opts.alGuardar) opts.alGuardar(r); else { cerrarSheet(); if (S.tab === 'guia') render(); }
+  });
+}
+// ---------- Menú semanal a pedido ----------
+function abrirMenuCliente(id, nombre){
+  const body = abrirHoja(`<div class="eyebrow">Menú semanal</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(nombre)}</div>
+    <p class="sub">El menú se genera solo cada domingo. Aquí lo pides cuando quieras: para empezar, después de cambiar su ficha de alimentación, o para rehacerlo si no te convenció. Usa sus metas, sus gustos, lo que no come y sus días de entreno.</p>
+    <p class="sub">Queda como propuesta: tú lo revisas y lo apruebas antes de que lo vea.</p>
+    <button type="button" class="btn-primary" id="mn-esta">🍽️ Generar menú de esta semana</button>
+    <button type="button" class="btn-ghost" id="mn-prox" style="width:100%;margin-top:8px">Generar menú de la próxima semana</button>
+    <div id="mn-res"></div>`);
+  const pedir = async (b, proxima) => {
+    body.querySelectorAll('button').forEach(x => x.disabled = true); const t = b.textContent; b.textContent = 'Preparando el menú… (puede tardar 1–2 min)';
+    const r = await enviarComo(id, 'generar_menu', { proxima });
+    body.querySelectorAll('button').forEach(x => x.disabled = false); b.textContent = t;
+    if (!r.ok) { toast(r.mensaje || 'No se pudo generar.', 'err'); return; }
+    vibrar('success');
+    body.querySelector('#mn-res').innerHTML = `<div class="notice" style="margin-top:14px">${ICON.info}<div>${esc(r.mensaje)}</div></div><button type="button" class="btn-primary" id="mn-ver">Revisar y aprobar</button>`;
+    body.querySelector('#mn-ver').addEventListener('click', () => { cerrarSheet(); invalidar('comidas', 'clientes'); verCliente(id, 'comidas'); });
+  };
+  body.querySelector('#mn-esta').addEventListener('click', ev => pedir(ev.currentTarget, false));
+  body.querySelector('#mn-prox').addEventListener('click', ev => pedir(ev.currentTarget, true));
 }
 function abrirNuevoCliente(){
   const body = abrirHoja(`<div class="eyebrow">Mis clientes</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Nuevo cliente</div>
@@ -1521,12 +1755,19 @@ async function compartirArchivo(blob, nombre, titulo){
 // id = cliente (coach) o null = mis propios datos
 // ---------- Asistente IA del coach: conversa sobre un cliente con todos sus datos y propone cambios que el coach aplica ----------
 const ASIST = {};   // conversación por cliente, solo mientras la app está abierta
-const ASIST_SUG = ['Revisa su última semana y dime qué ajustarías', '¿Su proteína y agua están bien para su objetivo?', '¿Qué cargas puede subir y cuáles mantener?', 'Revisa sus comidas de hoy: macros y qué mejorar', 'Arma una pauta de proteína por comida'];
+const ASIST_SUG = ['Revisa su última semana y dime qué ajustarías', 'Propón una rutina nueva para sus días y su objetivo', '¿Su proteína y agua están bien para su objetivo?', '¿Qué cargas puede subir y cuáles mantener?', 'Revisa sus comidas de hoy: macros y qué mejorar', 'Arma una pauta de proteína por comida'];
 function mdBasico(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^\s*[-*•]\s+/gm, '• '); }
 function textoProp(p){
   if (p.tipo === 'metas') return '🎯 Metas: ' + [p.proteina ? 'proteína ' + fmt(p.proteina, 0) + ' g' : '', p.agua ? 'agua ' + fmt(p.agua / 1000, 2) + ' L' : '', p.calorias ? fmt(p.calorias, 0) + ' kcal' : ''].filter(Boolean).join(' · ');
   if (p.tipo === 'carga') return '🏋️ ' + p.ejercicio + ': ' + (p.de != null ? fmt(p.de) + ' → ' : '') + fmt(p.carga) + ' kg';
+  if (p.tipo === 'rutina') return '📋 Rutina nueva · ' + (p.todo ? 'reemplaza toda la rutina' : 'cambia ' + p.dias.map(d => d.dia).join(', ') + ' (el resto queda igual)');
   return '📝 Nota privada: ' + p.texto;
+}
+function detalleRutinaProp(p){
+  const ej = e => [e.series ? e.series + ' × ' + (e.reps || '—') : e.reps, e.carga != null ? fmt(e.carga) + ' kg' : '', e.rir != null ? 'RIR ' + e.rir : '', e.descanso ? e.descanso + ' s' : ''].filter(Boolean).join(' · ');
+  return p.dias.map(d => `<div style="margin-top:8px"><b>${esc(d.dia)} · ${esc(d.sesion)}</b> <span class="sub">(${d.ejercicios.length} ejercicios)</span>
+    <details><summary class="sub" style="cursor:pointer;margin-top:2px">Ver ejercicios</summary>${d.ejercicios.map((e, i) => `<div style="margin:4px 0 0 4px;font-size:13.5px">${i + 1}. ${e.superserie ? '🔗' + esc(e.superserie) + ' ' : ''}${esc(e.nombre)}<div class="sub" style="margin:0">${esc(ej(e))}${e.seccion ? ' · ' + esc(e.seccion) : ''}${e.notas ? ' · ' + esc(e.notas) : ''}</div></div>`).join('')}</details></div>`).join('')
+    + (p.descartados && p.descartados.length ? `<div class="sub" style="margin-top:6px">⚠️ Omití ${p.descartados.length} ejercicio(s) que no están en el catálogo: ${esc(p.descartados.join(', '))}</div>` : '');
 }
 function abrirAsistente(id, nombre){
   const conv = ASIST[id] || (ASIST[id] = []);
@@ -1540,7 +1781,7 @@ function abrirAsistente(id, nombre){
   let ocupado = false;
   const pintar = () => {
     chat.innerHTML = conv.length ? conv.map((m, i) => m.rol === 'coach' ? `<div class="burbuja yo">${esc(m.texto)}</div>`
-      : `<div class="burbuja coach" style="max-width:92%">${mdBasico(m.texto)}</div>` + (m.acciones || []).map((p, j) => `<div class="as-prop">${esc(textoProp(p))}${p.motivo ? `<div class="sub">${esc(p.motivo)}</div>` : ''}
+      : `<div class="burbuja coach" style="max-width:92%">${mdBasico(m.texto)}</div>` + (m.acciones || []).map((p, j) => `<div class="as-prop">${esc(textoProp(p))}${p.motivo ? `<div class="sub">${esc(p.motivo)}</div>` : ''}${p.tipo === 'rutina' ? detalleRutinaProp(p) : ''}
           <button type="button" data-ap="${i}:${j}" ${p.hecho ? 'disabled' : ''}>${p.hecho ? '✓ Aplicado' : 'Aplicar'}</button></div>`).join('')).join('')
       : `<div class="sub" style="text-align:center;padding:18px 6px">Pregunta lo que quieras sobre este cliente, o elige una sugerencia.</div>`;
     if (ocupado) chat.insertAdjacentHTML('beforeend', '<div class="burbuja coach pend">Revisando sus datos…</div>');
@@ -1560,10 +1801,12 @@ function abrirAsistente(id, nombre){
   };
   const aplicar = async b => {
     const [i, j] = b.dataset.ap.split(':').map(Number), p = conv[i].acciones[j];
+    if (p.tipo === 'rutina' && !confirm(p.todo ? '¿Reemplazar TODA la rutina de ' + nombre + ' por esta?\n\nLos ejercicios actuales quedan desactivados (no se borra su historial) y se le avisa.'
+      : '¿Cambiar ' + p.dias.map(d => d.dia).join(', ') + ' en la rutina de ' + nombre + '?\n\nLos demás días quedan igual y se le avisa.')) return;
     b.disabled = true; b.textContent = 'Aplicando…';
     const r = await enviarComo(id, 'asistente_aplicar', { propuesta: p });
     if (!r.ok) { b.disabled = false; b.textContent = 'Aplicar'; toast(r.mensaje || 'No se pudo aplicar.'); return; }
-    p.hecho = true; vibrar('success'); toast(r.mensaje); invalidar('clientes', 'hoy', 'comidas'); pintar();
+    p.hecho = true; vibrar('success'); toast(r.mensaje); invalidar('clientes', 'hoy', 'comidas', 'rutina_editar'); pintar();
   };
   env.addEventListener('click', () => preguntar(txt.value));
   txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); preguntar(txt.value); } });
@@ -1814,7 +2057,14 @@ function edBuscar(reemplazarK){
         <span class="sub">${esc([(c.grupos || []).slice(0, 2).join(', '), c.equipo].filter(Boolean).join(' · '))}${rz.length ? ' · exige ' + esc(rz.join(', ').toLowerCase()) : ''}</span></span>
         <span class="pill${enDia.has(c.id) ? ' ok' : ''}">${enDia.has(c.id) ? '✓ En el día' : reemplazo ? 'Elegir' : '＋'}</span></button>`; }).join('')
         + (todos.length > lista.length ? `<p class="sub" style="margin:8px 2px;font-size:12.5px">Mostrando ${lista.length} de ${todos.length}. Escribe parte del nombre o filtra por músculo o equipo.</p>` : '')
-      : '<p class="sub" style="margin:14px 2px">No encontré ejercicios con ese nombre. Si falta uno, agrégalo al catálogo en Notion.</p>';
+      : '<p class="sub" style="margin:14px 2px">No encontré ejercicios con ese nombre.</p>';
+    body.querySelector('#eb-lista').insertAdjacentHTML('beforeend', `<button type="button" class="btn-ghost" id="eb-crear" style="width:100%;margin-top:10px">＋ ${filtro.trim() ? 'Crear «' + esc(filtro.trim().slice(0, 40)) + '» en el catálogo' : '¿No está? Créalo en el catálogo'}</button>`);
+    body.querySelector('#eb-crear').addEventListener('click', () => formEjercicio(null, { nombre: filtro.trim(), alGuardar: r => {
+      const c = r.ejercicio; ED.cat.push(c);
+      if (reemplazo) Object.assign(reemplazo, { ejercicioId: c.id, nombre: c.nombre });
+      else ED.filas.splice(edIndiceFinDia(ED.dia), 0, edNuevaFila(c, ED.dia));
+      edMarcar(); cerrarSheet(); pintarEditor();
+    } }));
     body.querySelectorAll('.ed-cat-it').forEach(b => b.addEventListener('click', () => {
       const c = edEx(b.dataset.id); if (!c) return;
       if (reemplazo) { Object.assign(reemplazo, { ejercicioId: c.id, nombre: c.nombre }); edMarcar(); cerrarSheet(); pintarEditor(); toast('Cambiado por ' + c.nombre); return; }
@@ -3813,7 +4063,9 @@ function renderGuia(r){
   const grupos = ['Todos', ...[...new Set(todos.flatMap(e => e.grupos || []))].sort((a, b) => a.localeCompare(b, 'es'))];
   const equipos = ['Todo equipo', ...ordenEquipos(todos)];
   S.guiaEquipo = S.guiaEquipo || 'Todo equipo';
-  $('#view').innerHTML = `<div class="search">${ICON.search}<input id="q" type="search" placeholder="Buscar ejercicio" value="${esc(S.guiaQ)}" autocomplete="off"/></div>
+  S.guiaPuedeCrear = !!r.guia.puedeCrear;
+  $('#view').innerHTML = `${S.guiaPuedeCrear ? '<button type="button" class="btn-ghost" id="g-nuevo" style="width:100%;margin-bottom:10px">＋ Agregar ejercicio al catálogo</button>' : ''}
+    <div class="search">${ICON.search}<input id="q" type="search" placeholder="Buscar ejercicio" value="${esc(S.guiaQ)}" autocomplete="off"/></div>
     <div class="chips" style="margin-top:10px">${grupos.map(g => `<button class="chip ${g === S.guiaFiltro ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
     <div class="chips" style="margin-top:6px">${equipos.map(g => `<button class="chip ${g === S.guiaEquipo ? 'on' : ''}" data-eq="${esc(g)}">${esc(g)}</button>`).join('')}</div>
     <div id="glist" style="margin-top:14px"></div>`;
@@ -3824,6 +4076,7 @@ function renderGuia(r){
     document.querySelectorAll('.guide-item').forEach(b => b.addEventListener('click', () => abrirEjercicio(todos.find(e => e.id === b.dataset.id))));
   };
   $('#q').addEventListener('input', e => { S.guiaQ = e.target.value; pintar(); });
+  const gn = $('#g-nuevo'); if (gn) gn.addEventListener('click', () => formEjercicio(null, { nombre: S.guiaQ }));
   document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { S.guiaFiltro = b.dataset.g; document.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
   document.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => { S.guiaEquipo = b.dataset.eq; document.querySelectorAll('[data-eq]').forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
   pintar();
@@ -3844,7 +4097,10 @@ function abrirEjercicio(e){
     <div class="block-t" style="margin-top:18px">Ficha</div>
     <div>${meta.map(([k, v]) => `<div class="list-row"><span class="sub">${k}</span><span style="text-align:right">${esc(v)}</span></div>`).join('')}</div>
     ${e.video ? `<a class="link" href="${esc(e.video)}" target="_blank" rel="noopener">${ICON.play}Ver video</a>` : ''}
-    ${!e.tecnica && !e.errores ? '<p class="sub" style="margin-top:14px">Este ejercicio aún no tiene técnica cargada.</p>' : ''}`;
+    ${!e.tecnica && !e.errores ? '<p class="sub" style="margin-top:14px">Este ejercicio aún no tiene técnica cargada.</p>' : ''}
+    ${e.editable ? '<button type="button" class="btn-ghost" id="ej-editar" style="width:100%;margin-top:14px">✏️ Editar ejercicio</button>'
+      : S.guiaPuedeCrear && !e.video ? '<button type="button" class="btn-ghost" id="ej-editar" style="width:100%;margin-top:14px">🎬 Agregar video</button>' : ''}`;
+  const be = $('#ej-editar'); if (be) be.addEventListener('click', () => formEjercicio(e));
   $('#sheet').classList.add('on'); $('#sheet-bg').classList.add('on');
   if (TG && TG.BackButton) { TG.BackButton.show(); TG.BackButton.onClick(cerrarSheet); }
 }
@@ -4081,6 +4337,27 @@ async function demoEnviar(accion, d){
   if (accion === 'pausar_cliente') { DEMO_PAUSADOS.add(S.usuarioId); return { ok: true, mensaje: '⏸️ Quedó en pausa: no recibe avisos ni puede entrar a la app.' }; }
   if (accion === 'activar_cliente') { DEMO_PAUSADOS.delete(S.usuarioId); return { ok: true, mensaje: '▶️ Está activo de nuevo.' }; }
   if (accion === 'avisos_leidos') { DEMO_AVISOS_C.forEach(a => a.leido = true); return { ok: true }; }
+  if (accion === 'ejercicio_opciones') return { ok: true, opciones: { equipos: EQUIPOS_ORDEN, grupos: ['Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiotibiales', 'Glúteos', 'Aductores', 'Pantorrillas', 'Core', 'Cardio', 'Antebrazos', 'Cuello'],
+    secundarios: ['Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Isquiotibiales', 'Glúteos', 'Core', 'Antebrazos'], patrones: ['Empuje horizontal', 'Empuje vertical', 'Tirón horizontal', 'Tirón vertical', 'Sentadilla', 'Bisagra de cadera', 'Zancada', 'Aislamiento', 'Core', 'Cardio', 'Movilidad', 'Potencia'],
+    zonas: ['Hombro', 'Codo', 'Muñeca', 'Lumbar', 'Cadera', 'Rodilla', 'Tobillo', 'Cuello'], niveles: ['Principiante', 'Intermedio', 'Avanzado'] } };
+  if (accion === 'guardar_ejercicio') { const id = d.id || 'nuevo' + Date.now(); return { ok: true, id, mensaje: d.nombre ? '🏋️ ' + d.nombre + ' quedó en el catálogo (demo).' : '🎬 Video agregado (demo).', ejercicio: { id, nombre: d.nombre, grupos: d.grupos, equipo: d.equipo, patron: d.patron, nivel: d.nivel, zonas: d.zonas, rango: d.rango } }; }
+  if (accion === 'guardar_lesion') return { ok: true, mensaje: d.id ? '🩹 Lesión actualizada.' : '🩹 Lesión registrada. La app y la IA la tendrán en cuenta en su rutina.' };
+  if (accion === 'crear_meta') { await new Promise(r => setTimeout(r, 700)); return { ok: true, mensaje: '🎯 Meta creada: ' + d.texto + ' (demo)' }; }
+  if (accion === 'quitar_meta') return { ok: true, mensaje: '🗑️ Meta quitada.' };
+  if (accion === 'generar_menu') { await new Promise(r => setTimeout(r, 900)); return { ok: true, mensaje: '🗓️ Menú propuesto para la semana del ' + (d.proxima ? '21-12' : '14-12') + '. Revísalo y apruébalo en su pestaña Comidas.' }; }
+  if (accion === 'coaches') {
+    if (d.op === 'lista') return { ok: true, coaches: [
+      { id: 'co1', nombre: 'Carlos Ruiz', estado: 'Activo', plan: 'Mensual', pagadoHasta: '2027-01-08', diasPago: 27, push: true, clientes: 6 },
+      { id: 'co2', nombre: 'Paula Soto', estado: 'Activo', plan: 'Prueba', pagadoHasta: '2026-12-15', diasPago: 3, push: false, clientes: 2 },
+      { id: 'co3', nombre: 'Diego Lara', estado: 'Suspendido', plan: 'Mensual', pagadoHasta: '2026-11-30', diasPago: -12, push: true, clientes: 0 }] };
+    if (d.op === 'crear' || d.op === 'codigo') return { ok: true, codigo: 'K7P2-M9QX', invitacion: '¡Hola ' + String(d.nombre || 'Carlos').split(' ')[0] + '! 👋 Ya tienes tu cuenta de coach en Coach Fitness 💪\n\n(demo)', mensaje: d.op === 'crear' ? '✅ Cuenta de coach creada (demo).' : '🔑 Código nuevo (demo).' };
+    return { ok: true, mensaje: '✅ Listo (demo).' };
+  }
+  if (accion === 'asistente' && /rutina/i.test(d.pregunta)) { await new Promise(r => setTimeout(r, 900)); return { ok: true,
+    respuesta: '**Propuesta: torso / pierna, 4 días**\n• Lunes y Jueves pierna (≈12 series de cuádriceps y 10 de glúteo por semana).\n• Martes y Viernes torso.\n• Evito sentadilla profunda por su tendinopatía rotuliana: uso prensa con rango controlado.',
+    acciones: [{ tipo: 'rutina', todo: false, motivo: 'Mejor reparto del volumen semanal según sus 4 días.', descartados: [], dias: [
+      { dia: 'Lunes', sesion: 'Pierna A', ejercicios: [{ ejercicioId: 'a', nombre: 'Prensa de piernas', series: 4, reps: '10-12', carga: 85, rir: 2, descanso: 120, seccion: 'Principal', superserie: '', notas: 'Rango sin dolor' }, { ejercicioId: 'b', nombre: 'Hip thrust', series: 4, reps: '8-10', carga: 60, rir: 2, descanso: 120, seccion: 'Principal', superserie: '', notas: '' }, { ejercicioId: 'c', nombre: 'Curl femoral', series: 3, reps: '12', rir: 1, seccion: 'Accesorio', superserie: 'A', notas: '' }] },
+      { dia: 'Martes', sesion: 'Torso A', ejercicios: [{ ejercicioId: 'd', nombre: 'Press banca con mancuernas', series: 4, reps: '8-10', carga: 20, rir: 2, descanso: 120, seccion: 'Principal', superserie: '', notas: '' }, { ejercicioId: 'e', nombre: 'Remo en polea baja', series: 4, reps: '10', rir: 2, seccion: 'Principal', superserie: '', notas: '' }] }] }] }; }
   if (accion === 'asistente') { await new Promise(r => setTimeout(r, 900)); return { ok: true,
     respuesta: '**Resumen de la semana**\n• Entrenó 3 de 4 días; en Prensa subió de 80 a 85 kg × 10 con RPE 8: hay margen.\n• Proteína promedio ≈ 95 g/día frente a una meta de 130 g: le faltan ~35 g, sobre todo en desayuno y cena.\n• Agua: 1,6 L de media, por debajo de los 2,25 L.\n\n**Sugerencias**\n• Sumar una porción de proteína (yogur griego o huevos) en el desayuno.\n• Subir la Prensa a 87,5 kg manteniendo 10 reps.',
     acciones: [{ tipo: 'carga', filaId: 'demo', ejercicio: 'Prensa de piernas', de: 85, carga: 87.5, motivo: 'Completó 10 reps con RPE 8 dos sesiones seguidas.' }, { tipo: 'nota', texto: 'Reforzar proteína en desayuno y cena; revisar agua en 1 semana.' }] }; }
@@ -4095,6 +4372,11 @@ async function demoApi(accion){
   await new Promise(r => setTimeout(r, 350));
   const hoyD = new Date(), iso = d => d.toISOString().slice(0, 10);
   const dAtras = n => { const d = new Date(hoyD); d.setDate(d.getDate() - n); return iso(d); };
+  if (accion === 'lesiones') return { ok: true, opciones: { zonas: ['Hombro', 'Codo', 'Muñeca', 'Lumbar', 'Cadera', 'Rodilla', 'Tobillo', 'Cuello', 'Otra'], lados: ['Derecho', 'Izquierdo', 'Ambos', 'No aplica'], estados: ['Activa', 'En recuperación', 'Recuperada (vigilar)'] },
+    lesiones: [{ id: 'l1', nombre: 'Tendinopatía rotuliana', zona: 'Rodilla', lado: 'Izquierdo', estado: 'En recuperación', indicaciones: 'Evitar flexión profunda; prensa solo hasta 90°.', descripcion: '', fecha: dAtras(40), alta: '', verdes: 2, ultimoRojo: dAtras(9) }] };
+  if (accion === 'metas_cliente') return { ok: true, metas: [
+    { id: 'm1', meta: 'Bajar cintura', tipo: 'Medida', estado: 'En curso', inicial: 78, actual: 76.5, objetivo: 74, unidad: 'cm', limite: '2027-02-28', inicio: dAtras(30) },
+    { id: 'm2', meta: 'Hip thrust 80 kg × 8', tipo: 'Fuerza', estado: 'Pendiente', inicial: 60, actual: 60, objetivo: 80, unidad: 'kg', limite: '', inicio: dAtras(2) }] };
   const lunes = (() => { const d = new Date(hoyD); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
   // ?demo=coach muestra la app como la ve un coach (sin entreno propio); ?demo, como el dueño
   const rolDemo = /[?&]demo=coach\b/.test(location.search) ? 'Coach' : 'Dueño';
@@ -4260,7 +4542,7 @@ async function demoApi(accion){
     ['Abducción de cadera en máquina','Aislamiento','Máquina','15-20'],['Activación de glúteo con banda','Aislamiento','Bandas','12-15'],['Elíptica','Cardio','Máquina','10-20 min'],
     ['Hip thrust','Bisagra de cadera','Máquina','8-12'],['Prensa de piernas','Sentadilla','Máquina','10-15'],['Puente de glúteo en suelo','Bisagra de cadera','Peso corporal','12-15'],
     ['Sentadilla goblet','Sentadilla','Mancuernas','8-12'],['Sentadilla isométrica en pared','Sentadilla','Peso corporal','30-45 s'],
-  ].map((a, i) => conTec(a[0], { id:'e' + i, nombre:a[0], patron:a[1], equipo:a[2], rango:a[3], video:null })) } };
+  ].map((a, i) => conTec(a[0], { id:'e' + i, nombre:a[0], patron:a[1], equipo:a[2], rango:a[3], video:null, editable: i === 1 })), puedeCrear: true } };
   return { ok:false, mensaje:'Acción desconocida' };
 }
 

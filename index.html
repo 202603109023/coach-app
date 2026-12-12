@@ -1618,6 +1618,7 @@ const PAGINA = 'https://202603109023.github.io/coach-app/';
 const APP_NAT = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.App : null;
 const COPYRIGHT = '© 2026 Coach Fitness · Todos los derechos reservados';
 const NAVEGADOR = NATIVA &&window.Capacitor.Plugins ? window.Capacitor.Plugins.Browser : null;
+const ACT_NAT = NATIVA && window.Capacitor.Plugins && (!window.Capacitor.isPluginAvailable || window.Capacitor.isPluginAvailable('ActualizarApp')) ? window.Capacitor.Plugins.ActualizarApp || null : null;   // desde la 2.3
 async function revisarVersion(){
   if (!APP_NAT || DEMO) return;
   try {
@@ -1633,10 +1634,32 @@ function mostrarAvisoVersion(r, actual){
   document.body.insertAdjacentHTML('beforeend', `<div class="aviso-version" id="aviso-version" role="status">
     <div style="flex:1;min-width:0"><b>📲 Versión ${esc(r.version)} disponible</b><div class="sub">Tienes la ${esc(actual)}.${r.notas ? ' ' + esc(r.notas) : ''}</div></div>
     <button type="button" class="btn-primary" id="av-ok">Actualizar</button><button type="button" class="lnk" id="av-no">Después</button></div>`);
-  $('#av-ok').addEventListener('click', async () => {
-    const url = r.apk || PAGINA + 'CoachFitness.apk';
+  const url = r.apk || PAGINA + 'CoachFitness.apk';
+  const porNavegador = async () => {
     try { if (NAVEGADOR) await NAVEGADOR.open({ url }); else window.open(url, '_blank'); } catch (e) { window.open(url, '_blank'); }
     toast('Cuando termine la descarga, abre el archivo e instálalo encima. Tus datos no se pierden.');
+  };
+  const b = $('#av-ok'), sub = $('#aviso-version .sub');
+  b.addEventListener('click', async () => {
+    if (!ACT_NAT) return porNavegador();           // versiones sin el plugin: como antes
+    b.disabled = true; b.textContent = 'Descargando…';
+    const oyente = await ACT_NAT.addListener('progreso', p => { b.textContent = p.pct + ' %'; });
+    try {
+      const res = await ACT_NAT.instalar({ url });
+      if (res && res.necesitaPermiso) {
+        // Android abrió "Instalar apps desconocidas": al volver a la app se reintenta solo
+        sub.textContent = 'Activa "Permitir de esta fuente" para Coach Fitness y vuelve aquí: la descarga sigue sola.';
+        const vuelta = await APP_NAT.addListener('resume', () => { vuelta.remove(); b.disabled = false; b.textContent = 'Actualizar'; b.click(); });
+        return;
+      }
+      sub.textContent = 'Toca "Actualizar" en la ventana de Android. Tus datos no se pierden.';
+      b.textContent = 'Instalar'; b.disabled = false;   // si cerró la ventana sin querer, puede abrirla de nuevo
+    } catch (e) {
+      b.disabled = false; b.textContent = 'Actualizar';
+      const msg = String((e && e.message) || e || '');
+      if (/más reciente/.test(msg)) { $('#aviso-version').remove(); toast('Ya tienes la versión más reciente.'); return; }
+      toast('No se pudo descargar: ' + msg + '. Inténtalo de nuevo o descárgala desde la página.', 'err');
+    } finally { try { oyente.remove(); } catch (e) {} }
   });
   $('#av-no').addEventListener('click', () => {
     try { localStorage.setItem('versionOmitida', JSON.stringify({ build: r.build, t: Date.now() })); } catch (e) {}

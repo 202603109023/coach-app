@@ -1,6 +1,6 @@
 {
-  "version": "2.3",
-  "build": 13,
+  "version": "2.5",
+  "build": 15,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Las próximas actualizaciones se descargan e instalan desde la app"
+  "notas": "Panel del coach: crear clientes, ficha, avisos y aprobar propuestas desde la app"
 }

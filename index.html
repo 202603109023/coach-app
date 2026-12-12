@@ -146,7 +146,9 @@ input,select{font:inherit;color:inherit}
 .rec-hora{width:96px;padding:7px 8px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
 .llave-box{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;padding:12px;border-radius:11px;border:1px dashed var(--border-strong);background:var(--surface);margin:10px 0 0;user-select:all;-webkit-user-select:all}
 .login{margin-top:18px}
+.copyright{margin:26px 0 4px;text-align:center;font-size:11.5px;line-height:1.5;color:var(--text-3,var(--text-2));opacity:.8}
 .sin-sesion .tabbar,.sin-sesion .top-der{display:none}
+.login .codigo-in{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:600 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-align:center;text-transform:uppercase}
 .login textarea{width:100%;min-height:84px;padding:12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:14px ui-monospace,Menlo,Consolas,monospace;resize:none}
 .login ol{margin:10px 0 14px 18px;padding:0;color:var(--text-2);font-size:14px;line-height:1.5}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -417,6 +419,51 @@ html,body{overscroll-behavior-y:contain}
 .aviso-version b{font-size:14px}
 .aviso-version .sub{font-size:12.5px}
 .aviso-version .btn-primary{width:auto;margin:0;padding:9px 14px}
+.cl-luz{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:4px;box-shadow:0 0 0 4px var(--surface-2)}
+.cl-barras{display:flex;align-items:flex-end;gap:3px;height:34px;width:64px;flex-shrink:0}
+.cl-barras i{flex:1;border-radius:2px;min-height:4px}
+.cl-hoy{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:12px;font-size:13px;color:var(--text-2)}
+.cl-alertas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cl-acc{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.cl-acc .btn-ghost{flex:1;min-width:90px}
+/* Editor de rutinas */
+.ed .lnk{background:none;border:0;padding:4px 0;color:var(--text-2);font-size:14px;font-weight:550}
+.ed-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}
+.ed-dia{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-2)}
+.ed-dia b{font-size:13px;color:var(--text)}
+.ed-dia small{font-size:10.5px}
+.ed-dia.disp{border-style:dashed;border-color:var(--border-strong)}
+.ed-dia.on{background:var(--accent);border-color:var(--accent);border-style:solid;color:var(--accent-ink)}
+.ed-dia.on b{color:var(--accent-ink)}
+.ed-lista{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.ed-fila{display:flex;align-items:stretch;gap:8px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.ed-num{width:22px;flex-shrink:0;font-weight:650;color:var(--text-2);text-align:center;padding-top:2px}
+.ed-info{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--text)}
+.ed-info .n{font-weight:600;font-size:15px}
+.ed-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.ed-tags .pill{font-size:11px;padding:2px 8px}
+.ed-mov{display:flex;flex-direction:column;gap:4px}
+.ed-mov button{width:34px;flex:1;min-height:28px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-2);font-size:11px}
+.ed-mov button:disabled{opacity:.3}
+.ed-tools{display:flex;gap:8px;margin-top:10px}
+.ed-tools .btn-ghost{flex:1}
+.ed-pie{position:sticky;bottom:calc(var(--tabbar-h,64px) + 8px);margin-top:14px;padding:10px 12px;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.08);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;z-index:5}
+.ed-pie .btn-primary{margin-top:2px}
+.ed-pie #ed-estado{margin-left:auto;font-size:12.5px}
+.ed-aviso{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:12px}
+.ed-campo{display:block}
+.ed-campo>span{font-size:12.5px;color:var(--text-2);font-weight:550}
+.ed-campo .ck-in{margin-top:4px}
+.ed-cat{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.ed-cat-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.ed-cat-it .n{display:block;font-weight:600;font-size:14.5px}
+.ed-cat-it .sub{display:block;font-size:12.5px}
+.aviso-notif{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:54;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 10px 12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.aviso-notif b{font-size:14px}
+.aviso-notif .sub{font-size:12.5px}
+.aviso-notif .btn-primary{width:auto;margin:0;padding:9px 14px}
+.aviso-notif .an-x{background:none;border:0;color:var(--text-2);padding:8px;display:flex}
 .aviso-version .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font-size:13px;padding:6px}
 .porque-btn{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);text-align:left}
 .porque-btn b{display:block;font-weight:650;font-size:14px}
@@ -478,6 +525,7 @@ html,body{overscroll-behavior-y:contain}
   <button class="tab" data-tab="checkin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/><path d="M3.5 12h4l1.5-2.5 2.5 5 1.5-2.5h7.5"/></svg>Check-in<span class="tab-dot" id="ck-dot" hidden></span></button>
   <button class="tab" data-tab="comidas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg>Comidas</button>
   <button class="tab" data-tab="progreso"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Progreso</button>
+  <button class="tab" data-tab="clientes" id="tab-clientes" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>Clientes<span class="tab-dot" id="cl-dot" hidden></span></button>
   <button class="tab" data-tab="guia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Guía</button>
 </div></nav>
 
@@ -650,10 +698,13 @@ function abrirTema(){
     <label class="ajuste"><input type="checkbox" id="aj-pantalla" ${pantallaGuardada() ? 'checked' : ''} ${'wakeLock' in navigator ? '' : 'disabled'}>
       <span><div class="n">🔆 Mantener encendida al entrenar</div><div class="sub">${'wakeLock' in navigator ? 'En la pestaña Hoy la pantalla no se apaga sola.' : 'Este navegador no lo permite.'}</div></span></label>
     <div class="eyebrow" style="margin-top:18px">Recordatorios</div>
+    ${estadoWebPush() ? `<button type="button" class="alt-row" id="aj-notif"><span style="flex:1"><div class="n">🔔 Avisos de tu coach</div><div class="sub">${{ granted: 'Activos en este teléfono', denied: 'Bloqueados: actívalos en Ajustes del teléfono', instalar: 'En iPhone: agrega la app a inicio para activarlos', no: 'Este navegador no los permite' }[estadoWebPush()] || 'Toca para activarlos'}</div></span>${estadoWebPush() === 'granted' ? '<span class="pill ok">Activo</span>' : ICON.chev}</button>` : ''}
     <button type="button" class="alt-row" id="aj-rec"><span style="flex:1"><div class="n">⏰ Recordatorios en el teléfono</div><div class="sub">${LN ? recordatoriosActivos() + ' activos · check-in, entreno, comidas' : 'Disponibles en la app de Android. En Telegram te los envía el bot.'}</div></span>${LN ? ICON.chev : ''}</button>
     <div class="eyebrow" style="margin-top:18px">Privacidad</div>
     <label class="ajuste"><input type="checkbox" id="aj-bloqueo" ${bloqueoGuardado() ? 'checked' : ''} ${BIO_NAT || BIO_TG ? '' : 'disabled'}>
-      <span><div class="n">🔒 Bloquear con huella o Face ID</div><div class="sub">${BIO_NAT || BIO_TG ? 'Se pide al abrir la app y al volver después de 1 minuto.' : 'Disponible en la app de Android y en Telegram actualizado.'}</div></span></label>`);
+      <span><div class="n">🔒 Bloquear con huella o Face ID</div><div class="sub">${BIO_NAT || BIO_TG ? 'Se pide al abrir la app y al volver después de 1 minuto.' : 'Disponible en la app de Android y en Telegram actualizado.'}</div></span></label>
+    <p class="copyright" id="aj-copy">${COPYRIGHT}</p>`);
+  if (APP_NAT) APP_NAT.getInfo().then(i => { const c = body.querySelector('#aj-copy'); if (c && i && i.version) c.innerHTML = COPYRIGHT + '<br>Versión ' + esc(i.version); }).catch(() => {});
   body.querySelector('#aj-bloqueo').addEventListener('change', async ev => {
     const quiere = ev.target.checked;
     ev.target.checked = !quiere; // no cambia hasta verificar a la persona (también para quitarlo)
@@ -664,6 +715,7 @@ function abrirTema(){
     ev.target.checked = quiere;
     toast(quiere ? '🔒 Listo: se pedirá tu ' + disp + ' al abrir la app' : 'Bloqueo desactivado');
   });
+  { const n = body.querySelector('#aj-notif'); if (n) n.addEventListener('click', async () => { if (estadoWebPush() === 'granted') { await registrarWebPush(false); toast('🔔 Las notificaciones ya están activas'); return; } cerrarSheet(); pedirNotificacionesWeb(); }); }
   body.querySelector('#aj-rec').addEventListener('click', () => { if (LN) abrirRecordatorios(); else toast('En Telegram los recordatorios ya te llegan como mensajes del bot.'); });
   body.querySelector('#aj-pantalla').addEventListener('change', ev => {
     try { localStorage.setItem('pantalla', ev.target.checked ? '1' : '0'); } catch (e) {}
@@ -908,8 +960,10 @@ function toast(msg, tipo){
 function vibrar(tipo){ try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred(tipo); } catch (e) {} }
 
 // ─── Navegación ──────────────────────────────────────────────────
-const TITULOS = { hoy:'Hoy', checkin:'Check-in', comidas:'Comidas', progreso:'Progreso', guia:'Guía de ejercicios' };
+const TITULOS = { hoy:'Hoy', checkin:'Check-in', comidas:'Comidas', progreso:'Progreso', guia:'Guía de ejercicios', clientes:'Mis clientes' };
 function irA(tab){
+  if (ED && !salirEditorOk()) return;
+  ED = null;
   S.tab = tab;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#titulo').textContent = TITULOS[tab];
@@ -932,8 +986,304 @@ async function render(){
     else if (tab === 'checkin') renderCheckin(await api('hoy'));
     else if (tab === 'comidas') renderComidas(await api('comidas'));
     else if (tab === 'progreso') renderProgreso(await api('progreso'));
+    else if (tab === 'clientes') renderClientes(await apiClientes());
     else renderGuia(await api('guia'));
   } catch (e) { if (S.tab === tab) error(e.message); }
+}
+
+// ─── MIS CLIENTES (solo coach) ───────────────────────────────────
+// Semáforo por cliente (cumplimiento de 7 días e inactividad), lo de hoy, alertas y accesos directos.
+async function apiClientes(){
+  const prev = S.usuarioId; S.usuarioId = null;      // el panel siempre se pide como coach, y fresco
+  delete S.cache['clientes:yo'];
+  try { return await api('clientes'); } finally { S.usuarioId = prev; }
+}
+function verCliente(id, tab){
+  const sel = $('#user-select');
+  sel.value = id || ''; S.usuarioId = id || null; S.abiertos.clear();
+  irA(tab || 'hoy');
+}
+const SEMAFORO = { verde: ['var(--ok)', 'Va bien'], amarillo: ['var(--warn)', 'Atención'], rojo: ['var(--danger)', 'Necesita apoyo'], gris: ['var(--muted)', 'Sin datos aún'] };
+function renderClientes(r){
+  limpiarCharts();
+  const cl = r.clientes || [];
+  $('#cl-dot').hidden = !cl.some(c => c.semaforo === 'rojo');
+  if (!cl.length) { $('#view').innerHTML = `<div class="notice" style="margin-top:8px">${ICON.info}<div>Aún no tienes clientes activos. Créalos desde Telegram con <b>/nuevo Nombre</b>.</div></div>`; return; }
+  const cuenta = k => cl.filter(c => c.semaforo === k).length;
+  const resumen = ['rojo', 'amarillo', 'verde', 'gris'].filter(k => cuenta(k)).map(k => `<span class="pill"><span class="dot" style="background:${SEMAFORO[k][0]}"></span>${cuenta(k)} ${SEMAFORO[k][1].toLowerCase()}</span>`).join('');
+  const barras = c => {
+    const dias = []; for (let i = 7; i >= 1; i--) { const d = new Date(Date.now() - i * 864e5); dias.push(d.toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' })); }
+    return `<div class="cl-barras" aria-label="Cumplimiento últimos 7 días">${dias.map(f => { const x = (c.dias7 || []).find(y => y.f === f);
+      const col = !x ? 'var(--surface-2)' : x.p >= 80 ? 'var(--ok)' : x.p >= 50 ? 'var(--warn)' : 'var(--danger)';
+      return `<i title="${f}: ${x ? x.p + '%' : 'sin dato'}" style="height:${x ? Math.max(12, x.p) : 12}%;background:${col}"></i>`; }).join('')}</div>`;
+  };
+  const tarjeta = c => {
+    const [col, txt] = SEMAFORO[c.semaforo] || SEMAFORO.gris, h = c.hoy || {};
+    const ultima = c.diasInactivo === null ? 'Sin actividad esta semana' : c.diasInactivo === 0 ? 'Activo hoy' : c.diasInactivo === 1 ? 'Última actividad: ayer' : 'Última actividad: hace ' + c.diasInactivo + ' días';
+    return `<div class="card cl-card" data-id="${esc(c.id)}">
+      <div class="row" style="align-items:flex-start">
+        <span class="cl-luz" style="background:${col}" title="${txt}"></span>
+        <div style="flex:1;min-width:0">
+          <div class="n" style="font-weight:650;font-size:16px">${esc(c.nombre)}</div>
+          <div class="sub">${txt}${c.prom7 !== null ? ' · ' + c.prom7 + '% en 7 días' : ''} · ${ultima}</div>
+        </div>
+        ${barras(c)}
+      </div>
+      <div class="cl-hoy">
+        <span>🏋️ ${h.noEntrena ? 'No entrena hoy' : h.series ? h.series + ' series' : 'Sin series'}</span>
+        <span>💧 ${fmt((h.agua || 0) / 1000, 1)} / ${fmt((h.metaAgua || 2000) / 1000, 1)} L</span>
+        <span>🍽️ ${h.comidas || 0}/${h.metaComidas || 3}</span>
+        <span>${h.checkin ? '✅' : '⬜'} Check-in</span>
+      </div>
+      ${c.alertas && c.alertas.length ? `<div class="cl-alertas">${c.alertas.map(a => `<span class="pill warn">${esc(a)}</span>`).join('')}</div>` : ''}
+      <div class="cl-acc">
+        <button type="button" class="btn-ghost" data-ver="hoy">Ver su app</button>
+        <button type="button" class="btn-ghost" data-ver="chat">Escribir</button>
+        ${c.menuPorAprobar ? '<button type="button" class="btn-ghost" data-ver="comidas">Aprobar menú</button>' : '<button type="button" class="btn-ghost" data-ver="progreso">Progreso</button>'}
+        <button type="button" class="btn-ghost" data-ver="rutina">✏️ Rutina</button>
+      </div>
+      <div class="sub" style="margin-top:8px;font-size:12px">${c.canal === 'app' ? '📱 App' : '💬 Telegram'}${c.canal === 'app' ? (c.push ? ' · 🔔 notificaciones activas' : ' · 🔕 sin notificaciones') : ''}</div>
+    </div>`;
+  };
+  $('#view').innerHTML = `<div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0 12px">${resumen}</div>
+    <div class="stack" style="display:flex;flex-direction:column;gap:12px">${cl.map(tarjeta).join('')}</div>
+    <p class="sub" style="margin:14px 2px 0;font-size:12px">El semáforo usa el cumplimiento de los últimos 7 días (agua, comidas, proteína y entreno) y los días sin registrar. Crea, pausa o renueva códigos desde Telegram: /nuevo, /pausar, /codigo.</p>`;
+  $('#view').querySelectorAll('.cl-card').forEach(card => card.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
+    const id = card.dataset.id, a = b.dataset.ver;
+    if (a === 'chat') { const sel = $('#user-select'); sel.value = id; S.usuarioId = id; S.abiertos.clear(); abrirMensajes(); }
+    else if (a === 'rutina') abrirEditorRutina(id);
+    else verCliente(id, a);
+  })));
+}
+
+// ─── EDITOR DE RUTINAS (solo coach) ──────────────────────────────
+// Se edita una copia local; "Guardar" manda todo junto y el Motor escribe solo lo que cambió en Notion y avisa al cliente.
+const DIAS_ED = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DIA_CORTO = { Lunes:'Lun', Martes:'Mar', 'Miércoles':'Mié', Jueves:'Jue', Viernes:'Vie', 'Sábado':'Sáb', Domingo:'Dom' };
+const SECCIONES_ED = ['Calentamiento','Principal','Accesorio','Circuito','Core','Cardio'];
+const BLOQUES_ED = ['Acumulación','Intensificación','Deload','Recuperación'];
+let ED = null, _edK = 0;
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+async function pedirComo(id, accion){
+  const prev = S.usuarioId; S.usuarioId = id;
+  delete S.cache[accion + ':' + id];
+  try { return await api(accion); } finally { S.usuarioId = prev; }
+}
+function salirEditorOk(){
+  if (ED && ED.sucio && !confirm('Tienes cambios sin guardar en la rutina de ' + ED.cliente.nombre + '. ¿Salir sin guardar?')) return false;
+  ED = null; return true;
+}
+async function abrirEditorRutina(id){
+  if (!salirEditorOk()) return;
+  cargando(); window.scrollTo(0, 0);
+  try {
+    const r = (await pedirComo(id, 'rutina_editar')).rutina;
+    const filas = (r.filas || []).map(f => ({ ...f, k: ++_edK }));
+    const primerDia = DIAS_ED.find(d => filas.some(f => f.dia === d)) || (r.cliente.dias || [])[0] || 'Lunes';
+    ED = { cliente: r.cliente, cat: r.catalogo || [], filas, dia: primerDia, sucio: false, aviso: true,
+      bloque: (filas.find(f => f.bloque) || {}).bloque || '' };
+    $('#titulo').textContent = 'Editar rutina';
+    pintarEditor();
+  } catch (e) { error(e.message); }
+}
+const edFilasDia = d => ED.filas.filter(f => f.dia === d);
+const edEx = id => ED.cat.find(c => c.id === id) || null;
+const edRiesgo = ex => ex ? (ex.zonas || []).filter(z => (ED.cliente.zonas || []).includes(z)) : [];
+function edMarcar(){ ED.sucio = true; const b = $('#ed-guardar'); if (b) b.disabled = false; const s = $('#ed-estado'); if (s) s.textContent = 'Cambios sin guardar'; }
+function edPresc(f){
+  const p = [];
+  if (f.series || f.reps) p.push((f.series ? f.series + ' × ' : '') + (f.reps || '—'));
+  if (f.carga) p.push(fmt(f.carga) + ' kg');
+  if (f.rir != null && f.rir !== '') p.push('RIR ' + f.rir);
+  if (f.descanso) p.push(f.descanso >= 60 && f.descanso % 30 === 0 ? fmt(f.descanso / 60, 1) + ' min' : f.descanso + ' s');
+  return p.join(' · ') || 'Sin series definidas';
+}
+function pintarEditor(){
+  if (!ED) return;
+  const c = ED.cliente, filas = edFilasDia(ED.dia);
+  const sesion = (filas.find(f => f.sesion) || {}).sesion || '';
+  const total = ED.filas.length, nSes = DIAS_ED.filter(d => edFilasDia(d).length).length;
+  const disp = c.dias || [];
+  $('#view').innerHTML = `<div class="ed">
+    <button type="button" class="lnk" id="ed-volver" style="margin:2px 0 8px">‹ Mis clientes</button>
+    <div class="h2" style="font-size:21px">Rutina de ${esc(c.nombre)}</div>
+    <p class="sub" style="margin:4px 0 0">${total} ejercicios · ${nSes} ${nSes === 1 ? 'sesión' : 'sesiones'}${c.modo ? ' · modo ' + esc(c.modo.toLowerCase()) : ''}${disp.length ? ' · entrena ' + disp.map(d => DIA_CORTO[d] || d).join(', ') : ''}</p>
+    ${(c.zonas || []).length ? `<div class="notice warn" style="margin-top:10px">${ICON.alert}<div>Cuidado con: <b>${c.zonas.map(esc).join(', ')}</b>. Los ejercicios que cargan esas zonas se marcan con ⚠️.</div></div>` : ''}
+    <div class="ed-dias" role="tablist">${DIAS_ED.map(d => { const n = edFilasDia(d).length;
+      return `<button type="button" class="ed-dia${d === ED.dia ? ' on' : ''}${disp.includes(d) ? ' disp' : ''}" data-dia="${d}" role="tab"><b>${DIA_CORTO[d]}</b><small>${n ? n + ' ej.' : '—'}</small></button>`; }).join('')}</div>
+    <section class="card" style="margin-top:10px">
+      <label class="eyebrow" for="ed-sesion">Sesión del ${esc(ED.dia.toLowerCase())}</label>
+      <input class="ck-in" id="ed-sesion" maxlength="80" placeholder="Ej. Día 1 · Pierna (cuádriceps)" value="${esc(sesion)}">
+      <div class="ed-lista">${filas.length ? filas.map((f, i) => { const ex = edEx(f.ejercicioId), rz = edRiesgo(ex);
+        return `<div class="ed-fila" data-k="${f.k}">
+          <span class="ed-num">${i + 1}</span>
+          <button type="button" class="ed-info" data-acc="editar">
+            <div class="n">${rz.length ? '⚠️ ' : ''}${esc(f.nombre || (ex && ex.nombre) || 'Ejercicio')}</div>
+            <div class="sub">${esc(edPresc(f))}</div>
+            <div class="ed-tags">${f.seccion ? `<span class="pill">${esc(f.seccion)}</span>` : ''}${f.superserie ? `<span class="pill">Superserie ${esc(f.superserie)}</span>` : ''}${f.notas ? `<span class="pill" title="${esc(f.notas)}">📝 Nota</span>` : ''}</div>
+          </button>
+          <div class="ed-mov"><button type="button" data-acc="subir" aria-label="Subir" ${i ? '' : 'disabled'}>▲</button><button type="button" data-acc="bajar" aria-label="Bajar" ${i < filas.length - 1 ? '' : 'disabled'}>▼</button></div>
+        </div>`; }).join('') : `<p class="sub" style="margin:12px 2px">Día de descanso: no hay ejercicios. Agrega uno para crear una sesión este día.</p>`}</div>
+      <button type="button" class="btn-primary" id="ed-agregar">＋ Agregar ejercicio</button>
+      <div class="ed-tools">
+        ${filas.length ? '<button type="button" class="btn-ghost" id="ed-copiar-dia">📄 Copiar día a…</button><button type="button" class="btn-ghost" id="ed-vaciar">🗑️ Vaciar día</button>' : ''}
+      </div>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <div class="eyebrow">Toda la rutina</div>
+      <label class="sub" for="ed-bloque" style="display:block;margin-top:6px">Bloque de entrenamiento</label>
+      <select class="ck-in" id="ed-bloque"><option value="">Sin bloque</option>${BLOQUES_ED.map(b => `<option${b === ED.bloque ? ' selected' : ''}>${b}</option>`).join('')}</select>
+      <button type="button" class="btn-ghost" id="ed-copiar-de" style="width:100%;margin-top:12px">👥 Copiar la rutina de otro cliente</button>
+    </section>
+    <div class="ed-pie">
+      <label class="ed-aviso"><input type="checkbox" id="ed-aviso" ${ED.aviso ? 'checked' : ''}> Avisar a ${esc((c.nombre || '').split(' ')[0])}</label>
+      <span class="sub" id="ed-estado">${ED.sucio ? 'Cambios sin guardar' : 'Sin cambios'}</span>
+      <button type="button" class="btn-primary" id="ed-guardar" ${ED.sucio ? '' : 'disabled'}>Guardar rutina</button>
+    </div>
+  </div>`;
+  const v = $('#view');
+  v.querySelector('#ed-volver').addEventListener('click', () => { if (salirEditorOk()) { $('#titulo').textContent = TITULOS.clientes; render(); } });
+  v.querySelectorAll('.ed-dia').forEach(b => b.addEventListener('click', () => { ED.dia = b.dataset.dia; pintarEditor(); }));
+  v.querySelector('#ed-sesion').addEventListener('input', ev => { const nom = ev.target.value; edFilasDia(ED.dia).forEach(f => f.sesion = nom); edMarcar(); });
+  v.querySelectorAll('.ed-fila').forEach(el => el.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => {
+    const k = +el.dataset.k, acc = b.dataset.acc;
+    if (acc === 'editar') return edEditarFila(k);
+    const lista = edFilasDia(ED.dia), i = lista.findIndex(f => f.k === k), j = acc === 'subir' ? i - 1 : i + 1;
+    if (j < 0 || j >= lista.length) return;
+    const a = ED.filas.indexOf(lista[i]), bI = ED.filas.indexOf(lista[j]);
+    [ED.filas[a], ED.filas[bI]] = [ED.filas[bI], ED.filas[a]];
+    edMarcar(); pintarEditor();
+  })));
+  v.querySelector('#ed-agregar').addEventListener('click', edBuscar);
+  const cd = v.querySelector('#ed-copiar-dia'); if (cd) cd.addEventListener('click', edCopiarDia);
+  const va = v.querySelector('#ed-vaciar'); if (va) va.addEventListener('click', () => {
+    if (!confirm('¿Quitar los ' + edFilasDia(ED.dia).length + ' ejercicios del ' + ED.dia.toLowerCase() + '? Se aplica al guardar.')) return;
+    ED.filas = ED.filas.filter(f => f.dia !== ED.dia); edMarcar(); pintarEditor();
+  });
+  v.querySelector('#ed-bloque').addEventListener('change', ev => { ED.bloque = ev.target.value; ED.filas.forEach(f => f.bloque = ED.bloque); edMarcar(); });
+  v.querySelector('#ed-copiar-de').addEventListener('click', edCopiarDe);
+  v.querySelector('#ed-aviso').addEventListener('change', ev => { ED.aviso = ev.target.checked; });
+  v.querySelector('#ed-guardar').addEventListener('click', edGuardar);
+}
+// Ficha de un ejercicio de la rutina: series, reps, carga, RIR, descanso, sección, superserie y notas
+function edEditarFila(k){
+  const f = ED.filas.find(x => x.k === k); if (!f) return;
+  const ex = edEx(f.ejercicioId), rz = edRiesgo(ex);
+  const campo = (id, lab, val, attrs) => `<label class="ed-campo"><span>${lab}</span><input class="ck-in" id="${id}" value="${esc(val ?? '')}" ${attrs}></label>`;
+  const body = abrirHoja(`<div class="eyebrow">${esc(ED.dia)} · ${esc(f.sesion || 'Sesión')}</div>
+    <div class="h2" style="margin:2px 0 4px;font-size:21px">${esc(f.nombre || (ex && ex.nombre) || 'Ejercicio')}</div>
+    <p class="sub">${ex ? esc([(ex.grupos || []).join(', '), ex.equipo].filter(Boolean).join(' · ')) : ''}${ex && ex.rango ? ' · sugerido ' + esc(ex.rango) + ' reps' : ''}</p>
+    ${rz.length ? `<div class="notice warn" style="margin-top:8px">${ICON.alert}<div>Este ejercicio exige ${esc(rz.join(', ').toLowerCase())}, una zona en cuidado de ${esc(ED.cliente.nombre.split(' ')[0])}.</div></div>` : ''}
+    <div class="ed-grid">
+      ${campo('ef-series', 'Series', f.series, 'type="number" inputmode="numeric" min="1" max="20"')}
+      ${campo('ef-reps', 'Reps o tiempo', f.reps, 'maxlength="20" placeholder="10-12 · 30 s · 10 min"')}
+      ${campo('ef-carga', 'Carga (kg)', f.carga === null || f.carga === undefined ? '' : String(f.carga).replace('.', ','), 'inputmode="decimal" maxlength="6" placeholder="Ej. 22,5"')}
+      ${campo('ef-rir', 'RIR', f.rir, 'type="number" inputmode="numeric" min="0" max="10"')}
+      ${campo('ef-desc', 'Descanso (s)', f.descanso, 'type="number" inputmode="numeric" min="0" max="900" step="15"')}
+      ${campo('ef-ss', 'Superserie', f.superserie, 'maxlength="3" placeholder="A, B…" autocapitalize="characters"')}
+    </div>
+    <label class="ed-campo" style="margin-top:8px"><span>Sección</span><select class="ck-in" id="ef-sec"><option value="">Sin sección</option>${SECCIONES_ED.map(s => `<option${s === f.seccion ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label class="ed-campo" style="margin-top:8px"><span>Notas para el cliente</span><textarea class="ck-in" id="ef-notas" rows="3" maxlength="500" placeholder="Técnica, tempo, cuidados…">${esc(f.notas || '')}</textarea></label>
+    <button type="button" class="btn-primary" id="ef-ok">Listo</button>
+    <div class="ed-tools" style="margin-top:10px"><button type="button" class="btn-ghost" id="ef-cambiar">🔄 Cambiar ejercicio</button><button type="button" class="btn-ghost" id="ef-quitar" style="color:var(--danger)">Quitar</button></div>`);
+  const val = id => body.querySelector('#' + id).value.trim();
+  const num = (id, min, max, ent) => { const s = val(id).replace(',', '.'); if (s === '') return null; const n = Number(s); if (isNaN(n) || n < min || n > max) return undefined; return ent ? Math.round(n) : n; };
+  body.querySelector('#ef-ok').addEventListener('click', () => {
+    const series = num('ef-series', 1, 20, true), carga = num('ef-carga', 0, 600), rir = num('ef-rir', 0, 10, true), descanso = num('ef-desc', 0, 900, true);
+    if ([series, carga, rir, descanso].includes(undefined)) { toast('Revisa los números: series 1-20, carga 0-600 kg, RIR 0-10, descanso hasta 900 s.', 'err'); return; }
+    Object.assign(f, { series, carga, rir, descanso, reps: val('ef-reps'), superserie: val('ef-ss').toUpperCase().replace(/[^A-Z0-9]/g, ''), seccion: val('ef-sec'), notas: val('ef-notas') });
+    edMarcar(); cerrarSheet(); pintarEditor();
+  });
+  body.querySelector('#ef-quitar').addEventListener('click', () => { ED.filas = ED.filas.filter(x => x.k !== k); edMarcar(); cerrarSheet(); pintarEditor(); });
+  body.querySelector('#ef-cambiar').addEventListener('click', () => edBuscar(k));
+}
+// Buscador del catálogo: por nombre y músculo. Sin reemplazo: cada toque agrega uno al día (se pueden sumar varios)
+function edBuscar(reemplazarK){
+  const grupos = [...new Set(ED.cat.flatMap(c => c.grupos || []))].sort((a, b) => a.localeCompare(b, 'es'));
+  const equipos = ordenEquipos(ED.cat);
+  let filtro = '', grupo = '', equipo = '';
+  const reemplazo = typeof reemplazarK === 'number' ? ED.filas.find(x => x.k === reemplazarK) : null;
+  const body = abrirHoja(`<div class="eyebrow">${reemplazo ? 'Cambiar ' + esc(reemplazo.nombre) : 'Agregar al ' + esc(ED.dia.toLowerCase())}</div>
+    <input class="ck-in" id="eb-q" placeholder="Buscar ejercicio…" autocomplete="off">
+    <div class="chips" id="eb-g" style="margin-top:8px"><button type="button" class="chip on" data-g="">Todos</button>${grupos.map(g => `<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+    <div class="chips" id="eb-e" style="margin-top:6px"><button type="button" class="chip on" data-e="">Todo equipo</button>${equipos.map(g => `<button type="button" class="chip" data-e="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+    <div id="eb-lista" class="ed-cat"></div>
+    ${reemplazo ? '' : '<button type="button" class="btn-primary" id="eb-listo">Listo</button>'}`);
+  const pintar = () => {
+    const q = norm(filtro), todos = ED.cat.filter(c => (!grupo || (c.grupos || []).includes(grupo)) && (!equipo || c.equipo === equipo) && (!q || norm(c.nombre).includes(q)));
+    const lista = todos.slice(0, 80);
+    const enDia = new Set(edFilasDia(ED.dia).map(f => f.ejercicioId));
+    body.querySelector('#eb-lista').innerHTML = lista.length ? lista.map(c => { const rz = edRiesgo(c);
+      return `<button type="button" class="ed-cat-it" data-id="${esc(c.id)}"><span style="flex:1;min-width:0"><span class="n">${rz.length ? '⚠️ ' : ''}${esc(c.nombre)}</span>
+        <span class="sub">${esc([(c.grupos || []).slice(0, 2).join(', '), c.equipo].filter(Boolean).join(' · '))}${rz.length ? ' · exige ' + esc(rz.join(', ').toLowerCase()) : ''}</span></span>
+        <span class="pill${enDia.has(c.id) ? ' ok' : ''}">${enDia.has(c.id) ? '✓ En el día' : reemplazo ? 'Elegir' : '＋'}</span></button>`; }).join('')
+        + (todos.length > lista.length ? `<p class="sub" style="margin:8px 2px;font-size:12.5px">Mostrando ${lista.length} de ${todos.length}. Escribe parte del nombre o filtra por músculo o equipo.</p>` : '')
+      : '<p class="sub" style="margin:14px 2px">No encontré ejercicios con ese nombre. Si falta uno, agrégalo al catálogo en Notion.</p>';
+    body.querySelectorAll('.ed-cat-it').forEach(b => b.addEventListener('click', () => {
+      const c = edEx(b.dataset.id); if (!c) return;
+      if (reemplazo) { Object.assign(reemplazo, { ejercicioId: c.id, nombre: c.nombre }); edMarcar(); cerrarSheet(); pintarEditor(); toast('Cambiado por ' + c.nombre); return; }
+      ED.filas.splice(edIndiceFinDia(ED.dia), 0, edNuevaFila(c, ED.dia));
+      edMarcar(); pintar(); toast('＋ ' + c.nombre);
+    }));
+  };
+  body.querySelector('#eb-q').addEventListener('input', ev => { filtro = ev.target.value; pintar(); });
+  body.querySelectorAll('#eb-g .chip').forEach(b => b.addEventListener('click', () => { grupo = b.dataset.g; body.querySelectorAll('#eb-g .chip').forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
+  body.querySelectorAll('#eb-e .chip').forEach(b => b.addEventListener('click', () => { equipo = b.dataset.e; body.querySelectorAll('#eb-e .chip').forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
+  const listo = body.querySelector('#eb-listo'); if (listo) listo.addEventListener('click', () => { cerrarSheet(); pintarEditor(); });
+  pintar();
+}
+// Las filas nuevas van al final de su día (el orden del arreglo es el orden de la sesión)
+function edIndiceFinDia(dia){ let i = -1; ED.filas.forEach((f, j) => { if (f.dia === dia) i = j; }); return i < 0 ? ED.filas.length : i + 1; }
+function edNuevaFila(c, dia){
+  const cardio = c.patron === 'Cardio', sesion = (edFilasDia(dia).find(f => f.sesion) || {}).sesion || '';
+  const seccion = cardio ? 'Cardio' : c.patron === 'Core' ? 'Core' : c.patron === 'Aislamiento' ? 'Accesorio' : 'Principal';
+  return { k: ++_edK, id: null, dia, sesion, ejercicioId: c.id, nombre: c.nombre, series: cardio ? 1 : 3, reps: cardio ? '10 min' : (c.rango || '10-12'),
+    rir: cardio ? null : 2, carga: null, descanso: cardio ? null : seccion === 'Principal' ? 90 : 60, notas: '', seccion, superserie: '', bloque: ED.bloque };
+}
+function edCopiarDia(){
+  const body = abrirHoja(`<div class="eyebrow">Copiar ${esc(ED.dia.toLowerCase())}</div><div class="h2" style="margin:2px 0 10px;font-size:20px">¿A qué día?</div>
+    <p class="sub" style="margin-bottom:10px">Los ejercicios que ya tenga ese día se reemplazan.</p>
+    ${DIAS_ED.filter(d => d !== ED.dia).map(d => `<button type="button" class="alt-row" data-d="${d}"><span style="flex:1"><div class="n">${d}</div><div class="sub">${edFilasDia(d).length ? edFilasDia(d).length + ' ejercicios: se reemplazan' : 'Vacío'}</div></span></button>`).join('')}`);
+  body.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => {
+    const d = b.dataset.d, copia = edFilasDia(ED.dia).map(f => ({ ...f, k: ++_edK, id: null, dia: d }));
+    ED.filas = ED.filas.filter(f => f.dia !== d).concat(copia);
+    ED.dia = d; edMarcar(); cerrarSheet(); pintarEditor(); toast('Copiado al ' + d.toLowerCase() + '. Cambia el nombre de la sesión si quieres.');
+  }));
+}
+function edCopiarDe(){
+  const otros = [...$('#user-select').options].filter(o => o.value && o.value !== ED.cliente.id && o.value.replace(/-/g, '') !== ED.cliente.id);
+  if (!otros.length) { toast('No hay otros clientes de quien copiar.'); return; }
+  const body = abrirHoja(`<div class="eyebrow">Copiar rutina</div><div class="h2" style="margin:2px 0 10px;font-size:20px">¿De qué cliente?</div>
+    <p class="sub" style="margin-bottom:10px">Reemplaza toda la rutina de ${esc(ED.cliente.nombre.split(' ')[0])} en el editor. Nada cambia hasta que toques Guardar.</p>
+    ${otros.map(o => `<button type="button" class="alt-row" data-u="${esc(o.value)}"><span style="flex:1"><div class="n">${esc(o.textContent)}</div></span>${ICON.chev}</button>`).join('')}`);
+  body.querySelectorAll('[data-u]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const r = (await pedirComo(b.dataset.u, 'rutina_editar')).rutina;
+      if (!(r.filas || []).length) { toast('Ese cliente no tiene rutina activa.', 'err'); b.disabled = false; return; }
+      ED.filas = r.filas.map(f => ({ ...f, k: ++_edK, id: null }));
+      ED.bloque = (ED.filas.find(f => f.bloque) || {}).bloque || '';
+      ED.dia = DIAS_ED.find(d => edFilasDia(d).length) || ED.dia;
+      edMarcar(); cerrarSheet(); pintarEditor(); toast('Rutina copiada: revísala y toca Guardar.');
+    } catch (e) { toast(e.message, 'err'); b.disabled = false; }
+  }));
+}
+async function edGuardar(){
+  const b = $('#ed-guardar');
+  if (!ED.filas.length && !confirm('La rutina quedará vacía. ¿Guardar de todas formas?')) return;
+  const sinSesion = DIAS_ED.filter(d => edFilasDia(d).length && !edFilasDia(d).some(f => f.sesion));
+  if (sinSesion.length) { ED.dia = sinSesion[0]; pintarEditor(); toast('Ponle nombre a la sesión del ' + sinSesion[0].toLowerCase() + '.', 'err'); $('#ed-sesion').focus(); return; }
+  b.disabled = true; b.textContent = 'Guardando…';
+  const filas = ED.filas.map(({ k, nombre, orden, ...f }) => f);
+  const prev = S.usuarioId; S.usuarioId = ED.cliente.id;
+  let r;
+  try { r = await enviar('guardar_rutina', { filas, aviso: ED.aviso }); } finally { S.usuarioId = prev; }
+  if (!r || !r.ok) { b.disabled = false; b.textContent = 'Guardar rutina'; toast((r && r.mensaje) || 'No se pudo guardar.', 'err'); return; }
+  vibrar('success'); toast(r.mensaje || '✅ Rutina guardada');
+  Object.keys(S.cache).forEach(k => delete S.cache[k]);   // su Hoy y su plan cambiaron: se vuelven a pedir
+  const id = ED.cliente.id, dia = ED.dia; ED.sucio = false;
+  await abrirEditorRutina(id);
+  if (ED) { ED.dia = dia; pintarEditor(); }
 }
 
 // ─── HOY ─────────────────────────────────────────────────────────
@@ -1179,6 +1529,78 @@ async function activarPush(){
     await PN.register();
   } catch (e) {}
 }
+// ---- Notificaciones web (iPhone con la app agregada a inicio, y navegadores) vía Firebase ----
+// La configuración pública de Firebase la inserta tools/build-miniapp.mjs desde app/miniapp/firebase-web.json
+const WEB_PUSH = /*FIREBASE_WEB*/{"config":{"apiKey":"AIzaSyAPSqRRYC6tzOh8vVrzxcPoHVjtoD8dg-0","authDomain":"coach-fitness-app-598ca.firebaseapp.com","projectId":"coach-fitness-app-598ca","storageBucket":"coach-fitness-app-598ca.firebasestorage.app","messagingSenderId":"211444006793","appId":"1:211444006793:web:fa71a9239d2a9039482b58"},"vapidKey":"BBD1vLIw6nLQmvU6uezLo0_JuBO152UdoxO2NOKwH3ae-Btqxd3C5eVVxLjZBNdmHjP5Pf_Cx66vVzjg2d0kKSw"}/*FIN*/;
+const FB_VER = '10.12.2';
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const INSTALADA = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const webPushSoportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+// null = no aplica (app de Android o Telegram) · 'instalar' = iPhone en Safari sin agregar a inicio · 'no' = este navegador no puede
+// 'default' = falta pedir permiso · 'granted' = activas · 'denied' = bloqueadas en los ajustes
+function estadoWebPush(){
+  if (NATIVA || INIT || DEMO || !(WEB_PUSH.config && WEB_PUSH.vapidKey)) return null;
+  if (IOS && !INSTALADA) return 'instalar';
+  if (!webPushSoportado()) return 'no';
+  return Notification.permission;
+}
+async function registrarWebPush(pedir){
+  const est = estadoWebPush();
+  if (S.usuarioId || (est !== 'default' && est !== 'granted')) return est;
+  try {
+    let perm = Notification.permission;
+    if (perm === 'default' && pedir) perm = await Notification.requestPermission();   // iPhone: solo funciona tras tocar un botón
+    if (perm !== 'granted') return perm;
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+    await navigator.serviceWorker.ready;
+    const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+    const { getMessaging, getToken, onMessage } = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-messaging.js`);
+    const m = getMessaging(initializeApp(WEB_PUSH.config));
+    const tok = await getToken(m, { vapidKey: WEB_PUSH.vapidKey, serviceWorkerRegistration: reg });
+    if (!tok) return 'error';
+    let prev = ''; try { prev = localStorage.getItem('pushToken') || ''; } catch (e) {}
+    if (tok !== prev) {
+      const r = await enviar('registrar_push', { token: tok });
+      if (r && r.ok) { try { localStorage.setItem('pushToken', tok); } catch (e) {} }
+    }
+    if (!registrarWebPush._msg) { registrarWebPush._msg = true; onMessage(m, p => { const n = (p && p.notification) || {}; toast('🔔 ' + String(n.body || n.title || 'Nuevo aviso').slice(0, 120)); revisarNoLeidos(); }); }
+    return 'granted';
+  } catch (e) { return 'error'; }
+}
+function hojaInstalarIphone(){
+  abrirHoja(`<div class="eyebrow">iPhone</div><div class="h2" style="margin:2px 0 8px;font-size:22px">Activa las notificaciones</div>
+    <p class="sub">En iPhone los avisos solo llegan si la app está en tu pantalla de inicio:</p>
+    <p style="line-height:1.7;margin:10px 0">1. Toca <b>Compartir</b> (el cuadrado con la flecha) abajo en Safari.<br>2. Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.<br>3. Abre <b>Coach</b> desde el ícono nuevo y toca <b>Activar notificaciones</b>.</p>
+    <p class="sub">Necesitas iOS 16.4 o más reciente. La primera vez que la abras desde el ícono te pedirá tu código otra vez (el iPhone guarda la app de inicio aparte de Safari).</p>`);
+}
+async function pedirNotificacionesWeb(){
+  const est = estadoWebPush();
+  if (est === 'instalar') { hojaInstalarIphone(); return; }
+  if (est === 'no') { toast('Este navegador no permite notificaciones. Usa Chrome, o en iPhone agrega la app a inicio.', 'err'); return; }
+  if (est === 'denied') { toast('Las notificaciones están bloqueadas. Actívalas en Ajustes del teléfono → Notificaciones → Coach.', 'err'); return; }
+  const r = await registrarWebPush(true);
+  if (r === 'granted') { toast('🔔 Listo: te llegarán los avisos de tu coach'); quitarAvisoNotif(); }
+  else if (r === 'denied') toast('No diste permiso. Puedes activarlas luego en Ajustes del teléfono.', 'err');
+  else if (r !== 'default') toast('No pude activar las notificaciones ahora. Inténtalo de nuevo en un rato.', 'err');
+}
+// Tarjeta para invitar a activarlas (una vez; se puede cerrar)
+function quitarAvisoNotif(){ const a = $('.aviso-notif'); if (a) a.remove(); }
+function ofrecerNotificacionesWeb(){
+  const est = estadoWebPush();
+  if (S.usuarioId || !(est === 'default' || est === 'instalar')) return;
+  try { if (localStorage.getItem('avisoNotif') === 'no') return; } catch (e) {}
+  document.body.insertAdjacentHTML('beforeend', `<div class="aviso-notif"><div style="flex:1"><b>🔔 Recibe los avisos de tu coach</b><div class="sub">${est === 'instalar' ? 'Agrega la app a tu inicio para activarlas.' : 'Rutina, menú, recordatorios y mensajes.'}</div></div>
+    <button class="btn-primary" id="an-si">${est === 'instalar' ? 'Cómo' : 'Activar'}</button><button class="an-x" id="an-no" aria-label="Cerrar">${ICON.x}</button></div>`);
+  $('#an-si').addEventListener('click', pedirNotificacionesWeb);
+  $('#an-no').addEventListener('click', () => { try { localStorage.setItem('avisoNotif', 'no'); } catch (e) {} quitarAvisoNotif(); });
+}
+// Al tocar una notificación web se abre la página con ?tab=…
+function abrirTabPedida(){
+  const m = /[?&]tab=(\w+)/.exec(location.search);
+  if (!m) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (m[1] === 'chat') abrirMensajes(); else if (TITULOS[m[1]]) irA(m[1]);
+}
 // Al tocar un recordatorio se abre la pestaña que corresponde
 try { if (LN && LN.addListener) LN.addListener('localNotificationActionPerformed', ev => { const t = ev && ev.notification && ev.notification.extra && ev.notification.extra.tab; if (t && TITULOS[t]) irA(t); }); } catch (e) {}
 
@@ -1194,7 +1616,8 @@ const LN = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNo
 // aparece un aviso con botón para descargarlo. "Después" lo esconde hasta mañana. En Telegram no aplica: siempre carga la última.
 const PAGINA = 'https://202603109023.github.io/coach-app/';
 const APP_NAT = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.App : null;
-const NAVEGADOR = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.Browser : null;
+const COPYRIGHT = '© 2026 Coach Fitness · Todos los derechos reservados';
+const NAVEGADOR = NATIVA &&window.Capacitor.Plugins ? window.Capacitor.Plugins.Browser : null;
 async function revisarVersion(){
   if (!APP_NAT || DEMO) return;
   try {
@@ -2768,22 +3191,32 @@ function barChart(id, labels, vals, unidad, yMax){
 function renderGuia(r){
   const todos = r.guia.ejercicios || [];
   const grupos = ['Todos', ...[...new Set(todos.flatMap(e => e.grupos || []))].sort((a, b) => a.localeCompare(b, 'es'))];
+  const equipos = ['Todo equipo', ...ordenEquipos(todos)];
+  S.guiaEquipo = S.guiaEquipo || 'Todo equipo';
   $('#view').innerHTML = `<div class="search">${ICON.search}<input id="q" type="search" placeholder="Buscar ejercicio" value="${esc(S.guiaQ)}" autocomplete="off"/></div>
     <div class="chips" style="margin-top:10px">${grupos.map(g => `<button class="chip ${g === S.guiaFiltro ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:6px">${equipos.map(g => `<button class="chip ${g === S.guiaEquipo ? 'on' : ''}" data-eq="${esc(g)}">${esc(g)}</button>`).join('')}</div>
     <div id="glist" style="margin-top:14px"></div>`;
   const pintar = () => {
-    const q = S.guiaQ.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const lista = todos.filter(e => (S.guiaFiltro === 'Todos' || (e.grupos || []).includes(S.guiaFiltro)) && (!q || e.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)));
+    const q = norm(S.guiaQ);
+    const lista = todos.filter(e => (S.guiaFiltro === 'Todos' || (e.grupos || []).includes(S.guiaFiltro)) && (S.guiaEquipo === 'Todo equipo' || e.equipo === S.guiaEquipo) && (!q || norm(e.nombre).includes(q)));
     $('#glist').innerHTML = lista.length ? `<div class="sub" style="margin:0 2px 8px">${lista.length} ejercicios</div><div class="guide-list">${lista.map(e => `<button class="guide-item" data-id="${e.id}"><span class="mono">${iniciales(e.nombre)}</span><span style="flex:1;min-width:0"><div style="font-weight:550">${esc(e.nombre)}</div><div class="sub">${esc([(e.grupos || []).join(', '), e.equipo].filter(Boolean).join(' · '))}</div></span>${ICON.chev.replace('class="chev"', 'class="chev" style="transform:rotate(-90deg)"')}</button>`).join('')}</div>` : `<div class="empty">No hay ejercicios que coincidan.</div>`;
     document.querySelectorAll('.guide-item').forEach(b => b.addEventListener('click', () => abrirEjercicio(todos.find(e => e.id === b.dataset.id))));
   };
   $('#q').addEventListener('input', e => { S.guiaQ = e.target.value; pintar(); });
   document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { S.guiaFiltro = b.dataset.g; document.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
+  document.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => { S.guiaEquipo = b.dataset.eq; document.querySelectorAll('[data-eq]').forEach(x => x.classList.toggle('on', x === b)); pintar(); }));
   pintar();
+}
+// Equipos en orden de uso habitual en el gimnasio (los que no estén en la lista van al final)
+const EQUIPOS_ORDEN = ['Mancuernas','Barra','Máquina','Polea','Peso corporal','Bandas','Kettlebell','Barra EZ','Balón medicinal','Fitball','Rodillo de espuma','Otro'];
+function ordenEquipos(lista){
+  const hay = [...new Set(lista.map(e => e.equipo).filter(Boolean))];
+  return hay.sort((a, b) => ((EQUIPOS_ORDEN.indexOf(a) + 1) || 99) - ((EQUIPOS_ORDEN.indexOf(b) + 1) || 99) || a.localeCompare(b, 'es'));
 }
 function abrirEjercicio(e){
   if (!e) return;
-  const meta = [['Patrón', e.patron], ['Equipo', e.equipo], ['Rango sugerido', e.rango ? e.rango + ' reps' : '']].filter(x => x[1]);
+  const meta = [['Patrón', e.patron], ['Equipo', e.equipo], ['Nivel', e.nivel], ['Rango sugerido', e.rango ? e.rango + (/[a-z]/i.test(e.rango) ? '' : ' reps') : '']].filter(x => x[1]);
   $('#sheet-body').innerHTML = `<div class="eyebrow">Ejercicio</div><div class="h2" style="margin:2px 0 14px;font-size:22px">${esc(e.nombre)}</div>
     ${movimiento(e)}
     ${musculos(e)}
@@ -2826,16 +3259,33 @@ function pantallaLlave(msg){
   $('#view').innerHTML = `<div class="login">
     ${msg ? `<div class="notice warn" style="margin-bottom:14px">${ICON.alert}<div>${esc(msg)}</div></div>` : ''}
     <div class="h2" style="font-size:20px">Conecta tu cuenta</div>
-    <ol><li>Abre la Mini App del coach en Telegram.</li><li>Toca el botón 📱 de arriba y copia tu código.</li><li>Pégalo aquí. Solo se hace una vez.</li></ol>
-    <textarea id="llave-in" placeholder="ca1.123456789.abc…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
-    <button class="btn-primary" id="llave-ok">Entrar</button></div>`;
-  $('#llave-ok').addEventListener('click', async () => {
-    const v = $('#llave-in').value.trim().replace(/\s+/g, '');
-    if (!/^ca\w+\.\d+\.[0-9a-f]{40}$/.test(v)) { toast('Ese no parece un código válido. Cópialo completo.', 'err'); return; }
+    <p class="sub" style="margin:6px 0 12px">Escribe el código que te envió tu coach. Solo se hace una vez.</p>
+    <input id="llave-in" class="codigo-in" placeholder="K7P2-M9QX" maxlength="120" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" inputmode="text">
+    <button class="btn-primary" id="llave-ok">Entrar</button>
+    <p class="sub" style="margin-top:14px;font-size:12.5px">¿No tienes código? Pídeselo a tu coach.</p>
+    <p class="copyright">${COPYRIGHT}</p></div>`;
+  const entrar = async () => {
+    const b = $('#llave-ok'), crudo = $('#llave-in').value.trim().replace(/\s+/g, '');
+    let v = crudo;
+    if (/^(ca\w+\.\d+|cu\w+\.[0-9a-f]{32})\.[0-9a-f]{40}$/.test(crudo)) v = crudo;          // código largo (antiguo, de la Mini App)
+    else if (/^[0-9A-Z]{8}$/i.test(crudo.replace(/-/g, ''))) {                                  // código corto del coach
+      b.disabled = true; b.textContent = 'Revisando…';
+      let r = null;
+      try {
+        const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' }, body: JSON.stringify({ accion: 'canjear', codigo: crudo }) });
+        r = await res.json();
+      } catch (e) { r = { ok: false, mensaje: 'No hay conexión con el coach. Revisa tu internet e intenta de nuevo.' }; }
+      b.disabled = false; b.textContent = 'Entrar';
+      if (!r || !r.ok || !r.llave) { toast((r && r.mensaje) || 'No se pudo revisar el código.', 'err'); return; }
+      v = r.llave;
+      if (r.nombre) toast('¡Bienvenido/a, ' + r.nombre + '! 💪');
+    } else { toast('El código tiene 8 letras y números, por ejemplo K7P2-M9QX.', 'err'); return; }
     LLAVE = v; try { localStorage.setItem('llaveApp', v); } catch (e) {}
     document.body.classList.remove('sin-sesion'); $('#titulo').textContent = TITULOS[S.tab];
     iniciar();
-  });
+  };
+  $('#llave-ok').addEventListener('click', entrar);
+  $('#llave-in').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 }
 function salirApp(){ LLAVE = ''; try { localStorage.removeItem('llaveApp'); } catch (e) {} }
 
@@ -2862,17 +3312,22 @@ async function iniciar(){
       const sel = $('#user-select');
       sel.innerHTML = `<option value="">${esc(r.yo.nombre.split(' ')[0])} (yo)</option>` + r.usuarios.map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
       sel.hidden = false;
-      sel.addEventListener('change', () => { S.usuarioId = sel.value || null; S.abiertos.clear(); render(); });
+      sel.addEventListener('change', () => { S.usuarioId = sel.value || null; S.abiertos.clear(); if (S.tab === 'clientes') irA('hoy'); else render(); });
+      $('#tab-clientes').hidden = false;     // panel del coach
     }
   } catch (e) { if (!INIT && !DEMO && !LLAVE) pantallaLlave(e.message); else error(e.message); return; }
   render();
   actualizarPantalla();
   revisarNoLeidos();
+  abrirTabPedida();
   setTimeout(activarPush, 1500);
+  setTimeout(() => registrarWebPush(false), 1500);
+  setTimeout(ofrecerNotificacionesWeb, 2500);
   setTimeout(revisarVersion, 4000);
 }
 
 // ─── Datos de demostración (solo con ?demo, fuera de Telegram) ──
+let DEMO_RUTINA = null;
 const DEMO_SERIES = {}, DEMO_BORRADAS = {}, DEMO_MOLESTIA = {}, DEMO_MEDIDAS = [], DEMO_AVISOS = [], DEMO_AGUA = [500, 250];
 let DEMO_SESION = 'Lunes', DEMO_CONF = null, DEMO_MENU_OK = false;
 // Fotos de demostración: siluetas dibujadas (sin fotos reales)
@@ -2924,7 +3379,12 @@ async function demoEnviar(accion, d){
     if (d.molestia !== null && d.molestia !== undefined) DEMO_MOLESTIA[d.ejercicioId] = d.molestia;
     return { ok: true, pr, mensaje: '✅ ' + hoy.nombre + ': ' + (d.series || 1) + ' serie(s) · ' + d.reps + (d.carga ? ' × ' + d.carga + ' kg' : '') };
   }
-  if (accion === 'deshacer_serie') { (DEMO_BORRADAS[d.ejercicioId] = DEMO_BORRADAS[d.ejercicioId] || []).push(+d.desde); return { ok: true, mensaje: 'Serie eliminada.' }; }
+  if (accion === 'deshacer_serie') {
+    // Las series nuevas de la demo se quitan de DEMO_SERIES; las de ejemplo quedan marcadas como borradas
+    const l = DEMO_SERIES[d.ejercicioId] || [], k = l.findIndex(s => s.n === +d.desde);
+    if (k >= 0) l.splice(k, 1); else (DEMO_BORRADAS[d.ejercicioId] = DEMO_BORRADAS[d.ejercicioId] || []).push(+d.desde);
+    return { ok: true, mensaje: 'Serie eliminada.' };
+  }
   if (accion === 'elegir_sesion') { const s = DEMO_SEMANA.find(x => x.dia === d.dia); if (!s) return { ok: false, mensaje: 'Esa sesión no está en tu plan.' }; DEMO_SESION = d.dia; return { ok: true, mensaje: 'Hoy: ' + s.sesion, dia: d.dia }; }
   if (accion === 'descanso') { DEMO_AVISOS.push({ ...d, estado: 'programado' }); return { ok: true, espera: { id: 'd' + DEMO_AVISOS.length } }; }
   if (accion === 'descanso_cancelar') { const a = DEMO_AVISOS[+String(d.id).slice(1) - 1]; if (a) a.estado = 'cancelado'; return { ok: true, cancelado: true }; }
@@ -2940,7 +3400,10 @@ async function demoEnviar(accion, d){
   }
   if (accion === 'entreno_si') { DEMO_CONF = 'si'; return { ok: true, mensaje: '💪 ¡Vamos! Hoy: ' + DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion }; }
   if (accion === 'entreno_no') { DEMO_CONF = 'no'; return { ok: true, mensaje: 'Descansar también es parte del plan cuando el cuerpo lo pide.', plan: 'Esta semana te quedan 1 día de entreno y 3 sesiones pendientes. ¿Cómo lo recuperamos?', opciones: [{ id: 'Sáb', texto: '📅 Recupero el sábado' }, { id: 'comb', texto: '🔀 Combinar dos sesiones en una' }, { id: 'omit', texto: '⏭️ Omitir una sesión esta semana' }] }; }
-  if (accion === 'recuperar') return { ok: true, mensaje: '⏭️ Ok, esta semana omitimos una sesión.' };
+  if (accion === 'recuperar') return { ok: true, mensaje: {
+    'Sáb': '📅 Listo: el sábado recuperas Glúteo y cuádriceps.',
+    comb: '🔀 Listo: el miércoles combinamos dos sesiones en una (lo esencial de cada una).',
+  }[d.opcion] || '⏭️ Ok, esta semana omitimos una sesión.' };
   if (accion === 'registrar_comida') {
     const c = { id: 'c' + (DEMO_COMIDAS.length + 1), momento: 'Almuerzo', descripcion: (d.foto ? '[foto] ' : '') + (d.texto || 'Plato con pollo, arroz y ensalada'), kcal: 610, prot: 42, carb: 65, gras: 16, comentario: 'Muy buen aporte de proteína. 💪' };
     DEMO_COMIDAS.push(c);
@@ -2963,6 +3426,12 @@ async function demoEnviar(accion, d){
     const respuesta = '¡Buena pregunta! En la demo no hay IA conectada, pero en la app real te respondo al tiro: entrenamiento, comidas o cualquier otro tema. 💪';
     DEMO_MSGS.push({ id: 'm' + (DEMO_MSGS.length + 1), de: 'coach', texto: respuesta, fecha: new Date().toISOString(), leido: true });
     return { ok: true, respuesta, ia: true };
+  }
+  if (accion === 'guardar_rutina') {
+    const antes = new Set((DEMO_RUTINA || []).map(f => f.id)), ids = new Set(d.filas.filter(f => f.id).map(f => f.id));
+    const nuevos = d.filas.filter(f => !f.id || !antes.has(f.id)).length, quitados = [...antes].filter(id => !ids.has(id)).length;
+    let n = 100; DEMO_RUTINA = d.filas.map(f => ({ ...f, id: f.id && antes.has(f.id) ? f.id : 'rf' + (n++) }));
+    return { ok: true, mensaje: '✅ Rutina guardada (' + [nuevos && nuevos + ' nuevos', quitados && quitados + ' quitados', 'cambios aplicados'].filter(Boolean).join(' · ') + ')' + (d.aviso ? '. Ya le avisé.' : '.') };
   }
   if (accion === 'aprobar_menu') { DEMO_MENU_OK = true; return { ok: true, mensaje: '✅ Menú aprobado (28 platos). Ya le avisé.' }; }
   if (accion === 'deshacer_agua') { const ml = DEMO_AGUA.pop() || 0; return { ok: true, mensaje: ml ? 'Quité ' + ml + ' ml.' : 'Hoy no hay agua registrada.', agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 } }; }
@@ -2995,6 +3464,33 @@ async function demoApi(accion){
   const conTec = (nombre, extra) => ({ tecnica:(TEC[nombre] || [])[0] || '', errores:(TEC[nombre] || [])[1] || '', grupos:(TEC[nombre] || [])[2] || [],
     secundarios:(EXTRA[nombre] || [])[0] || [], fotoId:(EXTRA[nombre] || [])[1] || '', ...extra });
   if (accion === 'inicio') return { ...base, usuarios:[{ id:'u1', nombre:'Usuaria Demo' }, { id:'u2', nombre:'Usuario Dos' }] };
+  if (accion === 'clientes') {
+    const d7 = ps => ps.map((p, i) => ({ f: dAtras(7 - i), p })).filter(x => x.p !== null);
+    return { ...base, clientes: [
+      { id:'u2', nombre:'Usuario Dos', semaforo:'rojo', prom7:41, dias7:d7([70, 55, 40, 30, null, null, null]), diasInactivo:4, alertas:['4 días sin registrar', 'Menú por aprobar'], menuPorAprobar:dAtras(0), lesiones:0, canal:'app', push:false,
+        hoy:{ series:0, agua:0, metaAgua:2500, comidas:0, metaComidas:4, checkin:false, noEntrena:null } },
+      { id:'u3', nombre:'Camila Rojas', semaforo:'amarillo', prom7:68, dias7:d7([80, 62, 75, 58, 66, 71, 64]), diasInactivo:0, alertas:['1 lesión activa'], menuPorAprobar:null, lesiones:1, canal:'app', push:true,
+        hoy:{ series:0, agua:1250, metaAgua:2000, comidas:2, metaComidas:5, checkin:true, noEntrena:'Trabajo' } },
+      { id:'u1', nombre:'Usuaria Demo', semaforo:'verde', prom7:88, dias7:d7([92, 85, 90, 78, 95, 88, 86]), diasInactivo:0, alertas:[], menuPorAprobar:null, lesiones:0, canal:'telegram', push:false,
+        hoy:{ series:9, agua:1750, metaAgua:2000, comidas:3, metaComidas:5, checkin:true, noEntrena:null } },
+    ] };
+  }
+  if (accion === 'rutina_editar') {
+    const CAT = [['Hip thrust','Glúteos','Barra','Bisagra de cadera',[]],['Prensa de piernas','Cuádriceps','Máquina','Sentadilla',['Rodilla']],['Sentadilla goblet','Cuádriceps','Mancuernas','Sentadilla',['Rodilla']],
+      ['Peso muerto rumano','Isquiotibiales','Barra','Bisagra de cadera',['Lumbar']],['Abducción de cadera en máquina','Glúteos','Máquina','Aislamiento',[]],['Puente de glúteo en suelo','Glúteos','Peso corporal','Bisagra de cadera',[]],
+      ['Press banca','Pecho','Barra','Empuje horizontal',['Hombro']],['Remo con mancuerna','Espalda','Mancuernas','Tirón horizontal',[]],['Jalón al pecho','Espalda','Polea','Tirón vertical',[]],
+      ['Press militar con mancuernas','Hombros','Mancuernas','Empuje vertical',['Hombro']],['Plancha','Core','Peso corporal','Core',[]],['Elíptica','Cardio','Máquina','Cardio',[]]]
+      .map(([nombre, g, equipo, patron, zonas], i) => ({ id: 'cat' + i, nombre, grupos: [g], equipo, patron, zonas, rango: patron === 'Cardio' ? '' : '8-12', fotoId: '' }));
+    const ex = n => CAT.find(c => c.nombre === n).id;
+    if (!DEMO_RUTINA) DEMO_RUTINA = [
+      ['Lunes','Glúteo y cuádriceps','Hip thrust',4,'10-12',60,2,90,'Principal'],['Lunes','Glúteo y cuádriceps','Prensa de piernas',3,'10-12',90,3,90,'Principal'],['Lunes','Glúteo y cuádriceps','Abducción de cadera en máquina',3,'15-20',35,2,60,'Accesorio'],
+      ['Miércoles','Tren superior','Jalón al pecho',3,'10-12',40,2,90,'Principal'],['Miércoles','Tren superior','Remo con mancuerna',3,'10',14,2,75,'Principal'],['Miércoles','Tren superior','Plancha',3,'30 s',null,null,45,'Core'],
+      ['Viernes','Femoral y glúteo','Peso muerto rumano',3,'8-10',40,2,120,'Principal'],['Viernes','Femoral y glúteo','Puente de glúteo en suelo',3,'12',null,2,60,'Accesorio'],
+    ].map(([dia, sesion, n, series, reps, carga, rir, descanso, seccion], i) => ({ id: 'rf' + i, dia, sesion, orden: i + 1, ejercicioId: ex(n), nombre: n, series, reps, carga, rir, descanso, notas: '', seccion, superserie: '', bloque: 'Acumulación' }));
+    const nombre = S.usuarioId === 'u3' ? 'Camila Rojas' : S.usuarioId === 'u2' ? 'Usuario Dos' : 'Usuaria Demo';
+    return { ...base, rutina: { cliente: { id: S.usuarioId || 'u1', nombre, dias: ['Lunes','Miércoles','Viernes','Sábado'], modo: 'Flexible', zonas: S.usuarioId === 'u3' ? ['Rodilla'] : [] },
+      filas: DEMO_RUTINA.map(f => ({ ...f })), catalogo: CAT } };
+  }
   if (accion === 'fotos') return { ...base, fotos: DEMO_FOTOS.filter(f => !f.borrada).slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1) };
   const nlDemo = () => S.usuarioId ? 0 : DEMO_MSGS.filter(m => m.de === 'coach' && !m.leido).length;
   if (accion === 'no_leidos') return { ...base, noLeidos: nlDemo() };
@@ -3022,7 +3518,7 @@ async function demoApi(accion){
       const base9 = a[9].map(([n, reps, carga]) => ({ n, reps, carga, pr: n === 3 && i === 2, ejercicioId: id }));
       // Reemplazos registrados en la demo (otro ejercicio ligado a esta fila)
       const reem = Object.entries(DEMO_SERIES).filter(([k]) => k.startsWith('alt')).flatMap(([k, l]) => l.filter(s => s.rutinaId === 'r' + i && !(DEMO_BORRADAS[k] || []).includes(s.n)));
-      const hechas = base9.concat(extra).filter(s => !(DEMO_BORRADAS[id] || []).includes(s.n)).concat(reem);
+      const hechas = base9.filter(s => !(DEMO_BORRADAS[id] || []).includes(s.n)).concat(extra).concat(reem);
       const ALT = {
         3: [['alt1', 'Sentadilla goblet', 'Mancuernas', ['Cuádriceps','Glúteos'], 'Goblet_Squat', { fecha: dAtras(6), reps: 10, carga: 16 }],
             ['alt2', 'Sentadilla con barra', 'Barra', ['Cuádriceps','Glúteos','Core'], 'Barbell_Squat', null],

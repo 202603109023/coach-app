@@ -1,6 +1,6 @@
 {
-  "version": "1.7",
-  "build": 7,
+  "version": "2.2",
+  "build": 12,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Aviso de versión nueva, RPE con meta y explicación del plan."
+  "notas": "Editor de rutinas, filtro por equipo y nivel, copyright 2026"
 }

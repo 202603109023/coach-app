@@ -728,7 +728,9 @@ function abrirTema(){
     <div class="eyebrow" style="margin-top:18px">Privacidad</div>
     <label class="ajuste"><input type="checkbox" id="aj-bloqueo" ${bloqueoGuardado() ? 'checked' : ''} ${BIO_NAT || BIO_TG ? '' : 'disabled'}>
       <span><div class="n">🔒 Bloquear con huella o Face ID</div><div class="sub">${BIO_NAT || BIO_TG ? 'Se pide al abrir la app y al volver después de 1 minuto.' : 'Disponible en la app de Android y en Telegram actualizado.'}</div></span></label>
+    ${S.rol === 'Coach' ? '' : `<button type="button" class="alt-row" id="aj-exp"><span style="flex:1"><div class="n">📤 Exportar mis datos</div><div class="sub">Informe PDF y Excel con todo tu historial</div></span>${ICON.chev}</button>`}
     <p class="copyright" id="aj-copy">${COPYRIGHT}</p>`);
+  { const ex = body.querySelector('#aj-exp'); if (ex) ex.addEventListener('click', () => { cerrarSheet(); setTimeout(() => abrirExportar(null, 'Mis datos'), 250); }); }
   if (APP_NAT) APP_NAT.getInfo().then(i => { const c = body.querySelector('#aj-copy'); if (c && i && i.version) c.innerHTML = COPYRIGHT + '<br>Versión ' + esc(i.version); }).catch(() => {});
   body.querySelector('#aj-bloqueo').addEventListener('change', async ev => {
     const quiere = ev.target.checked;
@@ -1105,6 +1107,7 @@ function renderClientes(r){
         ${c.menuPorAprobar ? '<button type="button" class="btn-ghost" data-ver="comidas">Aprobar menú</button>' : '<button type="button" class="btn-ghost" data-ver="progreso">Progreso</button>'}
         <button type="button" class="btn-ghost" data-ver="rutina">✏️ Rutina</button>
         <button type="button" class="btn-ghost" data-ver="ficha">⚙️ Ficha</button>
+        <button type="button" class="btn-ghost" data-ver="exportar">📤 Exportar</button>
       </div>
       <div class="sub" style="margin-top:8px;font-size:12px">${c.canal === 'app' ? '📱 App' : '💬 Telegram'}${c.canal === 'app' ? (c.push ? ' · 🔔 notificaciones activas' : ' · 🔕 sin notificaciones') : ''}</div>
     </div>`;
@@ -1117,6 +1120,7 @@ function renderClientes(r){
     if (a === 'chat') { const sel = $('#user-select'); sel.value = id; S.usuarioId = id; S.abiertos.clear(); abrirMensajes(); }
     else if (a === 'rutina') abrirEditorRutina(id);
     else if (a === 'ficha') abrirFicha(id, cl.find(c => c.id === id).nombre);
+    else if (a === 'exportar') abrirExportar(id, cl.find(c => c.id === id).nombre);
     else verCliente(id, a);
   })));
   enlazarCoach();
@@ -1212,6 +1216,308 @@ async function abrirFicha(id, nombre){
     toast(res.mensaje); hojaInvitacion('Código nuevo de ' + nombre.split(' ')[0], res);
   });
   body.querySelector('#fi-pausa').addEventListener('click', () => cambiarPausa(id, true, nombre));
+}
+// ─── EXPORTAR: informe PDF y Excel con todo el historial (se arman en el teléfono, sin librerías) ───
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+// ZIP sin compresión: basta para un .xlsx
+function zipArchivos(archivos, tipo){
+  const enc = new TextEncoder(), partes = [], central = [];
+  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  let off = 0;
+  for (const a of archivos) {
+    const nom = enc.encode(a.nombre), d = a.datos, crc = crc32(d);
+    const comun = [...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(d.length), ...u32(d.length), ...u16(nom.length), ...u16(0)];
+    const cab = new Uint8Array([...u32(0x04034b50), ...u16(20), ...comun]);
+    partes.push(cab, nom, d);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...comun, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nom);
+    off += cab.length + nom.length + d.length;
+  }
+  const tamC = central.reduce((t, x) => t + x.length, 0);
+  const fin = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(archivos.length), ...u16(archivos.length), ...u32(tamC), ...u32(off), ...u16(0)]);
+  return new Blob([...partes, ...central, fin], { type: tipo });
+}
+const xmlEsc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function colLetra(i){ let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function hojaXml(columnas, filas){
+  const celda = (v, r, c, est) => {
+    const ref = colLetra(c) + r;
+    if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${est}><v>${v}</v></c>`;
+    if (v === null || v === undefined || v === '') return '';
+    return `<c r="${ref}" t="inlineStr"${est}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  };
+  const anchos = columnas.map((c, i) => Math.min(60, Math.max(String(c).length, ...filas.slice(0, 300).map(f => String(f[i] ?? '').length)) + 2));
+  const xml = [`<row r="1">${columnas.map((c, i) => celda(c, 1, i, ' s="1"')).join('')}</row>`].concat(filas.map((f, j) => `<row r="${j + 2}">${f.map((v, i) => celda(v, j + 2, i, '')).join('')}</row>`));
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+    `<cols>${anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${xml.join('')}</sheetData></worksheet>`;
+}
+function crearXlsx(hojas){
+  const usados = new Set();
+  const nombres = hojas.map(h => {
+    let n = String(h.hoja).replace(/[[\]:*?/\\]/g, ' ').trim().slice(0, 31) || 'Hoja', k = 2;
+    while (usados.has(n.toLowerCase())) n = n.slice(0, 27) + ' ' + k++;
+    usados.add(n.toLowerCase()); return n;
+  });
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const A = [
+    ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      hojas.map((h, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
+    ['_rels/.rels', X + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', X + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><sheets>${nombres.map((n, i) => `<sheet name="${xmlEsc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + hojas.map((h, i) => `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
+      `<Relationship Id="rId${hojas.length + 1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>'],
+    ...hojas.map((h, i) => [`xl/worksheets/sheet${i + 1}.xml`, hojaXml(h.columnas, h.filas)]),
+  ];
+  const enc = new TextEncoder();
+  return zipArchivos(A.map(([nombre, x]) => ({ nombre, datos: enc.encode(x) })), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+// PDF A4 con Helvetica (WinAnsi: tildes y ñ sí, emojis no)
+const HV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN_EXT = { '€': 128, '‚': 130, '„': 132, '…': 133, '•': 149, '–': 150, '—': 151, '‘': 145, '’': 146, '“': 147, '”': 148, '™': 153 };
+const pdfLimpio = s => String(s ?? '').replace(/→/g, '->').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/[\r\n\t]+/g, ' ')
+  .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+function pdfCodigos(s){
+  const out = [];
+  for (const ch of pdfLimpio(s)) {
+    const c = ch.codePointAt(0);
+    if ((c >= 32 && c < 127) || (c >= 160 && c <= 255)) out.push(c);
+    else if (WIN_EXT[ch]) out.push(WIN_EXT[ch]);
+    else { const b = ch.normalize('NFD').charCodeAt(0); if (b >= 32 && b < 127) out.push(b); }
+  }
+  return out;
+}
+function pdfAncho(s, tam, negrita){
+  const T = negrita ? HVB : HV; let w = 0;
+  for (const c of pdfCodigos(s)) {
+    if (c >= 32 && c < 127) w += T[c - 32];
+    else if (c === 133 || c === 151) w += 1000; else if (c === 149) w += 350;
+    else { const b = String.fromCharCode(c).normalize('NFD').charCodeAt(0); w += b >= 32 && b < 127 ? T[b - 32] : 556; }
+  }
+  return w * tam / 1000;
+}
+function nuevoPdf(){
+  const P = { W: 595.28, H: 841.89, M: 44, paginas: [], ops: null, y: 0 };
+  const cad = s => '(' + pdfCodigos(s).map(c => c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : c > 126 ? '\\' + c.toString(8).padStart(3, '0') : String.fromCharCode(c)).join('') + ')';
+  const col = c => c.map(v => (v / 255).toFixed(3)).join(' ');
+  P.pagina = () => { P.ops = []; P.paginas.push(P.ops); P.y = P.H - P.M; };
+  P.texto = (x, y, s, o = {}) => { if (!pdfLimpio(s)) return; P.ops.push(`BT /${o.negrita ? 'F2' : 'F1'} ${o.tam || 10} Tf ${col(o.color || [30, 30, 32])} rg ${x.toFixed(2)} ${y.toFixed(2)} Td ${cad(s)} Tj ET`); };
+  P.rect = (x, y, w, h, color) => P.ops.push(`${col(color)} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+  P.linea = (x1, y1, x2, y2, color = [200, 200, 204], grosor = 0.6) => P.ops.push(`${col(color)} RG ${grosor} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);
+  P.polilinea = (pts, color, grosor = 1.4) => { if (pts.length < 2) return; P.ops.push(`${col(color)} RG ${grosor} w 1 J 1 j ` + pts.map((p, i) => `${p[0].toFixed(2)} ${p[1].toFixed(2)} ${i ? 'l' : 'm'}`).join(' ') + ' S'); };
+  // Corta el texto a un ancho (con "...") o lo reparte en líneas
+  P.cortar = (s, ancho, tam, negrita) => { s = pdfLimpio(s); if (pdfAncho(s, tam, negrita) <= ancho) return s; while (s && pdfAncho(s + '...', tam, negrita) > ancho) s = s.slice(0, -1); return s.trimEnd() + '...'; };
+  P.lineas = (s, ancho, tam, negrita) => {
+    const out = []; let l = '';
+    for (const p of pdfLimpio(s).split(' ')) { const t = l ? l + ' ' + p : p; if (pdfAncho(t, tam, negrita) <= ancho || !l) l = t; else { out.push(l); l = p; } }
+    if (l) out.push(l); return out.map(x => P.cortar(x, ancho, tam, negrita));
+  };
+  P.asegurar = h => { if (P.y - h < P.M + 24) P.pagina(); };
+  P.blob = pie => {
+    const objs = [], n = P.paginas.length, idPag = i => 5 + i * 2;
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[2] = `<< /Type /Pages /Kids [${P.paginas.map((_, i) => idPag(i) + ' 0 R').join(' ')}] /Count ${n} >>`;
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    P.paginas.forEach((ops, i) => {
+      P.ops = ops; if (pie) pie(i + 1, n);
+      const flujo = ops.join('\n');
+      objs[idPag(i)] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${P.W} ${P.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${idPag(i) + 1} 0 R >>`;
+      objs[idPag(i) + 1] = `<< /Length ${flujo.length} >>\nstream\n${flujo}\nendstream`;
+    });
+    let out = '%PDF-1.4\n'; const pos = [];
+    for (let i = 1; i < objs.length; i++) { pos[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+    const xref = out.length;
+    out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + pos.slice(1).map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('') +
+      `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new Blob([out], { type: 'application/pdf' });
+  };
+  P.pagina();
+  return P;
+}
+const fechaPdf = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(f || '')); return m ? m[3] + '-' + m[2] + '-' + m[1] : String(f || ''); };
+const numPdf = (v, d = 1) => typeof v === 'number' ? String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ',') : (v ?? '');
+function informePdf(x, esPropio){
+  const P = nuevoPdf(), { W, M } = P, AN = W - 2 * M;
+  const ACENTO = [30, 78, 110], GRIS = [110, 110, 116], SUAVE = [242, 243, 245];
+  const nombre = pdfLimpio(x.cliente) || 'Cliente';
+  P.texto(M, P.y - 8, 'COACH FITNESS', { tam: 9, negrita: true, color: GRIS });
+  P.texto(M, P.y - 34, 'Informe de progreso', { tam: 22, negrita: true });
+  P.texto(M, P.y - 56, nombre, { tam: 14, color: ACENTO, negrita: true });
+  P.texto(M, P.y - 72, 'Generado el ' + fechaPdf(x.generado) + ' ' + String(x.generado || '').slice(11, 16) + ' · el historial completo va en el Excel', { tam: 9, color: GRIS });
+  P.linea(M, P.y - 82, W - M, P.y - 82, ACENTO, 1.2);
+  P.y -= 100;
+  // n = filas de la tabla que sigue: el título no queda solo al final de una página
+  const seccion = (t, n = 2) => { P.asegurar(44 + 15 * Math.min(n, 14)); P.y -= 6; P.texto(M, P.y - 12, t, { tam: 13, negrita: true, color: ACENTO }); P.y -= 22; };
+  const nota = t => { for (const l of P.lineas(t, AN, 9)) { P.asegurar(14); P.texto(M, P.y - 9, l, { tam: 9, color: GRIS }); P.y -= 13; } P.y -= 4; };
+  // Tabla: cols [{t, w (fracción), der}] · repite el encabezado al saltar de página
+  const tabla = (cols, filas) => {
+    const xs = []; let acc = M; cols.forEach(c => { xs.push(acc); acc += c.w * AN; });
+    const enc = () => { P.rect(M, P.y - 16, AN, 16, SUAVE); cols.forEach((c, i) => { const t = P.cortar(c.t, c.w * AN - 8, 8.5, true); P.texto(c.der ? xs[i] + c.w * AN - 4 - pdfAncho(t, 8.5, true) : xs[i] + 4, P.y - 11.5, t, { tam: 8.5, negrita: true, color: GRIS }); }); P.y -= 16; };
+    if (filas.length <= 14) P.asegurar(16 + 15 * filas.length);   // las tablas cortas no se parten entre páginas
+    enc();
+    for (const f of filas) {
+      if (P.y - 15 < M + 24) { P.pagina(); enc(); }
+      cols.forEach((c, i) => { const t = P.cortar(f[i], c.w * AN - 8, 9); P.texto(c.der ? xs[i] + c.w * AN - 4 - pdfAncho(t, 9) : xs[i] + 4, P.y - 11, t, { tam: 9 }); });
+      P.linea(M, P.y - 15, W - M, P.y - 15, [228, 228, 232], 0.5); P.y -= 15;
+    }
+    P.y -= 10;
+  };
+  const grafico = (titulo, pts, barras) => {   // pts [{f, v, etq}]
+    const vals = pts.map(p => p.v).filter(v => typeof v === 'number'); if (!vals.length) return;
+    const h = 120; P.asegurar(h + 40);
+    P.texto(M, P.y - 10, titulo, { tam: 10, negrita: true }); P.y -= 18;
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (barras) lo = 0; if (hi === lo) { hi += 1; lo = barras ? 0 : lo - 1; }
+    const pad = (hi - lo) * 0.1, a = barras ? 0 : lo - pad, b = hi + pad;
+    const x0 = M + 34, x1 = W - M, y0 = P.y - h, y1 = P.y;
+    const Y = v => y0 + (v - a) / (b - a) * (y1 - y0);
+    [a, (a + b) / 2, b].forEach(v => { P.linea(x0, Y(v), x1, Y(v), [232, 232, 236], 0.5); P.texto(M, Y(v) - 3, numPdf(v, barras ? 0 : 1), { tam: 7.5, color: GRIS }); });
+    if (barras) {
+      const paso = (x1 - x0) / pts.length;
+      pts.forEach((p, i) => { if (typeof p.v === 'number') P.rect(x0 + i * paso + paso * 0.2, y0, paso * 0.6, Math.max(0.5, Y(p.v) - y0), ACENTO); P.texto(x0 + i * paso + paso * 0.2, y0 - 10, p.etq || '', { tam: 7, color: GRIS }); });
+    } else {
+      const X = i => x0 + (pts.length === 1 ? (x1 - x0) / 2 : i * (x1 - x0) / (pts.length - 1));
+      P.polilinea(pts.map((p, i) => [X(i), Y(p.v)]), ACENTO);
+      pts.forEach((p, i) => P.rect(X(i) - 1.6, Y(p.v) - 1.6, 3.2, 3.2, ACENTO));
+      P.texto(x0, y0 - 10, fechaPdf(pts[0].f), { tam: 7.5, color: GRIS });
+      const ult = fechaPdf(pts[pts.length - 1].f); P.texto(x1 - pdfAncho(ult, 7.5), y0 - 10, ult, { tam: 7.5, color: GRIS });
+    }
+    P.y = y0 - 22;
+  };
+
+  // 1. Ficha
+  const ficha = (x.ficha || []).filter(f => f.valor !== '' && f.valor !== null && f.campo !== 'Nombre');
+  if (ficha.length) {
+    seccion('Ficha');
+    const grupos = [...new Set(ficha.map(f => f.grupo))];
+    for (const g of grupos) {
+      P.asegurar(30); P.texto(M, P.y - 10, g, { tam: 9.5, negrita: true, color: GRIS }); P.y -= 16;
+      for (const f of ficha.filter(f => f.grupo === g)) {
+        const ls = P.lineas(String(f.valor), AN * 0.66, 9.5);
+        P.asegurar(13 * ls.length + 2);
+        P.texto(M, P.y - 10, f.campo, { tam: 9.5, color: GRIS });
+        ls.forEach((l, i) => P.texto(M + AN * 0.34, P.y - 10 - i * 13, l, { tam: 9.5 }));
+        P.y -= 13 * ls.length + 2;
+      }
+      P.y -= 6;
+    }
+  }
+  const pr = x.progreso || {};
+  // 2. Medidas: primera y última de los últimos 6 meses
+  const med = pr.medidas || [];
+  if (med.length) {
+    seccion('Medidas corporales (últimos 6 meses)', Object.keys(Object.assign({}, ...med)).length - 1);
+    const CAMPOS = ['Peso kg', '% grasa', 'Cintura cm', 'Cadera cm', 'Pecho cm', 'Cuello cm', 'Brazo Izq cm', 'Brazo Dere cm', 'Muslo Izq cm', 'Muslo Dere cm', 'Pantorrilla Izq cm', 'Pantorrilla Dere cm'];
+    const filas = [];
+    for (const c of CAMPOS) {
+      const con = med.filter(m => typeof m[c] === 'number'); if (!con.length) continue;
+      const a = con[0], b = con[con.length - 1], d = b[c] - a[c];
+      const uno = con.length === 1;
+      filas.push([c.replace(' Izq', ' izq.').replace(' Dere', ' der.'), numPdf(a[c]) + '  (' + fechaPdf(a.fecha) + ')', uno ? '—' : numPdf(b[c]) + '  (' + fechaPdf(b.fecha) + ')', uno ? '—' : (d > 0 ? '+' : '') + numPdf(d)]);
+    }
+    tabla([{ t: 'Medida', w: 0.28 }, { t: 'Primera', w: 0.27, der: true }, { t: 'Última', w: 0.27, der: true }, { t: 'Cambio', w: 0.18, der: true }], filas);
+    const peso = med.filter(m => typeof m['Peso kg'] === 'number').map(m => ({ f: m.fecha, v: m['Peso kg'] }));
+    if (peso.length > 1) grafico('Peso (kg)', peso);
+  }
+  // 3. Constancia
+  const sem = (pr.semanas || []).filter(s => s.entrenos || typeof s.cumplimiento === 'number');
+  if (sem.length) {
+    seccion('Constancia (últimas 8 semanas)', (pr.semanas || []).length);
+    tabla([{ t: 'Semana del', w: 0.4 }, { t: 'Días entrenados', w: 0.3, der: true }, { t: 'Cumplimiento', w: 0.3, der: true }],
+      (pr.semanas || []).map(s => [fechaPdf(s.semana), String(s.entrenos || 0), typeof s.cumplimiento === 'number' ? s.cumplimiento + ' %' : '—']));
+    const cum = (pr.semanas || []).map(s => ({ v: typeof s.cumplimiento === 'number' ? s.cumplimiento : null, etq: fechaPdf(s.semana).slice(0, 5) }));
+    if (cum.some(c => c.v !== null)) grafico('Cumplimiento semanal (%)', cum, true);
+  }
+  // 4. Fuerza
+  const cargas = (pr.cargas || []).slice(0, 12);
+  if (cargas.length) {
+    seccion('Progreso de cargas', cargas.length);
+    tabla([{ t: 'Ejercicio', w: 0.4 }, { t: 'Sesiones', w: 0.12, der: true }, { t: 'Primera', w: 0.16, der: true }, { t: 'Última', w: 0.16, der: true }, { t: '1RM est.', w: 0.16, der: true }],
+      cargas.map(c => { const a = c.puntos[0], b = c.puntos[c.puntos.length - 1];
+        return [c.ejercicio, String(c.puntos.length), numPdf(a.carga) + ' kg × ' + (a.reps || 0), numPdf(b.carga) + ' kg × ' + (b.reps || 0), b.e1rm ? numPdf(b.e1rm) + ' kg' : '—']; }));
+  }
+  // Récords: uno por ejercicio y día (la mejor serie)
+  const prs = [];
+  for (const p of pr.prs || []) {
+    const o = prs.find(q => q.fecha === p.fecha && q.ejercicio === p.ejercicio);
+    if (!o) prs.push({ ...p }); else if ((p.carga || 0) > (o.carga || 0) || ((p.carga || 0) === (o.carga || 0) && (p.reps || 0) > (o.reps || 0))) Object.assign(o, p);
+  }
+  if (prs.length) {
+    seccion('Récords recientes', prs.length);
+    tabla([{ t: 'Fecha', w: 0.2 }, { t: 'Ejercicio', w: 0.56 }, { t: 'Marca', w: 0.24, der: true }], prs.map(p => [fechaPdf(p.fecha), p.ejercicio, numPdf(p.carga) + ' kg × ' + (p.reps || 0)]));
+  }
+  if ((pr.metas || []).length) {
+    seccion('Metas', pr.metas.length);
+    tabla([{ t: 'Meta', w: 0.4 }, { t: 'Estado', w: 0.16 }, { t: 'Inicio', w: 0.14, der: true }, { t: 'Actual', w: 0.14, der: true }, { t: 'Objetivo', w: 0.16, der: true }],
+      pr.metas.map(m => [m.meta, m.estado || '', numPdf(m.inicial) + ' ' + (m.unidad || ''), numPdf(m.actual) + ' ' + (m.unidad || ''), numPdf(m.objetivo) + ' ' + (m.unidad || '')]));
+  }
+  const les = (x.hojas || []).find(h => h.hoja === 'Lesiones');
+  if (les && les.filas.length) {
+    seccion('Lesiones y molestias', les.filas.length);
+    const cs = les.columnas.slice(0, 4);
+    tabla(cs.map((c, i) => ({ t: c, w: i === 0 ? 0.34 : 0.66 / (cs.length - 1 || 1) })), les.filas.map(f => f.slice(0, 4).map(v => v ?? '')));
+  }
+  const total = (x.hojas || []).reduce((t, h) => t + h.filas.length, 0);
+  seccion('Historial incluido en el Excel');
+  nota((x.hojas || []).map(h => h.hoja + ': ' + h.filas.length).join(' · ') + ' (' + total + ' registros en total).');
+  if (!esPropio) nota('Documento con datos personales de salud: compártelo solo con la persona o con quien ella autorice.');
+  return P.blob((n, N) => {
+    P.linea(M, M - 4, W - M, M - 4, [220, 220, 224], 0.5);
+    P.texto(M, M - 16, 'Coach Fitness · ' + nombre, { tam: 8, color: GRIS });
+    const t = 'Página ' + n + ' de ' + N; P.texto(W - M - pdfAncho(t, 8), M - 16, t, { tam: 8, color: GRIS });
+  });
+}
+function excelExport(x){
+  const ficha = { hoja: 'Ficha', columnas: ['Grupo', 'Dato', 'Valor'], filas: (x.ficha || []).map(f => [f.grupo, f.campo, f.valor === '' ? null : f.valor]) };
+  return crearXlsx([ficha, ...(x.hojas || [])]);
+}
+const blobB64 = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = mal; r.readAsDataURL(b); });
+const COMPARTIR_NAT = NATIVA && window.Capacitor.Plugins && (!window.Capacitor.isPluginAvailable || window.Capacitor.isPluginAvailable('CompartirArchivo')) ? window.Capacitor.Plugins.CompartirArchivo || null : null;
+async function compartirArchivo(blob, nombre, titulo){
+  if (COMPARTIR_NAT) { await COMPARTIR_NAT.compartir({ nombre, base64: await blobB64(blob), mime: blob.type, titulo }); return; }
+  const f = new File([blob], nombre, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: titulo }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// id = cliente (coach) o null = mis propios datos
+async function abrirExportar(id, nombre){
+  const propio = !id;
+  const body = abrirHoja(`<div class="eyebrow">Exportar datos</div><div class="h2" style="margin:2px 0 6px;font-size:22px">${esc(nombre)}</div>
+    <p class="sub">El <b>informe PDF</b> resume ${propio ? 'tu' : 'su'} ficha y ${propio ? 'tu' : 'su'} progreso: medidas, constancia, cargas, récords y metas. El <b>Excel</b> trae todo el historial, con una hoja por tipo de registro.</p>
+    <div class="sub" id="ex-est" style="margin-top:12px">Reuniendo ${propio ? 'tus' : 'sus'} datos… puede tardar unos segundos.</div>
+    <div class="ed-tools" style="margin-top:12px"><button type="button" class="btn-primary" id="ex-pdf" style="margin:0;flex:1" disabled>📄 Informe PDF</button><button type="button" class="btn-ghost" id="ex-xls" style="flex:1;white-space:nowrap" disabled>📊 Excel</button></div>
+    ${propio ? '' : '<p class="sub" style="font-size:12px;margin-top:10px">Son datos personales de salud: compártelos solo con tu cliente o con quien él o ella autorice.</p>'}`);
+  const est = body.querySelector('#ex-est');
+  delete S.cache['exportar:' + (id || 'yo')];
+  let x;
+  try { x = (await pedirComo(id || null, 'exportar')).exportar; } catch (e) { if (est.isConnected) est.textContent = e.message; return; }
+  finally { delete S.cache['exportar:' + (id || 'yo')]; delete S.cache['exportar:null']; }
+  if (!est.isConnected) return;
+  const total = (x.hojas || []).reduce((t, h) => t + h.filas.length, 0);
+  est.textContent = total ? total + ' registros en ' + x.hojas.length + ' hojas · datos al ' + fechaPdf(x.generado) + '.' : 'Todavía no hay registros: el archivo llevará solo la ficha.';
+  const base = ('Coach Fitness - ' + pdfLimpio(x.cliente || nombre) + ' - ' + String(x.generado || '').slice(0, 10)).replace(/[\\/:*?"<>|]/g, '');
+  const boton = (sel, crear, ext) => {
+    const b = body.querySelector(sel); b.disabled = false;
+    b.addEventListener('click', async () => {
+      const txt = b.textContent; b.disabled = true; b.textContent = 'Preparando…';
+      try { await compartirArchivo(crear(), base + ext, 'Datos de ' + (x.cliente || nombre)); }
+      catch (e) { toast('No se pudo compartir el archivo: ' + (e && e.message ? e.message : 'error'), 'err'); }
+      finally { b.disabled = false; b.textContent = txt; }
+    });
+  };
+  boton('#ex-pdf', () => informePdf(x, propio), '.pdf');
+  boton('#ex-xls', () => excelExport(x), '.xlsx');
 }
 async function cambiarPausa(id, pausar, nombre){
   if (pausar && !confirm('¿Pausar la cuenta de ' + nombre + '? No podrá entrar a la app ni recibirá avisos hasta que la reactives. No se borra nada.')) return;
@@ -3819,6 +4125,20 @@ async function demoApi(accion){
       lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA, agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500 },
       plan: DEMO_SEMANA.map((s, k) => ({ dia: s.dia, sesion: s.sesion, ejercicios: ej.slice(k % 2, ej.length - (k % 3)).map(e => ({ nombre: e.nombre, seccion: e.seccion, superserie: e.superserie, series: e.series, reps: e.reps, carga: e.carga, rir: e.rir,
         descanso: e.descanso, notas: e.notas, orden: e.orden, equipo: e.equipo, fotoId: e.fotoId, zonaActiva: e.zonaActiva })) })) } };
+  }
+  if (accion === 'exportar') {
+    const pr = (await demoApi('progreso')).progreso;
+    const ent = [];
+    pr.cargas.forEach(c => c.puntos.forEach(p => { for (let n = 1; n <= 3; n++) ent.push([p.fecha + ' 18:30', c.ejercicio, n, p.reps, p.carga, 8, n === 3 && p.pr ? 'Sí' : 'No']); }));
+    const ck = Array.from({ length: 40 }, (_, i) => [dAtras(40 - i), [3, 4, 4, 5, 3][i % 5], +(6.5 + (i % 4) * 0.4).toFixed(1), 6000 + (i % 7) * 600, 60 + (i % 5) * 8, i % 3 ? 'Sí' : 'No']);
+    return { ...base, exportar: { generado: iso(hoyD) + ' 19:05', cliente: S.usuarioId ? 'Usuaria Demo' : 'Admin Demo',
+      ficha: Object.entries(DEMO_FICHA).map(([k, v]) => ({ campo: k === 'Notas del admin' ? 'Notas del coach' : k, grupo: ['Sexo', 'Edad', 'Estatura cm'].includes(k) ? 'Datos' : /Meta/.test(k) ? 'Metas diarias' : /ciclo/i.test(k) ? 'Ciclo' : /come|Comidas/.test(k) ? 'Alimentación' : k === 'Notas del admin' ? 'Notas del coach' : 'Entrenamiento', valor: Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : v })),
+      hojas: [
+        { hoja: 'Entrenos', columnas: ['Fecha', 'Ejercicio', 'N° serie', 'Reps', 'Carga kg', 'RPE', 'Récord personal'], filas: ent.sort((a, b) => a[0].localeCompare(b[0])) },
+        { hoja: 'Medidas', columnas: ['Fecha', 'Peso kg', 'Cintura cm', 'Cadera cm', '% grasa'], filas: pr.medidas.map(m => [m.fecha, m['Peso kg'], m['Cintura cm'], m['Cadera cm'], m['% grasa']]) },
+        { hoja: 'Check-ins', columnas: ['Fecha', 'Energía 1-5', 'Horas de sueño', 'Pasos', 'Cumplimiento %', 'Entrenó hoy'], filas: ck },
+        { hoja: 'Lesiones', columnas: ['Lesión', 'Zona', 'Lado', 'Estado', 'Indicaciones fisio/admin'], filas: [['Tendinopatía rotuliana', 'Rodilla', 'Derecha', 'Activa (con cuidado)', 'Evitar saltos; sentadilla hasta 90°.']] },
+      ], progreso: pr } };
   }
   if (accion === 'progreso') {
     const medidas = Array.from({ length: 12 }, (_, i) => ({ fecha: dAtras(77 - i * 7), 'Peso kg': +(68.4 - i * 0.22 + Math.sin(i) * 0.25).toFixed(1), 'Cintura cm': +(78 - i * 0.3).toFixed(1), 'Cadera cm': +(100 - i * 0.1).toFixed(1), '% grasa': +(29 - i * 0.25).toFixed(1) })).concat(DEMO_MEDIDAS);

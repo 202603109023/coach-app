@@ -1,6 +1,6 @@
 {
-  "version": "2.5",
-  "build": 15,
+  "version": "2.6",
+  "build": 16,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Panel del coach: crear clientes, ficha, avisos y aprobar propuestas desde la app"
+  "notas": "Exportar datos: informe PDF y Excel con todo el historial (por cliente y en Ajustes)"
 }

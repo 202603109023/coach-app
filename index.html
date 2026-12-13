@@ -2312,21 +2312,35 @@ const RECORDATORIOS = [
 ];
 function recLeer(){ try { return JSON.parse(localStorage.getItem('recordatorios') || '{}'); } catch (e) { return {}; } }
 function recordatoriosActivos(){ const c = recLeer(); return RECORDATORIOS.filter(r => c[r.k] && c[r.k].on).length; }
-async function aplicarRecordatorios(){
+// Cada recordatorio se programa como avisos sueltos para los próximos REC_DIAS días (alarma exacta que despierta el
+// teléfono). El modo "repetir a diario" del plugin reprograma desde el 2º día con una alarma que NO despierta al
+// teléfono dormido, así que el aviso quedaba esperando hasta que se encendía la pantalla o se abría la app.
+// La app los vuelve a programar al abrirse y al volver a primer plano, así la ventana de 14 días se renueva sola.
+const REC_DIAS = 14;
+const recIds = r => Array.from({ length: REC_DIAS }, (_, i) => ({ id: r.id * 100 + i }));
+async function aplicarRecordatorios(silencioso){
   if (!LN) return false;
-  const c = recLeer();
+  const c = recLeer(), hay = RECORDATORIOS.some(r => c[r.k] && c[r.k].on);
+  if (silencioso && !hay && !localStorage.getItem('recordatorios')) return true;   // nunca los configuró: nada que hacer
   try {
     let p = await LN.checkPermissions();
-    if (p.display !== 'granted' && RECORDATORIOS.some(r => c[r.k] && c[r.k].on)) p = await LN.requestPermissions();
-    await LN.cancel({ notifications: RECORDATORIOS.map(r => ({ id: r.id })) });
-    if (p.display !== 'granted') return !RECORDATORIOS.some(r => c[r.k] && c[r.k].on);
+    if (p.display !== 'granted' && hay && !silencioso) p = await LN.requestPermissions();
+    // Borra los repetitivos antiguos (id 8001…) y los sueltos (id 800100…)
+    await LN.cancel({ notifications: RECORDATORIOS.flatMap(r => [{ id: r.id }, ...recIds(r)]) });
+    if (p.display !== 'granted') return !hay;
     await LN.createChannel({ id: 'recordatorios', name: 'Recordatorios', description: 'Recordatorios diarios que eliges en la app', importance: 4, visibility: 1, vibration: true });
-    const lista = RECORDATORIOS.filter(r => c[r.k] && c[r.k].on).map(r => {
+    const ahora = Date.now(), lista = [];
+    for (const r of RECORDATORIOS.filter(r => c[r.k] && c[r.k].on)) {
       const [hh, mm] = String(c[r.k].h || r.h).split(':').map(Number);
-      return { id: r.id, title: r.t, body: r.b, channelId: 'recordatorios', smallIcon: 'ic_stat_coach', iconColor: '#D9AE4A', autoCancel: true,
-        extra: { tab: r.tab }, schedule: { on: { hour: hh, minute: mm }, repeats: true, allowWhileIdle: true } };
-    });
-    if (lista.length) await LN.schedule({ notifications: lista });
+      for (let i = 0; i <= REC_DIAS; i++) {
+        const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hh, mm, 0, 0);
+        if (at.getTime() <= ahora + 30000) continue;
+        const n = lista.filter(x => x._r === r.id).length; if (n >= REC_DIAS) break;
+        lista.push({ _r: r.id, id: r.id * 100 + n, title: r.t, body: r.b, channelId: 'recordatorios', smallIcon: 'ic_stat_coach', iconColor: '#D9AE4A', autoCancel: true,
+          extra: { tab: r.tab }, schedule: { at, allowWhileIdle: true } });
+      }
+    }
+    if (lista.length) await LN.schedule({ notifications: lista.map(({ _r, ...n }) => n) });
     return true;
   } catch (e) { return false; }
 }
@@ -4204,6 +4218,8 @@ async function iniciar(){
   revisarNoLeidos();
   abrirTabPedida();
   setTimeout(activarPush, 1500);
+  if (LN) { setTimeout(() => aplicarRecordatorios(true), 3000); let recUlt = Date.now();
+    if (APP_NAT) APP_NAT.addListener('resume', () => { if (Date.now() - recUlt > 3600e3) { recUlt = Date.now(); aplicarRecordatorios(true); } }).catch(() => {}); }
   setTimeout(() => registrarWebPush(false), 1500);
   setTimeout(ofrecerNotificacionesWeb, 2500);
   setTimeout(revisarVersion, 4000);

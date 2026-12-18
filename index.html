@@ -2505,7 +2505,9 @@ async function revisarVersion(manual){
     return 'nueva';
   } catch (e) { return 'error'; /* sin señal o página caída: se revisa en la próxima apertura */ }
 }
-if (APP_NAT && !DEMO) APP_NAT.addListener('resume', () => { if (Date.now() - versionUlt > 30 * 60e3) setTimeout(revisarVersion, 1500); }).catch(() => {});
+// Ojo: en la app de Android addListener devuelve un objeto simple (no una promesa): nunca encadenar .catch/.then
+function alVolver(fn){ try { if (APP_NAT) APP_NAT.addListener('resume', () => { try { fn(); } catch (e) {} }); } catch (e) {} }
+if (!DEMO) alVolver(() => { if (Date.now() - versionUlt > 30 * 60e3) setTimeout(revisarVersion, 1500); });
 function mostrarAvisoVersion(r, actual){
   if ($('#aviso-version')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="aviso-version" id="aviso-version" role="status">
@@ -4245,7 +4247,7 @@ async function iniciar(){
   abrirTabPedida();
   setTimeout(activarPush, 1500);
   if (LN) { setTimeout(() => aplicarRecordatorios(true), 3000); let recUlt = Date.now();
-    if (APP_NAT) APP_NAT.addListener('resume', () => { if (Date.now() - recUlt > 3600e3) { recUlt = Date.now(); aplicarRecordatorios(true); } }).catch(() => {}); }
+    alVolver(() => { if (Date.now() - recUlt > 3600e3) { recUlt = Date.now(); aplicarRecordatorios(true); } }); }
   setTimeout(() => registrarWebPush(false), 1500);
   setTimeout(ofrecerNotificacionesWeb, 2500);
   setTimeout(revisarVersion, 4000);

@@ -1,6 +1,6 @@
 {
-  "version": "3.0",
-  "build": 20,
+  "version": "3.1",
+  "build": 21,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Aviso de nueva versión también al volver a la app · botón Buscar actualización en Ajustes · fotos de ejercicios más estables"
+  "notas": "Arreglo: la app quedaba en blanco al abrir · aviso de nueva versión y botón Buscar actualización · fotos y recordatorios más estables"
 }

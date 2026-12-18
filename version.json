@@ -1,6 +1,6 @@
 {
-  "version": "2.8",
-  "build": 18,
+  "version": "2.9",
+  "build": 19,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Recordatorios diarios puntuales aunque el teléfono esté en reposo"
+  "notas": "Fotos de los ejercicios desde una CDN con respaldo · recordatorios diarios puntuales"
 }

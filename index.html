@@ -3189,7 +3189,16 @@ function explicacion(e){
 const ilus = n => (typeof ilustracion === 'function' ? ilustracion(n) : '');
 
 // Fotos de dominio público (free-exercise-db): inicio y final del movimiento
-const FOTOS = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+// Primero la CDN (jsDelivr, rápida y sin límite de descargas); si falla, el mismo archivo directo de GitHub; y si
+// también falla se quita el recuadro. Antes un solo fallo de GitHub borraba la foto para siempre.
+const FOTOS = 'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/';
+const FOTOS_RESPALDO = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+function fotoFallo(img){
+  if (img.src.startsWith(FOTOS)) { img.src = FOTOS_RESPALDO + img.src.slice(FOTOS.length); return; }
+  const m = img.closest('.media'); if (!m) return;
+  if (m.nextElementSibling && m.nextElementSibling.classList.contains('credit')) m.nextElementSibling.remove();
+  m.remove();
+}
 const ICON_PAUSA = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 const ICON_PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const SIN_MOVIMIENTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3198,12 +3207,12 @@ function movimiento(e){
   const [carpeta, opcion = ''] = String(e.fotoId || '').split('|').map(s => s.trim());
   if (!carpeta) return ilus(e.nombre);
   const id = encodeURIComponent(carpeta);
-  const quitar = `onerror="this.closest('.media').nextElementSibling.remove();this.closest('.media').remove()"`;
+  const quitar = `onerror="fotoFallo(this)"`;
   if (opcion === '0' || opcion === '1') return `<div class="media"><img src="${FOTOS + id}/${opcion}.jpg" alt="${esc(e.nombre)}" loading="lazy" ${quitar}/></div><div class="credit">Foto: free-exercise-db · dominio público</div>`;
   const [a, b] = opcion === 'inv' ? [1, 0] : [0, 1];
   return `<div class="media" data-play="${SIN_MOVIMIENTO ? 0 : 1}" data-f="0">
       <img src="${FOTOS + id}/${a}.jpg" alt="Posición inicial de ${esc(e.nombre)}" loading="lazy" ${quitar}/>
-      <img src="${FOTOS + id}/${b}.jpg" alt="Posición final de ${esc(e.nombre)}" class="off" loading="lazy"/>
+      <img src="${FOTOS + id}/${b}.jpg" alt="Posición final de ${esc(e.nombre)}" class="off" loading="lazy" onerror="if(this.src.startsWith(FOTOS))this.src=FOTOS_RESPALDO+this.src.slice(FOTOS.length)"/>
       <div class="media-bar"><div class="phase"><span class="on">Inicio</span><span>Final</span></div><button class="play" data-play-btn aria-label="${SIN_MOVIMIENTO ? 'Reproducir' : 'Pausar'}">${SIN_MOVIMIENTO ? ICON_PLAY : ICON_PAUSA}</button></div>
     </div><div class="credit">Fotos: free-exercise-db · dominio público</div>`;
 }

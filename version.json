@@ -1,6 +1,6 @@
 {
-  "version": "2.9",
-  "build": 19,
+  "version": "3.0",
+  "build": 20,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Fotos de los ejercicios desde una CDN con respaldo · recordatorios diarios puntuales"
+  "notas": "Aviso de nueva versión también al volver a la app · botón Buscar actualización en Ajustes · fotos de ejercicios más estables"
 }

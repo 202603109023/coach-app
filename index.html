@@ -736,7 +736,17 @@ function abrirTema(){
     ${S.rol === 'Coach' ? '' : `<button type="button" class="alt-row" id="aj-exp"><span style="flex:1"><div class="n">📤 Exportar mis datos</div><div class="sub">Informe PDF y Excel con todo tu historial</div></span>${ICON.chev}</button>`}
     <p class="copyright" id="aj-copy">${COPYRIGHT}</p>`);
   { const ex = body.querySelector('#aj-exp'); if (ex) ex.addEventListener('click', () => { cerrarSheet(); setTimeout(() => abrirExportar(null, 'Mis datos'), 250); }); }
-  if (APP_NAT) APP_NAT.getInfo().then(i => { const c = body.querySelector('#aj-copy'); if (c && i && i.version) c.innerHTML = COPYRIGHT + '<br>Versión ' + esc(i.version); }).catch(() => {});
+  if (APP_NAT) APP_NAT.getInfo().then(i => {
+    const c = body.querySelector('#aj-copy'); if (!c || !i || !i.version) return;
+    c.innerHTML = COPYRIGHT + '<br>Versión ' + esc(i.version) + ' · <button type="button" class="lnk" id="aj-ver" style="font-size:inherit;padding:0">Buscar actualización</button>';
+    c.querySelector('#aj-ver').addEventListener('click', async ev => {
+      const b = ev.currentTarget; b.disabled = true; b.textContent = 'Buscando…';
+      const est = await revisarVersion(true);
+      b.disabled = false; b.textContent = 'Buscar actualización';
+      if (est === 'nueva') cerrarSheet();
+      else toast(est === 'al_dia' ? '✅ Ya tienes la versión más reciente.' : 'No pude revisar ahora. Revisa tu conexión e intenta de nuevo.', est === 'al_dia' ? '' : 'err');
+    });
+  }).catch(() => {});
   body.querySelector('#aj-bloqueo').addEventListener('change', async ev => {
     const quiere = ev.target.checked;
     ev.target.checked = !quiere; // no cambia hasta verificar a la persona (también para quitarlo)
@@ -2479,16 +2489,23 @@ const APP_NAT = NATIVA && window.Capacitor.Plugins ? window.Capacitor.Plugins.Ap
 const COPYRIGHT = '© 2026 Coach Fitness · Todos los derechos reservados';
 const NAVEGADOR = NATIVA &&window.Capacitor.Plugins ? window.Capacitor.Plugins.Browser : null;
 const ACT_NAT = NATIVA && window.Capacitor.Plugins && (!window.Capacitor.isPluginAvailable || window.Capacitor.isPluginAvailable('ActualizarApp')) ? window.Capacitor.Plugins.ActualizarApp || null : null;   // desde la 2.3
-async function revisarVersion(){
-  if (!APP_NAT || DEMO) return;
+// Se revisa al abrir la app y también al volver a ella (Android suele dejarla en segundo plano días enteros,
+// y entonces "abrirla" no la reinicia). manual = botón de Ajustes: ignora el "Después" y siempre responde.
+let versionUlt = 0;
+async function revisarVersion(manual){
+  if (!APP_NAT || DEMO) return manual ? 'error' : undefined;
+  versionUlt = Date.now();
   try {
     const [info, r] = await Promise.all([APP_NAT.getInfo(), fetch(PAGINA + 'version.json?t=' + Date.now(), { cache: 'no-store' }).then(x => x.ok ? x.json() : null)]);
-    if (!r || !(Number(r.build) > Number(info.build))) return;
+    if (!r) return 'error';
+    if (!(Number(r.build) > Number(info.build))) return 'al_dia';
     const omitida = (() => { try { return JSON.parse(localStorage.getItem('versionOmitida') || 'null'); } catch (e) { return null; } })();
-    if (omitida && omitida.build === r.build && Date.now() - omitida.t < 20 * 3600e3) return;
+    if (!manual && omitida && omitida.build === r.build && Date.now() - omitida.t < 20 * 3600e3) return 'omitida';
     mostrarAvisoVersion(r, info.version);
-  } catch (e) { /* sin señal o página caída: se revisa en la próxima apertura */ }
+    return 'nueva';
+  } catch (e) { return 'error'; /* sin señal o página caída: se revisa en la próxima apertura */ }
 }
+if (APP_NAT && !DEMO) APP_NAT.addListener('resume', () => { if (Date.now() - versionUlt > 30 * 60e3) setTimeout(revisarVersion, 1500); }).catch(() => {});
 function mostrarAvisoVersion(r, actual){
   if ($('#aviso-version')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="aviso-version" id="aviso-version" role="status">

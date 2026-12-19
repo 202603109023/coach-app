@@ -3427,6 +3427,8 @@ async function guardarSerie(i, f){
     ejercicioId: e.ejercicioId, reps, carga, series, rpe: chipVal('rpe'), unidad: e.unidad, molestia,
     alarma: !!(f.querySelector('[name="alarma"]') || {}).checked,
     rutinaId: e.original ? e.id : null,   // reemplazo: queda ligado a la fila del plan
+    // ID único de este registro: si se reenvía desde la cola sin señal, el servidor reconoce que ya lo tenía y no lo duplica
+    cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10),
   });
   if (!r || !r.ok) { btnG.disabled = false; btnG.innerHTML = txt; vibrar('error'); toast((r && r.mensaje) || 'No se pudo guardar.', 'err'); return; }
   vibrar('success');

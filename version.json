@@ -1,6 +1,6 @@
 {
-  "version": "3.2",
-  "build": 22,
+  "version": "3.4",
+  "build": 24,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Las series anotadas sin señal ya no se duplican al volver la conexión"
+  "notas": "Las fotos de los ejercicios y de los sugeridos se guardan antes de entrenar (sugeridos solo con Wi-Fi) y se reintentan si falla la señal"
 }

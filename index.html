@@ -298,6 +298,8 @@ input,select{font:inherit;color:inherit}
 .media{position:relative;border-radius:12px;overflow:hidden;background:#111;aspect-ratio:3/2;margin-bottom:4px}
 .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease}
 .media img.off{opacity:0}
+.foto-aviso{position:absolute;inset:0;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;background:#1c1c20;color:#d6d6da;font:inherit;font-size:14px;cursor:pointer}
+.foto-aviso b{color:#fff;text-decoration:underline}
 .media-bar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;justify-content:space-between}
 .phase{display:flex;gap:3px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:3px;border-radius:999px}
 .phase span{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.65);padding:3px 9px;border-radius:999px;transition:all .3s}
@@ -3177,6 +3179,7 @@ function renderHoy(r){
     S.abiertos.has(i) ? S.abiertos.delete(i) : S.abiertos.add(i);
     art.classList.toggle('open'); b.setAttribute('aria-expanded', art.classList.contains('open'));
   }));
+  if (h.estado === 'entreno' || h.vistaPrevia) precargarFotos(ej, S.usuarioId ? [] : S.hoyBase);
 }
 // Técnica en Notion: "💡 tip" + "1. paso" ... (si es una frase suelta, se parte en pasos)
 function parseTecnica(t){
@@ -3208,16 +3211,72 @@ function explicacion(e){
 const ilus = n => (typeof ilustracion === 'function' ? ilustracion(n) : '');
 
 // Fotos de dominio público (free-exercise-db): inicio y final del movimiento
-// Primero la CDN (jsDelivr, rápida y sin límite de descargas); si falla, el mismo archivo directo de GitHub; y si
-// también falla se quita el recuadro. Antes un solo fallo de GitHub borraba la foto para siempre.
-const FOTOS = 'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/';
-const FOTOS_RESPALDO = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
-function fotoFallo(img){
-  if (img.src.startsWith(FOTOS)) { img.src = FOTOS_RESPALDO + img.src.slice(FOTOS.length); return; }
-  const m = img.closest('.media'); if (!m) return;
-  if (m.nextElementSibling && m.nextElementSibling.classList.contains('credit')) m.nextElementSibling.remove();
-  m.remove();
+// Tres servidores con los mismos archivos: si uno falla o se queda pegado, se prueba el siguiente. Si no responde ninguno
+// (gimnasio sin señal) el recuadro NO se borra: queda un aviso para reintentar, y se reintenta solo al volver la señal.
+const FOTOS = ['https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/', 'https://yuhonas.github.io/free-exercise-db/exercises/', 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'];
+const FOTO_ESPERA = 15000;
+let fotoBase = 0;   // el último servidor que respondió: las siguientes fotos parten por ese
+const imgFoto = (ruta, alt, extra = '') => `<img src="${FOTOS[fotoBase] + ruta}" data-foto="${ruta}" data-b="${fotoBase}" data-n="1" alt="${esc(alt)}" loading="lazy" ${extra}/>`;
+function fotoSiguiente(im){
+  const n = +im.dataset.n, b = (+im.dataset.b + 1) % FOTOS.length;
+  delete im.dataset.t;
+  if (n < FOTOS.length) { im.dataset.n = n + 1; im.dataset.b = b; im.src = FOTOS[b] + im.dataset.foto; return; }
+  im.dataset.fallo = 1;
+  const m = im.closest('.media'); if (!m || m.querySelector('img') !== im) return;   // sin la 2ª foto queda fija la 1ª
+  if (!m.querySelector('.foto-aviso')) m.insertAdjacentHTML('beforeend', '<button type="button" class="foto-aviso">📶 No se pudo cargar la foto<b>Toca para reintentar</b></button>');
+  // Si el servidor responde que la foto no existe, reintentar no sirve: ahí sí se quita el recuadro
+  fetch(FOTOS[0] + im.dataset.foto, { method: 'HEAD' }).then(r => {
+    if (r.status !== 404 || !m.isConnected) return;
+    const c = m.nextElementSibling; if (c && c.classList.contains('credit')) c.remove();
+    m.remove();
+  }).catch(() => {});
 }
+function fotoReintentar(m){
+  const a = m.querySelector('.foto-aviso'); if (a) a.remove();
+  m.querySelectorAll('img[data-foto]').forEach(im => { if (im.dataset.ok) return; delete im.dataset.fallo; delete im.dataset.t; im.dataset.n = 1; im.dataset.b = 0; im.removeAttribute('src'); im.src = FOTOS[0] + im.dataset.foto; });
+}
+function fotosReintentar(){ document.querySelectorAll('.media').forEach(m => { if (m.querySelector('img[data-fallo]')) fotoReintentar(m); }); }
+const esFoto = x => x && x.tagName === 'IMG' && x.dataset.foto;
+document.addEventListener('error', ev => { if (esFoto(ev.target)) fotoSiguiente(ev.target); }, true);
+document.addEventListener('load', ev => { if (esFoto(ev.target)) { ev.target.dataset.ok = 1; fotoBase = +ev.target.dataset.b; } }, true);
+document.addEventListener('click', ev => { const a = ev.target.closest('.foto-aviso'); if (a) { ev.stopPropagation(); fotoReintentar(a.closest('.media')); } });
+window.addEventListener('online', () => setTimeout(fotosReintentar, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fotosReintentar(); });
+// Baja de antemano las fotos para que estén en el teléfono aunque después no haya señal: primero las de la sesión de hoy
+// (~1 MB, con cualquier conexión) y luego las de los ejercicios sugeridos (~5 MB, solo si el teléfono confirma que hay Wi-Fi;
+// el iPhone no informa el tipo de red, así que ahí no se bajan). De a tres, para no trabar lo demás.
+const fotosBajadas = new Set(), fotosFallas = {};
+let fotosPlan = { sesion: [], sugeridas: [] }, fotosBajando = false;
+const redFotos = () => { const c = navigator.connection; return navigator.onLine === false || (c && c.saveData) ? '' : c && c.type === 'wifi' ? 'wifi' : 'otra'; };
+const rutasFoto = e => { const [k, o = ''] = String(e.fotoId || '').split('|').map(s => s.trim()); return k ? (o === '0' || o === '1' ? [o] : ['0', '1']).map(n => encodeURIComponent(k) + '/' + n + '.jpg') : []; };
+function precargarFotos(ej, base){
+  fotosPlan = { sesion: ej.flatMap(rutasFoto), sugeridas: (base || []).flatMap(e => [e, ...(e.alternativas || [])]).flatMap(rutasFoto) };
+  setTimeout(bajarFotos, 2500);
+}
+function bajarUna(ruta){
+  return new Promise(ok => {
+    const n = fotosFallas[ruta] || 0, im = new Image();
+    const listo = bien => { clearTimeout(tope); im.onload = im.onerror = null; if (bien) fotosBajadas.add(ruta); else { fotosFallas[ruta] = n + 1; im.src = ''; } ok(); };
+    const tope = setTimeout(() => listo(false), FOTO_ESPERA);
+    im.onload = () => listo(true); im.onerror = () => listo(false);
+    im.src = FOTOS[(fotoBase + n) % FOTOS.length] + ruta;   // cada intento prueba otro servidor
+  });
+}
+async function bajarFotos(){
+  if (fotosBajando) return;
+  fotosBajando = true;
+  const enCurso = new Set();
+  const siguiente = () => {
+    const red = redFotos(), sirve = r => !fotosBajadas.has(r) && !enCurso.has(r) && (fotosFallas[r] || 0) < FOTOS.length;
+    return !red ? undefined : fotosPlan.sesion.find(sirve) || (red === 'wifi' ? fotosPlan.sugeridas.find(sirve) : undefined);
+  };
+  const fila = async () => { for (let r; (r = siguiente());) { enCurso.add(r); await bajarUna(r); enCurso.delete(r); } };
+  try { await Promise.all([fila(), fila(), fila()]); } finally { fotosBajando = false; }
+}
+// Al volver la señal o entrar al Wi-Fi, sigue con lo que falte
+function reanudarFotos(){ for (const k in fotosFallas) delete fotosFallas[k]; setTimeout(bajarFotos, 2000); }
+window.addEventListener('online', reanudarFotos);
+if (navigator.connection && navigator.connection.addEventListener) { let antes = redFotos(); navigator.connection.addEventListener('change', () => { const r = redFotos(); if (r && r !== antes) reanudarFotos(); antes = r; }); }
 const ICON_PAUSA = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 const ICON_PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const SIN_MOVIMIENTO = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3226,12 +3285,11 @@ function movimiento(e){
   const [carpeta, opcion = ''] = String(e.fotoId || '').split('|').map(s => s.trim());
   if (!carpeta) return ilus(e.nombre);
   const id = encodeURIComponent(carpeta);
-  const quitar = `onerror="fotoFallo(this)"`;
-  if (opcion === '0' || opcion === '1') return `<div class="media"><img src="${FOTOS + id}/${opcion}.jpg" alt="${esc(e.nombre)}" loading="lazy" ${quitar}/></div><div class="credit">Foto: free-exercise-db · dominio público</div>`;
+  if (opcion === '0' || opcion === '1') return `<div class="media">${imgFoto(id + '/' + opcion + '.jpg', e.nombre)}</div><div class="credit">Foto: free-exercise-db · dominio público</div>`;
   const [a, b] = opcion === 'inv' ? [1, 0] : [0, 1];
   return `<div class="media" data-play="${SIN_MOVIMIENTO ? 0 : 1}" data-f="0">
-      <img src="${FOTOS + id}/${a}.jpg" alt="Posición inicial de ${esc(e.nombre)}" loading="lazy" ${quitar}/>
-      <img src="${FOTOS + id}/${b}.jpg" alt="Posición final de ${esc(e.nombre)}" class="off" loading="lazy" onerror="if(this.src.startsWith(FOTOS))this.src=FOTOS_RESPALDO+this.src.slice(FOTOS.length)"/>
+      ${imgFoto(id + '/' + a + '.jpg', 'Posición inicial de ' + e.nombre)}
+      ${imgFoto(id + '/' + b + '.jpg', 'Posición final de ' + e.nombre, 'class="off"')}
       <div class="media-bar"><div class="phase"><span class="on">Inicio</span><span>Final</span></div><button class="play" data-play-btn aria-label="${SIN_MOVIMIENTO ? 'Reproducir' : 'Pausar'}">${SIN_MOVIMIENTO ? ICON_PLAY : ICON_PAUSA}</button></div>
     </div><div class="credit">Fotos: free-exercise-db · dominio público</div>`;
 }
@@ -3248,11 +3306,17 @@ function musculos(e){
 }
 // Un solo reloj anima todas las fotos visibles
 setInterval(() => document.querySelectorAll('.media[data-play="1"]').forEach(m => {
-  if (!m.offsetParent) return;
+  if (!m.offsetParent || m.querySelector('img:not([data-ok])')) return;   // espera a tener las dos fotos
   const f = m.dataset.f === '0' ? 1 : 0; m.dataset.f = f;
   m.querySelectorAll('img').forEach((im, k) => im.classList.toggle('off', k !== f));
   m.querySelectorAll('.phase span').forEach((s, k) => s.classList.toggle('on', k === f));
 }), 1400);
+// Descarga pegada (señal muy débil): a los 15 s en pantalla prueba con el siguiente servidor
+setInterval(() => document.querySelectorAll('.media img[data-foto]:not([data-ok]):not([data-fallo])').forEach(im => {
+  if (!im.offsetParent) return;
+  const r = im.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  if (!im.dataset.t) im.dataset.t = Date.now(); else if (Date.now() - im.dataset.t > FOTO_ESPERA) fotoSiguiente(im);
+}), 2000);
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-play-btn]'); if (!b) return;
   ev.stopPropagation();

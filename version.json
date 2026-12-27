@@ -1,6 +1,6 @@
 {
-  "version": "3.4",
-  "build": 24,
+  "version": "3.5",
+  "build": 25,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Las fotos de los ejercicios y de los sugeridos se guardan antes de entrenar (sugeridos solo con Wi-Fi) y se reintentan si falla la señal"
+  "notas": "Nuevo Espejo 3D en Progreso: tu cuerpo segun tus medidas, musculos trabajados y resumen del dia"
 }

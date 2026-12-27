@@ -235,6 +235,38 @@ input,select{font:inherit;color:inherit}
 /* Progreso */
 .seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px;margin-top:4px}
 .seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:550;color:var(--text-2)}
+.seg.cinco button{padding:8px 0;font-size:12px;letter-spacing:-.02em}
+/* Progreso · Espejo 3D (el escenario es oscuro en ambos temas) */
+.esp{position:relative;height:min(64vh,560px);min-height:420px;border-radius:18px;overflow:hidden;margin-top:12px;border:1px solid var(--border);color:#EDEDEF;background:radial-gradient(ellipse at 50% 38%,#2b2d33 0,#17181b 55%,#0e0f11 100%)}
+.esp canvas{position:absolute;inset:0;width:100%;height:100%}
+.esp-carga{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:24px;color:#B4B4BA;font-size:14px}
+.esp-carga[hidden]{display:none}
+.esp-btns{position:absolute;left:8px;right:8px;bottom:10px;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.esp-btns button{pointer-events:auto;border:1px solid rgba(255,255,255,.16);background:rgba(22,23,26,.8);color:#EDEDEF;border-radius:99px;padding:8px 13px;font-size:13px}
+.esp-btns button.on{background:#EDEDEF;color:#141416;font-weight:600}
+.esp-tag{position:absolute;transform:translateY(-50%);font-size:11.5px;line-height:1.25;color:#dff1ff;background:rgba(13,23,32,.85);border:1px solid rgba(95,183,230,.35);border-radius:8px;padding:3px 7px;white-space:nowrap;pointer-events:none}
+.esp-tag b{font-size:13px}.esp-tag i{font-style:normal;opacity:.75}.esp-tag.izq{left:7px}.esp-tag.der{right:7px}
+.esp-t input{width:100%;accent-color:var(--c-ent);height:28px;margin:4px 0 0}
+.esp-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.esp-datos div{background:var(--surface-2);border-radius:10px;padding:9px 10px;font-size:12.5px;color:var(--text-2)}.esp-datos b{display:block;font-size:19px;color:var(--text)}
+/* Resumen del día: carriles (celular) y anillos (PC) */
+:root{--c-ent:#C2603F;--c-prot:#2F8A5F;--c-agua:#2F78B7;--c-sue:#7A5FC0}
+:root[data-theme="dark"]{--c-ent:#E98A6B;--c-prot:#7BC29B;--c-agua:#7DB4E6;--c-sue:#B9A4EC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-ent:#E98A6B;--c-prot:#7BC29B;--c-agua:#7DB4E6;--c-sue:#B9A4EC}}
+.carril{display:block;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--border)}.carril:first-child{border-top:0;padding-top:0}
+.pista{position:relative;height:11px;border-radius:99px;background:var(--surface-2);margin-top:7px;overflow:hidden}.pista i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--c)}
+.c-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.c-dias span{text-align:center;font-size:11px;color:var(--muted)}
+.c-dias span::before{content:"";display:block;height:5px;border-radius:9px;margin-bottom:2px;background:var(--c);opacity:var(--o)}.c-dias .nada::before{background:var(--border-strong);opacity:.55}.c-dias .hoy{color:var(--text);font-weight:650}
+.solo-pc{display:none}
+@media (min-width:900px){
+  body.pag-prog #app{max-width:1120px}
+  body.pag-prog #view .seg{max-width:560px}
+  .pc2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}.pc2>*{min-width:0;margin-top:12px!important}
+  .pc2.igual{grid-template-columns:1fr 1fr;align-items:stretch}
+  .solo-pc{display:block}.solo-pc svg{display:block;width:100%;max-width:290px;margin:0 auto}
+  body.pag-prog .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  body.pag-prog .chart-box{height:260px!important}
+}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
@@ -663,6 +695,224 @@ function ilustracion(nombre) {
 
 </script>
 <script>
+// Cuerpo 3D que se modela con las medidas de la persona (Progreso → Espejo). WebGL directo, sin librerías.
+// La malla y sus deformaciones vienen en cuerpo.bin (tools/build-cuerpo.mjs; assets de MakeHuman, CC0).
+window.Cuerpo3D = (function () {
+  const GRUPOS = ['Hombros', 'Pecho', 'Bíceps', 'Tríceps', 'Core', 'Espalda', 'Glúteos', 'Cuádriceps', 'Isquiotibiales', 'Aductores', 'Pantorrillas', 'Antebrazos'];
+  // Medida de la app → contorno del modelo
+  const CIRC = { cuello: 'Cuello cm', pecho: 'Pecho cm', cintura: 'Cintura cm', cadera: 'Cadera cm', brazoD: 'Brazo Dere cm', brazoI: 'Brazo Izq cm', musloD: 'Muslo Dere cm', musloI: 'Muslo Izq cm', pantD: 'Pantorrilla Dere cm', pantI: 'Pantorrilla Izq cm' };
+  const RESPALDO = 'https://202603109023.github.io/coach-app/cuerpo.bin';
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  let D = null, promesa = null, V = null;
+
+  // ── Carga ──
+  function cargar() {
+    return promesa = promesa || (async () => {
+      let r = null;
+      for (const u of ['cuerpo.bin', RESPALDO]) { try { r = await fetch(u); if (r.ok) break; r = null; } catch (e) { r = null; } }
+      if (!r) throw new Error('No se pudo cargar el cuerpo 3D. Revisa tu internet.');
+      preparar(await r.arrayBuffer());
+    })().catch(e => { promesa = null; throw e; });
+  }
+  function preparar(buf) {
+    const n = new DataView(buf).getUint32(0, true), cab = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), ini = 4 + n;
+    const TIPOS = { Int16Array, Uint16Array, Int8Array, Uint8Array }, a = k => { const i = cab.ind[k]; return new TIPOS[i.t](buf, ini + i.o, i.n); };
+    const pos = k => { const e = cab.ind[k].e; return Float32Array.from(a(k), x => x * e); }, def = k => ({ i: a(k + '.i'), d: a(k + '.d'), e: cab.ind[k + '.d'].e });
+    const d = { NV: cab.nv, NB: cab.nb, B: pos('base'), tri: a('tri'), partes: a('partes') };
+    d.campos = GRUPOS.map((_, k) => { const c = new Float32Array(d.NV), i = a('m' + k + '.i'), v = a('m' + k + '.v'); for (let j = 0; j < i.length; j++) c[i[j]] = v[j] / 255; return c; });
+    d.sexo = {}; for (const s of ['h', 'f']) d.sexo[s] = { base: pos(s + '.base'), m: [0, 1, 2].map(i => [0, 1, 2].map(j => i === 1 && j === 1 ? null : def(`${s}.${i}${j}`))) };
+    d.med = {}; for (const k of ['cuello', 'pecho', 'cintura', 'cadera', 'brazo', 'muslo', 'pant']) d.med[k] = [def(k + '-'), def(k + '+')];
+    d.lado = Float32Array.from({ length: d.NV }, (_, i) => ss(-.25, .25, d.B[i * 3])); d.N0 = normales(d.B, d.tri);
+    // Vecinos solo de la zona del top deportivo (se alisa en mujeres)
+    const zona = new Map(); for (let i = 0; i < d.NB; i++) { const y = d.B[i * 3 + 1]; if (d.partes[i] === 0 && y > 3.3 && y < 4.8 && d.N0[i * 3 + 2] > 0) zona.set(i, new Set()); }
+    for (let t = 0; t < d.tri.length; t += 3) for (let e = 0; e < 3; e++) { const p = d.tri[t + e], q = d.tri[t + (e + 1) % 3]; if (zona.has(p)) zona.get(p).add(q); if (zona.has(q)) zona.get(q).add(p); }
+    d.zona = [...zona].map(([i, s]) => [i, [...s]]); d.cortes = cortes(d); D = d;
+  }
+  function normales(p, tri) {
+    const n = new Float32Array(p.length);
+    for (let t = 0; t < tri.length; t += 3) {
+      const a = tri[t] * 3, b = tri[t + 1] * 3, c = tri[t + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      n[a] += x; n[a + 1] += y; n[a + 2] += z; n[b] += x; n[b + 1] += y; n[b + 2] += z; n[c] += x; n[c + 1] += y; n[c + 2] += z;
+    }
+    for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+    return n;
+  }
+
+  // ── Huincha virtual: corta el cuerpo con un plano y mide el contorno convexo ──
+  function cortes({ B, tri, partes, NB }) {
+    const def = { cuello: [[7], 6.2, 0], pecho: [[0], 4.3, 0], cintura: [[0], 2.35, 0], cadera: [[0, 4], .15, 0], musloI: [[4, 0], -1.35, 1], musloD: [[4, 0], -1.35, -1], pantI: [[5], -4.85, 1], pantD: [[5], -4.85, -1], brazoI: [[1], 0, 1, 1], brazoD: [[1], 0, -1, 1] }, out = {};
+    for (const [k, [ps, y, s, br]] of Object.entries(def)) {
+      const n = br ? [s * .636, -.772, 0] : [0, 1, 0], p0 = br ? [s * 2.47, 4.29, .14] : [0, y, 0], ts = [], banda = new Set();
+      const dentro = i => i < NB && ps.includes(partes[i]) && (!s || B[i * 3] * s > 0), d = i => (B[i * 3] - p0[0]) * n[0] + (B[i * 3 + 1] - p0[1]) * n[1] + (B[i * 3 + 2] - p0[2]) * n[2];
+      for (let t = 0; t < tri.length; t += 3) { const q = [tri[t], tri[t + 1], tri[t + 2]]; if (!q.every(dentro)) continue; const ds = q.map(d), lo = Math.min(...ds), hi = Math.max(...ds); if (lo < 1 && hi > -1) ts.push(...q); if (lo <= 0 && hi >= 0) q.forEach(i => banda.add(i)); }
+      out[k] = { n, ts, banda: [...banda] };
+    }
+    return out;
+  }
+  function cortar(p, k) {
+    const c = D.cortes[k], [nx, ny, nz] = c.n, m = c.banda.length; let ox = 0, oy = 0, oz = 0;
+    for (const i of c.banda) { ox += p[i * 3]; oy += p[i * 3 + 1]; oz += p[i * 3 + 2]; } ox /= m; oy /= m; oz /= m;
+    const h = Math.hypot(nx, ny), u = Math.abs(ny) > .99 ? [1, 0, 0] : [ny / h, -nx / h, 0], w = [ny * u[2] - nz * u[1], nz * u[0] - nx * u[2], nx * u[1] - ny * u[0]], pts = [];
+    const dist = i => (p[i * 3] - ox) * nx + (p[i * 3 + 1] - oy) * ny + (p[i * 3 + 2] - oz) * nz;
+    for (let t = 0; t < c.ts.length; t += 3) for (let e = 0; e < 3; e++) {
+      const a = c.ts[t + e], b = c.ts[t + (e + 1) % 3]; if (a > b) continue; const da = dist(a), db = dist(b); if ((da < 0) === (db < 0)) continue;
+      const f = da / (da - db), x = p[a * 3] * (1 - f) + p[b * 3] * f - ox, y = p[a * 3 + 1] * (1 - f) + p[b * 3 + 1] * f - oy, z = p[a * 3 + 2] * (1 - f) + p[b * 3 + 2] * f - oz;
+      pts.push([x * u[0] + y * u[1] + z * u[2], x * w[0] + y * w[1] + z * w[2]]);
+    }
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), media = l => { const r = []; for (const q of l) { while (r.length > 1 && cr(r[r.length - 2], r[r.length - 1], q) <= 0) r.pop(); r.push(q); } r.pop(); return r; };
+    const casco = [...media(pts), ...media(pts.slice().reverse())]; let L = 0; casco.forEach((q, i) => { const r = casco[(i + 1) % casco.length]; L += Math.hypot(q[0] - r[0], q[1] - r[1]); });
+    return { L, anillo: () => casco.map(q => [0, 1, 2].map(j => [ox, oy, oz][j] + 1.03 * (q[0] * u[j] + q[1] * w[j]))) };
+  }
+  function sumar(p, o, w, f) { if (!o || Math.abs(w) < 1e-4) return; const { i, d, e } = o; w *= e; for (let k = 0; k < i.length; k++) { const q = f ? w * f(i[k]) : w, j = i[k] * 3; p[j] += d[k * 3] * q; p[j + 1] += d[k * 3 + 1] * q; p[j + 2] += d[k * 3 + 2] * q; } }
+  function ajuste(p, k, w) { const b = k.replace(/[DI]$/, ''), f = b === k ? null : k.endsWith('I') ? i => D.lado[i] : i => 1 - D.lado[i]; sumar(p, D.med[b][w < 0 ? 0 : 1], Math.abs(w), f); }
+
+  // Medidas (nombres de la app; pueden faltar) → vértices. Peso, estatura y % de grasa dan la forma general; luego se ajustan
+  // todos los contornos a la vez (se influyen entre sí) hasta calzar con la huincha.
+  function modelar(m, sexo, alto) {
+    const fem = sexo === 'f', M = D.sexo[fem ? 'f' : 'h'], p = M.base.slice(); alto = alto || (fem ? 162 : 174);
+    const num = k => { const v = Number(m[k]); return v > 0 ? v : null; }, peso = num('Peso kg'), g = num('% grasa'), imc = peso ? peso / (alto / 100) ** 2 : null, gm = fem ? 26 : 18, c = fem ? 15.5 : 19.5;
+    const W = g ? (g < gm ? clamp((g - gm) / (fem ? 13 : 11), -1, 0) : clamp((g - gm) / 20, 0, 1)) : imc ? clamp((imc - 23.5) / (imc < 23.5 ? 6 : 14), -1, 1) : 0;
+    const ff = g && peso ? peso * (1 - g / 100) / (alto / 100) ** 2 : c, MU = clamp((ff - c) / (ff < c ? 3.5 : 5.5) + (g && g < (fem ? 22 : 15) ? .25 : 0), -1, 1);
+    const tres = v => v < 0 ? [-v, 1 + v, 0] : [0, 1 - v, v], a = tres(MU), b = tres(W); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) sumar(p, M.m[i][j], a[i] * b[j]);
+    if (fem) for (let v = 0; v < 70; v++) { const o = p.slice(); for (const [i, ve] of D.zona) for (let c = 0; c < 3; c++) { let s = 0; for (const j of ve) s += o[j * 3 + c]; p[i * 3 + c] = o[i * 3 + c] * .4 + .6 * s / ve.length; } }
+    let lo = 1e9, hi = -1e9; for (let i = 0; i < D.NB; i++) { const y = p[i * 3 + 1]; if (y < lo) lo = y; if (y > hi) hi = y; }
+    const esc = alto / (hi - lo), KS = Object.keys(CIRC).filter(k => num(CIRC[k])), meta = KS.map(k => num(CIRC[k])), n = KS.length, w = Object.fromEntries(KS.map(k => [k, 0]));
+    let q = p, r = []; const medir = ww => { const z = p.slice(); for (const k of KS) ajuste(z, k, ww[k]); return z; }, cintas = z => KS.map(k => cortar(z, k).L * esc);
+    for (let v = 0; n && v < 8; v++) {
+      q = medir(w); r = cintas(q); const e = meta.map((x, i) => x - r[i]); if (v === 7 || Math.max(...e.map(Math.abs)) < .15) break;
+      const J = KS.map((k, j) => { const s = e[j] > 0 ? .25 : -.25; return cintas(medir({ ...w, [k]: w[k] + s })).map((x, i) => (x - r[i]) / s); });
+      const S = KS.map((_, i) => [...KS.map((_, j) => { let s = i === j ? .15 : 0; for (let c = 0; c < n; c++) s += J[i][c] * J[j][c]; return s; }), e.reduce((s, x, c) => s + J[i][c] * x, 0)]);
+      for (let i = 0; i < n; i++) { let t = i; for (let k = i + 1; k < n; k++) if (Math.abs(S[k][i]) > Math.abs(S[t][i])) t = k; [S[i], S[t]] = [S[t], S[i]]; for (let k = 0; k < n; k++) if (k !== i) { const f = S[k][i] / S[i][i]; for (let c = i; c <= n; c++) S[k][c] -= f * S[i][c]; } }
+      KS.forEach((k, i) => w[k] = clamp(w[k] + clamp(S[i][n] / S[i][i], -1.2, 1.2), -4.5, 4.5));
+    }
+    q = q.slice(); for (let i = 1; i < q.length; i += 3) q[i] -= lo;
+    return { p: q, real: Object.fromEntries(KS.map((k, i) => [k, r[i]])), marcado: clamp(1.25 - (g || (fem ? 28 : 20)) / (fem ? 40 : 32), .12, .9) };
+  }
+
+  // ── Visor ──
+  const LUZ = `
+    vec3 aces(vec3 c){c*=.92/.6;c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
+    vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(.0001)),vec3(.41666))-.055,step(.0031308,c));}
+    vec3 foco(vec3 a,vec3 n,vec3 v,vec3 l,vec3 c){l=normalize(l);float d=max(dot(n,l),0.);vec3 h=normalize(l+v);return c*d*(a*.3183+.045*pow(max(dot(n,h),0.),18.));}
+    vec3 ilumina(vec3 a,vec3 n,vec3 v){vec3 c=a*.3183*.9*mix(vec3(.018,.014,.013),vec3(.74,.79,.89),n.y*.5+.5);
+      c+=foco(a,n,v,vec3(8.,10.,12.),vec3(2.5,2.18,1.94));c+=foco(a,n,v,vec3(-14.,3.,5.),vec3(.44,.61,1.1));c+=foco(a,n,v,vec3(-6.,7.,-16.),vec3(2.2));c+=foco(a,n,v,vec3(12.,1.,-12.),vec3(1.2,.83,.62));return c;}`;
+  const VS = 'attribute vec3 p,n;attribute vec4 m0,m1,m2,r0;uniform mat4 mvp;varying vec3 vn,vp;varying vec4 v0,v1,v2,vr;void main(){vn=n;vp=p;v0=m0;v1=m1;v2=m2;vr=r0;gl_Position=mvp*vec4(p,1.);}';
+  const FS = `precision highp float;varying vec3 vn,vp;varying vec4 v0,v1,v2,vr;uniform vec3 ojo,cal[12];uniform float fue[12];uniform float sl,tm,fem,holo,def;${LUZ}
+    float surco(float d,float a){return exp(-pow(abs(d/a),2.));}float tramo(float a,float b,float x){return smoothstep(a,a+.25,x)*(1.-smoothstep(b-.25,b,x));}
+    void main(){vec3 n=normalize(vn),v=normalize(ojo-vp);float w[12];w[0]=v0.x;w[1]=v0.y;w[2]=v0.z;w[3]=v0.w;w[4]=v1.x;w[5]=v1.y;w[6]=v1.z;w[7]=v1.w;w[8]=v2.x;w[9]=v2.y;w[10]=v2.z;w[11]=v2.w;
+      vec3 c=vec3(.33,.32,.325);float borde=0.,luz=0.;
+      float tela=smoothstep(-1.62,-1.58,vr.y)*(1.-smoothstep(.92,.96,vr.y))*step(.4,vr.w);
+      float top=fem*smoothstep(3.42,3.46,vr.y)*(1.-smoothstep(4.86,4.9,vr.y))*smoothstep(.45,.55,vr.w);tela=max(tela,top);
+      c=mix(c,vec3(.085,.10,.125),tela);
+      for(int i=0;i<12;i++){float q=smoothstep(.43,.57,w[i]);c=mix(c,cal[i],q*fue[i]*(1.-.6*tela));borde=max(borde,exp(-pow(abs((w[i]-.5)/.09),2.)));if(abs(float(i)-sl)<.5)luz=q;}
+      float ax=abs(vr.x),fre=smoothstep(.0,.35,vr.z),tr=smoothstep(.45,.6,vr.w),li=0.;
+      li+=surco(ax,.05)*tramo(.9,5.,vr.y)*tr*fre;
+      li+=(surco(vr.y-3.15,.045)+surco(vr.y-2.62,.045)+surco(vr.y-2.08,.045))*(1.-smoothstep(.55,.75,ax))*tr*fre;
+      li+=surco(ax-.8-.06*(vr.y-2.),.06)*tramo(1.,3.7,vr.y)*tr*fre;li+=surco(ax,.06)*tramo(1.2,5.6,vr.y)*tr*(1.-fre);
+      li+=surco(vr.y-2.9-1.75*ax,.09)*tramo(0.,1.35,ax)*tr*(1.-fre);
+      float ej=1.10+.48*(.49-vr.y)/4.18,pi=step(vr.y,.2);li+=(surco(ax-ej-.3,.05)+surco(ax-ej+.26,.05))*tramo(-3.2,-.5,vr.y)*fre*pi*.9;
+      li+=surco(ax-ej,.05)*tramo(-3.1,-1.1,vr.y)*(1.-fre)*pi;li+=surco(ax-1.58-.62*(-3.69-vr.y)/3.76,.05)*tramo(-5.6,-4.1,vr.y)*(1.-smoothstep(-.2,.1,vr.z));
+      c*=1.-def*.5*min(li,1.);c*=1.-.45*borde;luz*=(1.-.5*tela)*(1.-top);c=mix(c,vec3(1.,.30,.09),luz*.82);
+      // Top: prenda lisa, sin contorno de músculos; se tiñe entera (Pecho por delante, Espalda por detrás)
+      float de=smoothstep(-.15,.15,vr.z);vec3 pr=mix(vec3(.055,.075,.115),mix(cal[5],cal[1],de),mix(fue[5],fue[1],de)*.1);pr=mix(pr,vec3(.75,.22,.08),.22*mix(1.-step(.5,abs(sl-5.)),1.-step(.5,abs(sl-1.)),de));c=mix(c,pr,top);
+      vec3 o=ilumina(c,n,v)+luz*vec3(.12,.027,.006);
+      if(holo>.5){float fr=pow(1.-abs(dot(n,v)),1.6),ln=.55+.45*step(.5,fract(vr.y*7.)),ba=exp(-pow(abs((vr.y-(mod(tm*2.2,19.)-9.))*2.2),2.));o=vec3(.22,.62,.88)*(.10+fr*1.25)*ln+vec3(.45,.85,1.)*ba*.6;}
+      gl_FragColor=vec4(srgb(aces(o)),1.);}`;
+  const VF = 'attribute vec3 p,n;uniform mat4 mvp;varying vec3 vn,vp;void main(){vn=n;vp=p;gl_Position=mvp*vec4(p,1.);}';
+  const FF = 'precision highp float;varying vec3 vn,vp;uniform vec3 ojo;void main(){float f=pow(1.-abs(dot(normalize(vn),normalize(ojo-vp))),2.4);gl_FragColor=vec4(vec3(.62,.80,1.)*f*.75,f*.75);}';
+  const VP = 'attribute vec3 p;uniform mat4 mvp;varying vec3 vp;void main(){vp=p;gl_Position=mvp*vec4(p,1.);}';
+  const FP = 'precision highp float;varying vec3 vp;uniform float som;void main(){if(som>.5){float a=.6*(1.-smoothstep(0.,1.,length(vp.xz/vec2(5.,3.2))));gl_FragColor=vec4(0.,0.,0.,a);}else gl_FragColor=vec4(.78,.94,1.,1.);}';
+  function visor() {
+    const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
+    if (!gl) throw new Error('Este teléfono no puede mostrar gráficos 3D.');
+    const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error('3D: ' + gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('3D: ' + gl.getProgramInfoLog(p)); return { p, u: k => gl.getUniformLocation(p, k), a: k => gl.getAttribLocation(p, k) }; };
+    const buf = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); if (d) gl.bufferData(t, d, gl.STATIC_DRAW); return b; };
+    const pc = prog(VS, FS), pf = prog(VF, FF), pp = prog(VP, FP), bi = buf(D.tri, gl.ELEMENT_ARRAY_BUFFER), fijo = {};
+    for (let a = 0; a < 3; a++) { const d = new Uint8Array(D.NV * 4); for (let i = 0; i < D.NV; i++) for (let k = 0; k < 4; k++) d[i * 4 + k] = Math.round(D.campos[a * 4 + k][i] * 255); fijo['m' + a] = buf(d); }
+    const r0 = new Float32Array(D.NV * 4); for (let i = 0; i < D.NV; i++) r0.set([D.B[i * 3], D.B[i * 3 + 1], D.B[i * 3 + 2], D.partes[i] === 0 || D.partes[i] === 4 ? 1 : 0], i * 4); fijo.r0 = buf(r0);
+    const cuerpo = { p: buf(), n: buf() }, fant = { p: buf(), n: buf(), hay: false }, sombra = buf(new Float32Array([-5, .01, -3.2, 5, .01, -3.2, -5, .01, 3.2, 5, .01, 3.2])), cinta = { b: buf(), n: 0 };
+    // En mujeres se suavizan las normales de la zona del top: la tela se ve lisa
+    const luces = p => { const n = normales(p, D.tri); if (e.fem) for (let v = 0; v < 24; v++) for (const [i, ve] of D.zona) for (let c = 0; c < 3; c++) { let s = 0; for (const j of ve) s += n[j * 3 + c]; n[i * 3 + c] = s / ve.length; } return n; };
+    const poner = (o, p) => { for (const [b, d] of [[o.p, p], [o.n, luces(p)]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); } };
+    const e = { cv, giro: .35, destino: null, vel: 0, incl: .07, holo: 0, fem: 0, def: .5, sel: -1, cal: new Float32Array(36), fue: new Float32Array(12), pos: null, verFant: true, sucio: true, alToque: null, alPintar: null, mvp: new Float32Array(16), ojo: [0, 0, 0], ancho: 1, alto: 1, perdido: false };
+    cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); e.perdido = true; cv.remove(); V = null; });
+    const camara = () => {
+      const asp = e.ancho / e.alto, fov = 28 * Math.PI / 180, f = 1 / Math.tan(fov / 2), base = 10.3 * f, d = Math.max(base, base * .62 / asp), cy = 7.5, s = Math.sin(e.giro), c = Math.cos(e.giro), si = Math.sin(e.incl), ci = Math.cos(e.incl);
+      e.ojo = [s * ci * d, cy + si * d, c * ci * d]; const z = [s * ci, si, c * ci], x = [c, 0, -s], y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const T = [-dot(x, e.ojo), -dot(y, e.ojo), -dot(z, e.ojo)], n = d - 12, l = d + 12, A = (l + n) / (n - l), Z = 2 * l * n / (n - l), m = e.mvp;
+      for (let i = 0; i < 3; i++) { m[i * 4] = x[i] * f / asp; m[i * 4 + 1] = y[i] * f; m[i * 4 + 2] = z[i] * A; m[i * 4 + 3] = -z[i]; } m[12] = T[0] * f / asp; m[13] = T[1] * f; m[14] = T[2] * A + Z; m[15] = -T[2];
+    };
+    e.proyectar = q => { const m = e.mvp, w = m[3] * q[0] + m[7] * q[1] + m[11] * q[2] + m[15]; return [((m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12]) / w + 1) / 2 * e.ancho, (1 - (m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13]) / w) / 2 * e.alto, w]; };
+    const atr = (l, b, n, t = gl.FLOAT, norm = false) => { if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, t, norm, 0, 0); };
+    const pintar = t => {
+      const r = Math.min(2, devicePixelRatio || 1), W = Math.round(e.ancho * r), H = Math.round(e.alto * r); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      camara(); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i);
+      gl.useProgram(pp.p); gl.uniformMatrix4fv(pp.u('mvp'), false, e.mvp); gl.uniform1f(pp.u('som'), 1); gl.depthMask(false); atr(pp.a('p'), sombra, 3); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true);
+      gl.useProgram(pc.p); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.uniformMatrix4fv(pc.u('mvp'), false, e.mvp); gl.uniform3fv(pc.u('ojo'), e.ojo); gl.uniform3fv(pc.u('cal[0]'), e.cal); gl.uniform1fv(pc.u('fue[0]'), e.fue);
+      for (const [k, v] of [['sl', e.sel], ['tm', t / 1000 % 1000], ['fem', e.fem], ['holo', e.holo], ['def', e.def]]) gl.uniform1f(pc.u(k), v);
+      atr(pc.a('p'), cuerpo.p, 3); atr(pc.a('n'), cuerpo.n, 3); for (const k of ['m0', 'm1', 'm2']) atr(pc.a(k), fijo[k], 4, gl.UNSIGNED_BYTE, true); atr(pc.a('r0'), fijo.r0, 4); gl.drawElements(gl.TRIANGLES, D.tri.length, gl.UNSIGNED_SHORT, 0);
+      for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i);
+      if (fant.hay && e.verFant && !e.holo) { gl.useProgram(pf.p); gl.uniformMatrix4fv(pf.u('mvp'), false, e.mvp); gl.uniform3fv(pf.u('ojo'), e.ojo); gl.depthMask(false); atr(pf.a('p'), fant.p, 3); atr(pf.a('n'), fant.n, 3); gl.drawElements(gl.TRIANGLES, D.tri.length, gl.UNSIGNED_SHORT, 0); gl.depthMask(true); for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i); }
+      if (e.holo && cinta.n) { gl.useProgram(pp.p); gl.uniformMatrix4fv(pp.u('mvp'), false, e.mvp); gl.uniform1f(pp.u('som'), 0); atr(pp.a('p'), cinta.b, 3); gl.drawArrays(gl.TRIANGLES, 0, cinta.n); }
+      if (e.alPintar) e.alPintar();
+    };
+    // Bucle: solo dibuja si algo cambió (o si el escáner está animado) y se detiene al salir de la vista
+    let corriendo = false, trans = null, ult = 0; const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const paso = t => {
+      if (!cv.isConnected || e.perdido) { corriendo = false; return; } requestAnimationFrame(paso); if (document.hidden) return;
+      if (e.destino != null) { const d = e.destino - e.giro; if (Math.abs(d) < .005) { e.giro = e.destino; e.destino = null; } else e.giro += d * .16; e.sucio = true; } else if (Math.abs(e.vel) > .0006 && !arr) { e.giro += e.vel; e.vel *= .93; e.sucio = true; }
+      if (trans) { const f = ss(0, 280, t - (trans.t0 = trans.t0 || t)), z = trans.z; for (let i = 0; i < z.length; i++) z[i] = trans.a[i] * (1 - f) + trans.b[i] * f; poner(cuerpo, z); e.pos = f >= 1 ? trans.b : z; if (f >= 1) trans = null; e.sucio = true; }
+      if (e.sucio || (e.holo && !quieto && t - ult > 32)) { e.sucio = false; ult = t; pintar(quieto ? 0 : t); }
+    };
+    e.arrancar = () => { e.sucio = true; if (!corriendo) { corriendo = true; requestAnimationFrame(paso); } };
+    e.cuerpo = (p, suave) => { if (suave && e.pos && !quieto) trans = { a: e.pos.slice(), b: p, z: new Float32Array(p.length) }; else { trans = null; poner(cuerpo, p); e.pos = p; } e.sucio = true; };
+    e.fantasma = p => { fant.hay = !!p; if (p) poner(fant, p); e.sucio = true; };
+    e.cintas = as => { const v = []; for (const a of as) a.forEach((q, i) => { const r = a[(i + 1) % a.length], h = .035; v.push(q[0], q[1] - h, q[2], r[0], r[1] - h, r[2], q[0], q[1] + h, q[2], q[0], q[1] + h, q[2], r[0], r[1] - h, r[2], r[0], r[1] + h, r[2]); }); cinta.n = v.length / 3; gl.bindBuffer(gl.ARRAY_BUFFER, cinta.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); e.sucio = true; };
+    // Girar con el dedo (horizontal) y tocar un músculo; el gesto vertical sigue desplazando la página
+    let arr = null; cv.style.touchAction = 'pan-y';
+    cv.addEventListener('pointerdown', ev => { arr = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, m: false }; e.vel = 0; e.destino = null; try { cv.setPointerCapture(ev.pointerId); } catch (er) {} });
+    cv.addEventListener('pointermove', ev => { if (!arr) return; if (!arr.m && Math.hypot(ev.clientX - arr.x0, ev.clientY - arr.y0) < 6) return; arr.m = true; const d = (ev.clientX - arr.x) * .011; arr.x = ev.clientX; e.giro -= d; e.vel = -d * .8; e.sucio = true; });
+    cv.addEventListener('pointercancel', () => { arr = null; });
+    cv.addEventListener('pointerup', ev => { const a = arr; arr = null; if (!a || a.m) return; const r = cv.getBoundingClientRect(), k = tocar((ev.clientX - r.left) * e.ancho / r.width, (ev.clientY - r.top) * e.alto / r.height); if (k >= 0 && e.alToque) e.alToque(GRUPOS[k]); });
+    const tocar = (x, y) => {
+      if (!e.pos) return -1; const s = new Float32Array(D.NV * 3); for (let i = 0; i < D.NV; i++) s.set(e.proyectar([e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]]), i * 3);
+      let mejor = 1e9, res = null; for (let t = 0; t < D.tri.length; t += 3) { const a = D.tri[t] * 3, b = D.tri[t + 1] * 3, c = D.tri[t + 2] * 3, den = (s[b + 1] - s[c + 1]) * (s[a] - s[c]) + (s[c] - s[b]) * (s[a + 1] - s[c + 1]); if (!den) continue; const u = ((s[b + 1] - s[c + 1]) * (x - s[c]) + (s[c] - s[b]) * (y - s[c + 1])) / den, v = ((s[c + 1] - s[a + 1]) * (x - s[c]) + (s[a] - s[c]) * (y - s[c + 1])) / den, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue; const z = u * s[a + 2] + v * s[b + 2] + w * s[c + 2]; if (z < mejor) { mejor = z; res = [a / 3, b / 3, c / 3, u, v, w]; } }
+      if (!res) return -1; let k = -1, val = .3; D.campos.forEach((c, i) => { const v = c[res[0]] * res[3] + c[res[1]] * res[4] + c[res[2]] * res[5]; if (v > val) { val = v; k = i; } }); return k;
+    };
+    e.obs = new ResizeObserver(() => { const r = cv.parentElement && cv.parentElement.getBoundingClientRect(); if (!r || !r.width) return; e.ancho = r.width; e.alto = r.height; e.sucio = true; });
+    return e;
+  }
+  // Calor 0-1 → color (mismo tono del mapa muscular de los ejercicios)
+  const RAMPA = [[.22, .17, .17], [.36, .17, .14], [.66, .21, .14], [.95, .33, .17]];
+  const color = h => { const x = clamp(h, 0, 1) * 3, i = Math.min(2, Math.floor(x)), f = x - i; return RAMPA[i].map((v, k) => v * (1 - f) + RAMPA[i + 1][k] * f); };
+
+  // Monta el visor en un contenedor (se reutiliza un solo lienzo para no gastar memoria)
+  async function montar(el, op) {
+    await cargar(); if (!el.isConnected) return null;
+    const e = V = V || visor(); e.obs.disconnect(); el.prepend(e.cv); e.obs.observe(el);
+    const r = el.getBoundingClientRect(); e.ancho = r.width; e.alto = r.height; e.fem = op.sexo === 'f' ? 1 : 0; e.alToque = op.alToque; e.pos = null; e.vel = 0;
+    GRUPOS.forEach((g, i) => { const h = op.calor(g); e.cal.set(color(h), i * 3); e.fue[i] = h > 0 ? .55 + .4 * h : 0; });
+    let act = null, etq = []; const tags = op.etiquetas;
+    e.alPintar = () => { for (const t of etq) { const q = e.proyectar(t.q); t.el.style.top = q[1] + 'px'; } };
+    const api = {
+      medidas(m, suave) { act = modelar(m, op.sexo, op.alto); e.def = act.marcado; e.cuerpo(act.p, suave); if (e.holo) api.cintas(); return act.real; },
+      inicio(m) { e.fantasma(m ? modelar(m, op.sexo, op.alto).p : null); },
+      comparar(v) { e.verFant = v; e.sucio = true; },
+      elegir(g) { e.sel = GRUPOS.indexOf(g); e.sucio = true; },
+      modo(h) { e.holo = h ? 1 : 0; if (h) api.cintas(); else { tags.innerHTML = ''; etq = []; } e.sucio = true; },
+      cintas() { if (!act) return; const ks = Object.keys(act.real); etq = []; tags.innerHTML = ''; const as = ks.map(k => cortar(act.p, k).anillo()); e.cintas(as); ks.forEach((k, i) => { const h = op.etiqueta(k, CIRC[k]); if (!h) return; const el = document.createElement('div'); el.className = 'esp-tag num ' + (['pecho', 'cintura', 'cadera', 'pantD', 'pantI'].includes(k) ? 'izq' : 'der'); el.innerHTML = h; tags.append(el); const q = as[i].reduce((a, b) => a.map((x, j) => x + b[j]), [0, 0, 0]).map(x => x / as[i].length); etq.push({ el, q }); }); },
+      girar(a) { const v = 2 * Math.PI; e.vel = 0; e.destino = a + Math.round((e.giro - a) / v) * v; e.sucio = true; },
+      estado: () => ({ ...e, real: act && act.real }),
+    };
+    e.arrancar(); return api;
+  }
+  return { GRUPOS, CIRC, cargar, modelar, montar, color };
+})();
+
+</script>
+<script>
 // ─── Configuración ───────────────────────────────────────────────
 // La página se publica aparte (GitHub Pages); los datos vienen de n8n por el túnel de ngrok.
 // El encabezado "ngrok-skip-browser-warning" evita la página de advertencia del plan gratis de ngrok.
@@ -1050,6 +1300,7 @@ function error(msg){ $('#view').innerHTML = `<div class="notice warn" style="mar
 async function render(){
   cargando();
   const tab = S.tab;
+  document.body.classList.toggle('pag-prog', tab === 'progreso');
   try {
     if (tab === 'hoy') renderHoy(await api('hoy'));
     else if (tab === 'checkin') renderCheckin(await api('hoy'));
@@ -3839,13 +4090,14 @@ async function aprobarMenuApp(semana, b){
 const MEDIDAS = [['Peso kg','Peso','kg',-1],['Cintura cm','Cintura','cm',-1],['% grasa','% grasa','%',-1],['Cadera cm','Cadera','cm',0],['Pecho cm','Pecho','cm',0],['Brazo Dere cm','Brazo D','cm',1],['Brazo Izq cm','Brazo I','cm',1],['Muslo Dere cm','Muslo D','cm',0],['Muslo Izq cm','Muslo I','cm',0],['Pantorrilla Dere cm','Pantorrilla D','cm',1],['Pantorrilla Izq cm','Pantorrilla I','cm',1],['Cuello cm','Cuello','cm',0]];
 function renderProgreso(r){
   const p = r.progreso;
-  const vistas = [['semana','Semana'],['cuerpo','Cuerpo'],['fuerza','Fuerza'],['constancia','Constancia']];
-  let html = `<div class="seg" role="tablist">${vistas.map(([k, t]) => `<button role="tab" class="${S.progresoVista === k ? 'on' : ''}" data-vista="${k}">${t}</button>`).join('')}</div><div id="pv"></div>`;
+  const vistas = [['semana','Semana'],['espejo','Espejo'],['cuerpo','Cuerpo'],['fuerza','Fuerza'],['constancia','Constancia']];
+  let html = `<div class="seg cinco" role="tablist">${vistas.map(([k, t]) => `<button role="tab" class="${S.progresoVista === k ? 'on' : ''}" data-vista="${k}">${t}</button>`).join('')}</div><div id="pv"></div>`;
   $('#view').innerHTML = html;
   document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => { S.progresoVista = b.dataset.vista; renderProgreso(r); }));
   limpiarCharts();
   const pv = $('#pv');
   if (S.progresoVista === 'semana') vistaSemana(pv, p);
+  else if (S.progresoVista === 'espejo') vistaEspejo(pv, p, r);
   else if (S.progresoVista === 'cuerpo') vistaCuerpo(pv, p);
   else if (S.progresoVista === 'fuerza') vistaFuerza(pv, p);
   else vistaConstancia(pv, p);
@@ -3878,7 +4130,7 @@ function abrirMedidas(p){
     if (!r || !r.ok) { b.disabled = false; b.textContent = 'Guardar medidas'; vibrar('error'); toast((r && r.mensaje) || 'No se pudo guardar.', 'err'); return; }
     vibrar('success'); toast(r.pendiente || r.metas ? r.mensaje : 'Medidas guardadas.'); cerrarSheet();
     if (r.pendiente) return;
-    invalidar('progreso'); S.progresoVista = 'cuerpo';
+    invalidar('progreso'); if (S.progresoVista !== 'espejo') S.progresoVista = 'cuerpo';
     if (r.metas) invalidar('hoy', 'comidas', 'inicio');   // metas automáticas nuevas de proteína y agua
     try { renderProgreso(await api('progreso')); } catch (e) { error(e.message); }
   });
@@ -4082,7 +4334,7 @@ function vistaSemana(el, p){
     return `<div class="gr-row"><span class="gr-n">${esc(g.grupo)}</span><span class="gr-bar"><i style="width:${Math.min(100, 100 * g.n / maxG)}%"></i><b style="left:${100 * 10 / maxG}%"></b><b style="left:${100 * 20 / maxG}%"></b></span><span class="gr-v num">${fmt(g.n, 1)}</span><span class="gr-e ${est === 'En rango' ? 'ok' : ''}">${est}</span></div>`;
   }).join('') : '<p class="sub">Todavía no registras series esta semana.</p>';
   const diasTxt = s.diaSemana === 1 ? 'hoy lunes' : 'de lunes a hoy (' + s.diaSemana + ' días)';
-  el.innerHTML = `<div class="section-title">Esta semana · <span style="text-transform:none;letter-spacing:0">${diasTxt}</span></div>
+  el.innerHTML = `${htmlDia(p)}<div class="section-title">Esta semana · <span style="text-transform:none;letter-spacing:0">${diasTxt}</span></div>
     <div class="tiles">${tile('Sesiones', a.sesiones, '', b.sesiones)}${tile('Series', a.series, '', b.series)}${tile('Volumen', a.volumen, ' kg', b.volumen)}${tile('Sueño medio', a.sueno, ' h', b.sueno, 1)}${tile('Pasos / día', a.pasos, '', b.pasos)}${tile('Energía', a.energia, '/5', b.energia, 1)}</div>
     <section class="card" style="margin-top:12px" id="ia-sem"><div class="row between"><div style="font-weight:650">Resumen de tu Coach IA</div></div>
       <p class="sub" style="margin-top:4px">Cómo vas esta semana y qué hacer en los días que quedan.</p>
@@ -4090,6 +4342,7 @@ function vistaSemana(el, p){
     <div class="section-title">Series por grupo muscular</div>
     <section class="card">${grupos}<p class="sub" style="margin-top:10px">Cuenta 1 serie para el músculo principal y ½ para los secundarios. Referencia para progresar: 10 a 20 por semana (marcas en la barra).</p></section>
     ${a.prs.length ? `<div class="section-title">Récords de la semana 🏆</div><section class="card" style="padding:4px 16px">${a.prs.map(x => `<div class="list-row"><div><div style="font-weight:550">${esc(x.ejercicio)}</div><div class="sub">${fechaCorta(x.fecha)}</div></div><b class="num">${fmt(x.carga)} kg × ${x.reps ?? '—'}</b></div>`).join('')}</section>` : ''}`;
+  activarDia(el, p);
   const btn = $('#btn-ia-sem');
   if (S.usuarioId) btn.hidden = true;
   else if (S.resumenIA && S.resumenIA.dia === new Date().toDateString()) mostrarResumenIA(S.resumenIA.texto);
@@ -4106,6 +4359,99 @@ function mostrarResumenIA(t){
   c.innerHTML = `<div class="row between"><div style="font-weight:650">Resumen de tu Coach IA</div><button class="btn-ghost" id="btn-ia-otra" style="padding:4px 10px;font-size:13px">Actualizar</button></div><p class="ia-txt">${esc(t)}</p>`;
   $('#btn-ia-otra').addEventListener('click', () => { S.resumenIA = null; limpiarCharts(); renderProgreso(S.cache['progreso:' + (S.usuarioId || 'yo')]); setTimeout(() => { const b = $('#btn-ia-sem'); if (b) b.click(); }, 0); });
 }
+// ─── Resumen del día: carriles (y anillos en pantalla ancha) + tendencia de 14 días ───
+function metricasDia(p){
+  const ds = p.dias, m = p.metasDia; if (!ds || !ds.length || !m) return null;
+  const hoy = ds[ds.length - 1], s = p.semana || {}, nSem = s.diaSemana || 1, sem = ds.slice(-nSem), k = (c, meta) => Array.from({ length: 7 }, (_, i) => i >= nSem || sem[i] == null || sem[i][c] == null ? null : Math.min(1, sem[i][c] / meta));
+  const sueno = hoy.sueno != null ? hoy.sueno : null;
+  return [
+    { id: 'entreno', n: 'Entrenos', per: 'esta semana', v: sem.filter(d => d.entreno).length, meta: m.entrenos, u: '', c: '--c-ent', d: Array.from({ length: 7 }, (_, i) => i < nSem && sem[i] && sem[i].entreno ? 1 : null) },
+    { id: 'prot', n: 'Proteína', per: 'hoy', v: hoy.prot, meta: m.prot, u: ' g', c: '--c-prot', d: k('prot', m.prot || Infinity) },
+    { id: 'agua', n: 'Agua', per: 'hoy', v: hoy.agua, meta: m.agua, u: ' ml', c: '--c-agua', d: k('agua', m.agua) },
+    { id: 'sueno', n: 'Sueño', per: 'anoche', v: sueno, meta: m.sueno, u: ' h', c: '--c-sue', d: k('sueno', m.sueno) },
+  ];
+}
+function htmlDia(p){
+  const ms = metricasDia(p); if (!ms) return '';
+  const nSem = (p.semana || {}).diaSemana || 1, L = ['L','M','M','J','V','S','D'], pct = x => x.meta && x.v != null ? Math.min(100, Math.round(x.v / x.meta * 100)) : 0;
+  const carril = x => `<div class="carril" style="--c:var(${x.c})"><div class="row between"><span style="font-weight:550">${x.n} <span class="sub" style="font-weight:400">${x.per}</span></span><span class="num"><b>${x.v == null ? '—' : fmt(x.v)}</b><span class="sub">${x.meta ? ' / ' + fmt(x.meta) : ''}${x.u}</span></span></div>
+    <div class="pista"><i style="width:${pct(x)}%"></i></div><div class="c-dias">${x.d.map((v, i) => `<span class="${v == null ? 'nada' : ''}${i === nSem - 1 ? ' hoy' : ''}" style="--o:${v == null ? 1 : (.2 + .8 * v * v).toFixed(2)}">${L[i]}</span>`).join('')}</div></div>`;
+  return `<div class="section-title">${S.usuarioId ? 'Su día' : 'Tu día'}</div><div class="pc2 igual"><section class="card">${ms.map(carril).join('')}</section><section class="card solo-pc" id="anillos"></section></div>
+    <section class="card" style="margin-top:12px"><div class="chips" id="t14-ch"></div><div class="chart-head" style="margin-top:12px"><div><div class="sub" id="t14-t"></div><div class="big num" id="t14-v"></div></div><div class="sub">Últimos 14 días</div></div><div class="chart-box" style="height:150px"><canvas id="c-t14" aria-label="Tendencia de 14 días"></canvas></div></section>`;
+}
+function activarDia(el, p){
+  const ms = metricasDia(p); if (!ms) return;
+  const OPC = [['prot', 'Proteína', ' g', p.metasDia.prot], ['kcal', 'Calorías', ' kcal', p.metasDia.kcal], ['agua', 'Agua', ' ml', p.metasDia.agua], ['sueno', 'Sueño', ' h', p.metasDia.sueno]];
+  let sel = OPC.some(o => o[0] === S.t14) ? S.t14 : 'prot', graf = null, anillo = 1;
+  const pintar = () => {
+    const [k, n, u, meta] = OPC.find(o => o[0] === sel), v = p.dias.map(d => d[k]), con = v.filter(x => x != null), prom = con.length ? con.reduce((a, b) => a + b, 0) / con.length : null;
+    $('#t14-ch').innerHTML = OPC.map(o => `<button class="chip ${o[0] === sel ? 'on' : ''}" data-t14="${o[0]}">${o[1]}</button>`).join('');
+    $('#t14-t').textContent = 'Promedio de ' + con.length + (con.length === 1 ? ' día' : ' días') + ' con registro' + (meta ? ' · meta ' + fmt(meta) + u : ''); $('#t14-v').textContent = prom == null ? 'Sin registros' : fmt(prom, k === 'sueno' ? 1 : 0) + u;
+    if (graf) { graf.destroy(); S.charts = S.charts.filter(c => c !== graf); }
+    const antes = S.charts.length; barChart('c-t14', p.dias.map(d => fechaCorta(d.fecha)), v, u, meta || undefined); graf = S.charts.length > antes ? S.charts[S.charts.length - 1] : null;
+    el.querySelectorAll('[data-t14]').forEach(b => b.addEventListener('click', () => { sel = S.t14 = b.dataset.t14; pintar(); }));
+  };
+  const anillos = () => {
+    const x = ms[anillo], pct = m => m.meta && m.v != null ? m.v / m.meta : 0;
+    $('#anillos').innerHTML = `<svg viewBox="0 0 220 220" role="img" aria-label="Avance del día">${ms.map((m, i) => { const r = 100 - i * 14, L = 2 * Math.PI * r, f = Math.min(1, pct(m)); return `<g data-an="${i}" opacity="${i === anillo ? 1 : .7}" style="cursor:pointer;color:var(${m.c})"><circle cx="110" cy="110" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="11"/>${f > 0 ? `<circle cx="110" cy="110" r="${r}" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-dasharray="${L * f} ${L}" transform="rotate(-90 110 110)"/>` : ''}</g>`; }).join('')}
+      <text x="110" y="107" text-anchor="middle" fill="var(--text)" font-size="24" font-weight="700">${x.meta && x.v != null ? Math.round(pct(x) * 100) + '%' : '—'}</text><text x="110" y="122" text-anchor="middle" fill="var(--text-2)" font-size="10">${x.v == null ? 'sin registro' : fmt(x.v) + (x.meta ? ' de ' + fmt(x.meta) : '') + x.u}</text></svg>
+      <div class="chips" style="justify-content:center;margin-top:12px">${ms.map((m, i) => `<button class="chip ${i === anillo ? 'on' : ''}" data-an="${i}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(${m.c})"></i>${m.n}</button>`).join('')}</div>`;
+    $('#anillos').querySelectorAll('[data-an]').forEach(b => b.addEventListener('click', () => { anillo = +b.dataset.an; anillos(); }));
+  };
+  pintar(); anillos();
+}
+
+// ─── ESPEJO: cuerpo 3D según las medidas, con el mapa muscular de las últimas 4 semanas ───
+const ZONA_MUSC = [[/hombro/i, ['Hombros']], [/rodilla/i, ['Cuádriceps', 'Isquiotibiales']], [/lumbar|espalda|columna/i, ['Espalda', 'Core']], [/cadera|ingle/i, ['Glúteos', 'Aductores']], [/codo/i, ['Bíceps', 'Tríceps', 'Antebrazos']], [/mu[ñn]eca|mano/i, ['Antebrazos']], [/tobillo|pie|aquiles/i, ['Pantorrillas']]];
+// Estado del cuerpo en cada fecha: lo último conocido de cada medida hasta ese día (lo que aún no existía toma su primer valor)
+function estadosCuerpo(p){
+  const med = (p.medidas || []).slice().sort((a, b) => a.fecha < b.fecha ? -1 : 1), ks = CAMPOS_MED.map(c => c[0]), primero = {}, act = {}, out = [];
+  for (const m of med) for (const k of ks) if (m[k] != null && primero[k] == null) primero[k] = m[k];
+  for (const m of med) { let hay = false; for (const k of ks) if (m[k] != null) { act[k] = m[k]; hay = true; } if (!hay) continue; const e = { fecha: m.fecha, m: { ...primero, ...act } }; if (out.length && out[out.length - 1].fecha === m.fecha) out[out.length - 1] = e; else out.push(e); }
+  return out;
+}
+function vistaEspejo(el, p, r){
+  const G = Cuerpo3D.GRUPOS, est = estadosCuerpo(p), cu = p.cuerpo || {}, sexo = cu.sexo === 'Mujer' ? 'f' : 'h', musc = Object.fromEntries((p.musculos || []).map(m => [m.grupo, m]));
+  const max = Math.max(12, ...G.map(g => (musc[g] || {}).series || 0)), cuidado = g => (p.zonasCuidado || []).find(z => ZONA_MUSC.some(([re, l]) => re.test(z.zona) && l.includes(g)));
+  if (!G.includes(S.espMusc)) S.espMusc = (p.musculos || []).map(m => m.grupo).find(g => G.includes(g)) || 'Pecho';
+  let i = est.length - 1, api = null; const modo = () => S.espModo === 'medidas';
+  const faltan = [!cu.sexo && 'el sexo', !cu.estatura && 'la estatura'].filter(Boolean), sinCirc = est.length && !Object.values(Cuerpo3D.CIRC).some(k => est[i].m[k] != null);
+  el.innerHTML = `<div class="pc2"><div>
+      <div class="esp" id="esp"><div class="esp-carga" id="esp-carga"><span class="spin"></span>Cargando el cuerpo 3D…</div><div id="esp-tags"></div>
+        <div class="esp-btns"><button type="button" data-g="0">Frente</button><button type="button" data-g="1.5708">Lado</button><button type="button" data-g="3.1416">Espalda</button><button type="button" id="esp-modo" aria-pressed="false">Medidas</button></div></div>
+      ${est.length > 1 ? `<section class="card esp-t" style="margin-top:12px"><div class="row between"><b id="esp-f"></b><label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="esp-cmp" ${S.espCmp === false ? '' : 'checked'} style="width:18px;height:18px;margin:0">Comparar con el inicio</label></div>
+        <input type="range" id="esp-r" min="0" max="${est.length - 1}" step="1" value="${i}" aria-label="Fecha de las medidas"><div class="row between sub"><span>Inicio</span><span>Hoy</span></div></section>` : ''}
+      ${!est.length ? '<div class="notice" style="margin-top:12px">' + ICON.info + '<div>Aún no hay medidas: por ahora ves un cuerpo promedio. Registra peso y contornos para que se parezca a ti.</div></div>' : sinCirc ? '<div class="notice" style="margin-top:12px">' + ICON.info + '<div>Solo hay peso o % de grasa. Con cintura, cadera, pecho, brazos y piernas el cuerpo queda mucho más parecido.</div></div>' : ''}
+      ${faltan.length ? `<div class="notice" style="margin-top:12px">${ICON.info}<div>Falta ${faltan.join(' y ')} en la ficha; mientras tanto uso un valor promedio.</div></div>` : ''}
+      <button class="btn-ghost" id="esp-reg" style="width:100%;margin-top:12px;padding:11px">＋ Registrar peso y medidas</button>
+    </div><div id="esp-det"></div></div>`;
+  const detalle = () => {
+    const g = S.espMusc, m = musc[g], z = cuidado(g);
+    $('#esp-det').innerHTML = `<section class="card" style="margin-top:12px"><div class="row between"><div class="h2" style="font-size:20px">${g}</div><span class="sub">Últimas 4 semanas</span></div>
+      ${z ? `<div class="notice warn" style="margin-top:10px">${ICON.alert}<div>Zona en cuidado cerca: ${esc(z.zona.toLowerCase())}${z.lado && z.lado !== 'No aplica' ? ' (' + esc(z.lado.toLowerCase()) + ')' : ''}.</div></div>` : ''}
+      <div class="esp-datos num"><div><b>${m ? fmt(m.series, 1) : 0}</b>series</div><div><b>${m ? m.nEj : 0}</b>${m && m.nEj === 1 ? 'ejercicio' : 'ejercicios'}</div><div><b>${m && m.ultima ? fechaCorta(m.ultima) : '—'}</b>última vez</div></div>
+      ${m ? m.ejercicios.map(e => `<div class="list-row"><div><div style="font-weight:550">${esc(e.nombre)}</div><div class="sub">${e.series} ${e.series === 1 ? 'serie' : 'series'}</div></div><b class="num">${e.carga ? fmt(e.carga) + ' kg × ' + (e.reps ?? '—') : e.reps != null ? e.reps + ' reps' : ''}</b></div>`).join('') : '<p class="sub" style="margin-top:10px">Sin series registradas en este período.</p>'}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">${G.map(x => `<button type="button" class="chip ${x === g ? 'on' : ''}" data-mu="${x}">${x}${cuidado(x) ? ' ⚠️' : ''}</button>`).join('')}</div>
+      <p class="sub" style="margin-top:12px">Más intenso = más series. Cuenta 1 por el músculo principal y ½ por los demás. El cuerpo es una aproximación a partir de las medidas.</p></section>`;
+    $('#esp-det').querySelectorAll('[data-mu]').forEach(b => b.addEventListener('click', () => elegir(b.dataset.mu)));
+  };
+  const elegir = g => { S.espMusc = g; detalle(); if (api) api.elegir(g); };
+  const fecha = () => { const f = $('#esp-f'); if (f) f.textContent = fechaCorta(est[i].fecha) + (est[i].m['Peso kg'] != null ? ' · ' + fmt(est[i].m['Peso kg']) + ' kg' : ''); };
+  const botonModo = () => { const b = $('#esp-modo'); b.classList.toggle('on', modo()); b.setAttribute('aria-pressed', modo()); };
+  detalle(); fecha(); botonModo();
+  $('#esp-reg').addEventListener('click', () => abrirMedidas(p));
+  const arrancar = () => Cuerpo3D.montar($('#esp'), { sexo, alto: cu.estatura, calor: g => musc[g] ? Math.max(.08, musc[g].series / max) : 0, alToque: elegir, etiquetas: $('#esp-tags'),
+    etiqueta: (k, campo) => { if (/^(brazoI|musloI|pantI)$/.test(k) && est[i].m[campo.replace('Izq', 'Dere')] != null) return ''; const v = est[i].m[campo], d = v - est[0].m[campo], n = { brazoD: 'Brazo der.', brazoI: 'Brazo izq.', musloD: 'Muslo der.', musloI: 'Muslo izq.', pantD: 'Pantorr. der.', pantI: 'Pantorr. izq.' }[k] || campo.replace(' cm', ''); return n + '<br><b>' + fmt(v) + '</b> cm' + (Math.abs(d) >= .05 ? ' <i>' + (d > 0 ? '+' : '−') + fmt(Math.abs(d)) + '</i>' : ''); },
+  }).then(a => {
+    if (!a) return; api = a; S.espApi = a; $('#esp-carga').hidden = true;
+    a.medidas(est.length ? est[i].m : {}); a.inicio(est.length > 1 ? est[0].m : null); a.comparar(S.espCmp !== false); a.elegir(S.espMusc); a.modo(modo());
+  }).catch(e => { const c = $('#esp-carga'); if (!c) return; c.hidden = false; c.innerHTML = '<span>' + esc(e.message) + '</span><button type="button" class="btn-ghost" id="esp-re" style="color:#EDEDEF">Reintentar</button>'; $('#esp-re').addEventListener('click', () => { c.innerHTML = '<span class="spin"></span>Cargando el cuerpo 3D…'; arrancar(); }); });
+  arrancar();
+  el.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => api && api.girar(+b.dataset.g)));
+  $('#esp-modo').addEventListener('click', () => { S.espModo = modo() ? 'musculos' : 'medidas'; botonModo(); if (api) api.modo(modo()); });
+  const rg = $('#esp-r'); if (rg) rg.addEventListener('input', () => { i = +rg.value; fecha(); if (api) api.medidas(est[i].m, true); });
+  const cm = $('#esp-cmp'); if (cm) cm.addEventListener('change', () => { S.espCmp = cm.checked; if (api) api.comparar(cm.checked); });
+}
 function vistaConstancia(el, p){
   const sem = p.semanas || [];
   const conDatos = sem.filter(s => s.cumplimiento != null);
@@ -4114,9 +4460,9 @@ function vistaConstancia(el, p){
   el.innerHTML = `<div class="section-title">Últimas 8 semanas</div>
     <div class="tiles"><div class="tile"><div class="lbl">Cumplimiento medio</div><div class="val num">${prom ?? '—'}<small>%</small></div><div class="delta">Agua, comidas, proteína y entreno</div></div>
     <div class="tile"><div class="lbl">Entrenos (4 semanas)</div><div class="val num">${ent}</div><div class="delta num">${fmt(ent / 4)} por semana</div></div></div>
-    <section class="card" style="margin-top:12px"><div class="sub">Cumplimiento diario promedio (%)</div><div class="chart-box" style="height:170px"><canvas id="c-cump" aria-label="Cumplimiento por semana"></canvas></div></section>
+    <div class="pc2 igual"><section class="card" style="margin-top:12px"><div class="sub">Cumplimiento diario promedio (%)</div><div class="chart-box" style="height:170px"><canvas id="c-cump" aria-label="Cumplimiento por semana"></canvas></div></section>
     <section class="card" style="margin-top:12px"><div class="sub">Días entrenados por semana</div><div class="chart-box" style="height:150px"><canvas id="c-ent" aria-label="Entrenos por semana"></canvas></div>
-    ${tablaToggle('t-sem', ['Semana del', 'Cumplimiento', 'Entrenos'], sem.slice().reverse().map(s => [fechaCorta(s.semana), s.cumplimiento != null ? s.cumplimiento + '%' : '—', s.entrenos]))}</section>
+    ${tablaToggle('t-sem', ['Semana del', 'Cumplimiento', 'Entrenos'], sem.slice().reverse().map(s => [fechaCorta(s.semana), s.cumplimiento != null ? s.cumplimiento + '%' : '—', s.entrenos]))}</section></div>
     ${(p.metas || []).length ? `<div class="section-title">Metas</div><section class="card">${p.metas.map(metaHtml).join('')}</section>` : ''}`;
   activarTablas(el);
   const labels = sem.map(s => fechaCorta(s.semana));
@@ -4619,7 +4965,7 @@ async function demoApi(accion){
       ], progreso: pr } };
   }
   if (accion === 'progreso') {
-    const medidas = Array.from({ length: 12 }, (_, i) => ({ fecha: dAtras(77 - i * 7), 'Peso kg': +(68.4 - i * 0.22 + Math.sin(i) * 0.25).toFixed(1), 'Cintura cm': +(78 - i * 0.3).toFixed(1), 'Cadera cm': +(100 - i * 0.1).toFixed(1), '% grasa': +(29 - i * 0.25).toFixed(1) })).concat(DEMO_MEDIDAS);
+    const medidas = Array.from({ length: 12 }, (_, i) => ({ fecha: dAtras(77 - i * 7), 'Peso kg': +(68.4 - i * 0.22 + Math.sin(i) * 0.25).toFixed(1), 'Cintura cm': +(78 - i * 0.3).toFixed(1), 'Cadera cm': +(100 - i * 0.1).toFixed(1), '% grasa': +(29 - i * 0.25).toFixed(1), ...(i % 4 ? {} : { 'Pecho cm': 94 - i * .15, 'Cuello cm': 32.8, 'Brazo Dere cm': 28.5 + i * .1, 'Brazo Izq cm': 28.2 + i * .1, 'Muslo Dere cm': 58 + i * .05, 'Muslo Izq cm': 57.7 + i * .05, 'Pantorrilla Dere cm': 36.4, 'Pantorrilla Izq cm': 36.2 }) })).concat(DEMO_MEDIDAS);
     const mk = (nombre, ini, paso) => ({ ejercicio:nombre, puntos: Array.from({ length: 9 }, (_, i) => { const carga = ini + Math.floor(i / 2) * paso, reps = 10 + (i % 2) * 2;
       return { fecha: dAtras(60 - i * 7), carga, reps, pr: i === 8, e1rm: Math.round(carga * (1 + reps / 30) * 10) / 10, vol: carga * reps * 3 + (i % 3) * 40, series: 3 }; }) });
     const dSem = (hoyD.getDay() + 6) % 7 + 1;
@@ -4631,7 +4977,9 @@ async function demoApi(accion){
     const semanas = Array.from({ length: 8 }, (_, i) => { const d = new Date(lunes); d.setDate(d.getDate() - (7 - i) * 7); return { semana: iso(d), cumplimiento: [62, 70, 58, 75, 81, 77, 85, 72][i], entrenos: [3, 4, 2, 4, 5, 4, 5, 2][i] }; });
     return { ...base, progreso:{ medidas, cargas:[mk('Hip thrust en máquina', 45, 5), mk('Prensa de piernas 45°', 70, 5), mk('Jalón al pecho', 30, 2.5)], semanas,
       metas:[{ meta:'Bajar a 65 kg', unidad:'kg', inicial:68.4, actual:66.1, objetivo:65, limite: dAtras(-60), estado:'En curso' }, { meta:'Hip thrust 80 kg × 10', unidad:'kg', inicial:45, actual:65, objetivo:80, estado:'En curso' }, { meta:'Entrenar 4 veces por semana', unidad:'días', inicial:2, actual:4, objetivo:4, estado:'Lograda' }],
-      prs:[{ fecha: dAtras(3), ejercicio:'Hip thrust en máquina', carga:65, reps:12 }, { fecha: dAtras(10), ejercicio:'Prensa de piernas 45°', carga:90, reps:12 }], semana } };
+      prs:[{ fecha: dAtras(3), ejercicio:'Hip thrust en máquina', carga:65, reps:12 }, { fecha: dAtras(10), ejercicio:'Prensa de piernas 45°', carga:90, reps:12 }], semana, cuerpo: { sexo: DEMO_FICHA.Sexo, estatura: DEMO_FICHA['Estatura cm'] }, zonasCuidado: [{ zona: 'Rodilla', lado: 'Derecha' }], metasDia: { prot: 120, kcal: 1900, agua: 2500, sueno: 8, entrenos: 4 },
+      dias: Array.from({ length: 14 }, (_, i) => ({ fecha: dAtras(13 - i), prot: i === 4 ? null : 82 + (i * 17) % 45, kcal: i === 4 ? null : 1500 + (i * 131) % 520, agua: i === 13 ? 750 : 1400 + (i * 370) % 1300, sueno: i === 8 ? null : 6 + (i * 7 % 5) / 2, entreno: i % 2 === 0 })),
+      musculos: [['Glúteos', 52, 'Hip thrust en máquina', 65], ['Cuádriceps', 41, 'Prensa de piernas 45°', 90], ['Isquiotibiales', 26, 'Peso muerto rumano', 40], ['Espalda', 24, 'Jalón al pecho', 37.5], ['Core', 16, 'Plancha', null], ['Hombros', 12, 'Press militar', 17.5], ['Pecho', 9, 'Press con mancuernas', 12], ['Bíceps', 6, 'Curl con mancuernas', 8]].map(([grupo, series, nombre, carga], i) => ({ grupo, series, ultima: dAtras(i % 4), nEj: 1, ejercicios: [{ nombre, series, carga, reps: 12 }] })) } };
   }
   if (accion === 'comidas') {
     const pl = (dia, sem, mom, plato, prot, kcal, comido, aprobado = true) => ({ id: 'p' + dia + mom.length + sem, semana: sem, dia, momento: mom, plato, prot, kcal, carb: Math.round(kcal / 10), gras: Math.round(kcal / 40),

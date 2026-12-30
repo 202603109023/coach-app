@@ -136,6 +136,10 @@ input,select{font:inherit;color:inherit}
 .co-lis{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--border)}
 .co-lis>span:first-child{flex:1;min-width:0}.co-lis b{font-weight:600;display:block;overflow-wrap:anywhere}
 .co-lis em{font-style:normal;font-size:22px;color:var(--text-2);padding:0 6px}
+.co-lote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.co-lote .cab,.co-lote .fila{display:flex;align-items:center;gap:10px}.co-lote .cab>div,.co-lote .fila>span{flex:1;min-width:0}.co-lote .sub{display:block}
+.co-lote .cab .btn-ghost{padding:9px 16px}.co-lote .fila{margin-top:8px;padding-top:6px;border-top:1px solid var(--border);font-size:14px}.co-lote .fila b{font-weight:600;overflow-wrap:anywhere}
+.co-lote .fila button{width:40px;height:40px;color:var(--text-2);flex-shrink:0}
 .co-por{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 4px}
 .co-por button{width:48px;height:48px;border-radius:50%;border:1px solid var(--border-strong);font-size:23px}
 .co-por b{font-size:25px;min-width:90px;text-align:center}
@@ -1943,6 +1947,8 @@ window.Ficha3D = (function () {
 // Un bloque por comida con lo registrado y el plato del menú juntos. Se agrega con +: foto, voz, código, texto, ideas,
 // recientes o favoritas. La IA solo estima; se guarda después de revisar la porción.
 // Usa las funciones de index.html (api, enviar, abrirHoja, toast…). El servidor devuelve los valores ya multiplicados por las porciones.
+// El servidor guarda «Once / merienda»; en pantalla se muestra «Merienda»
+const verMom = m => m === 'Once / merienda' ? 'Merienda' : m;
 const MOMENTOS_APP = ['Desayuno', 'Pre-entreno', 'Almuerzo', 'Once / merienda', 'Cena', 'Snack'];
 const macros = x => `${fmt(x.prot, 0)} g prot · ${fmt(x.kcal, 0)} kcal`;
 const fechaCortaC = s => { const [y, m, d] = String(s).split('-'); return d + '/' + m; };
@@ -1999,7 +2005,7 @@ function renderComidas(r){
   for (const m of MOMENTOS_APP.concat('Post-entreno')) {
     const is = items.filter(x => grupo(x) === m), ps = platos.filter(x => grupo(x) === m);
     if (/entreno$/.test(m) && !is.length && !ps.length && !(m === 'Pre-entreno' && CO.extra.has(f))) continue;
-    h += `<section class="card co-blq"><div class="co-cab"><div><h2>${m}</h2><div class="sub num">${is.length ? lineaMac(sumaCo(is)) : ps.length ? 'Pendiente' : man ? 'Sin menú' : 'Sin registrar'}</div></div>${man ? '' : `<button type="button" class="co-mas" data-mas="${m}" aria-label="Agregar a ${m}">+</button>`}</div>`
+    h += `<section class="card co-blq"><div class="co-cab"><div><h2>${verMom(m)}</h2><div class="sub num">${is.length ? lineaMac(sumaCo(is)) : ps.length ? 'Pendiente' : man ? 'Sin menú' : 'Sin registrar'}</div></div>${man ? '' : `<button type="button" class="co-mas" data-mas="${m}" aria-label="Agregar a ${verMom(m)}">+</button>`}</div>`
       + is.map(x => `<div class="co-it${x.espera ? ' espera' : ''}"><button type="button" data-reg="${esc(x.id)}">${/^Menú: /.test(x.descripcion) ? '<span class="co-et v">✓ Del menú</span>' : ''}<div class="n">${/^\[foto\]/.test(x.descripcion) ? '📸 ' : ''}${esc(nombreCo(x.descripcion).slice(0, 110))}</div><div class="sub num">${x.espera ? esc(x.espera) : (x.por !== 1 ? fmt(x.por) + ' porciones · ' : '') + lineaMac(x)}</div></button></div>`).join('')
       + ps.map(p => `<div class="co-it plan"><button type="button" data-plato="${esc(p.id)}"><span class="co-et">Del menú</span><div class="n">${esc(p.plato)}</div><div class="sub num">${lineaMac(p)}</div></button>${man ? '' : `<button type="button" class="co-comi" data-comi="${esc(p.id)}">Me lo comí</button>`}</div>`).join('') + '</section>';
   }
@@ -2017,6 +2023,17 @@ function renderComidas(r){
   en('[data-c="semana"]', abrirSemanaMenu);
   en('[data-c="compras"]', () => abrirCompras());
   en('[data-c="pre"]', () => { CO.extra.add(f); pintarComidas(); });
+  pintarLote();
+}
+// Dentro de «Agregar»: lo que ya lleva esa comida, para sumar varios productos seguidos (yogur + avena + fruta)
+function pintarLote(){
+  const el = $('#co-lote'), c = datosComidas(); if (!el || !c || !sigueEn(el)) return;
+  const m = el.dataset.m, is = registradasDe(c, CO.fecha).filter(x => x.momento === m);
+  el.innerHTML = !is.length ? '' : `<div class="co-lote"><div class="cab"><div><b>${esc(verMom(m))}</b><span class="sub num">${lineaMac(sumaCo(is))}</span></div><button type="button" class="btn-ghost" data-listo>Listo</button></div>`
+    + is.map(x => `<div class="fila"><span${x.espera ? ` role="button" tabindex="0" data-pend="${esc(x.id)}"` : ''}><b>${esc(nombreCo(x.descripcion).slice(0, 60))}</b><span class="sub num">${x.espera ? esc(x.espera) : lineaMac(x)}</span></span>${x.espera ? '' : `<button type="button" data-quitar="${esc(x.id)}" aria-label="Quitar ${esc(nombreCo(x.descripcion).slice(0, 60))}">✕</button>`}</div>`).join('') + '</div>';
+  const l = el.querySelector('[data-listo]'); if (l) l.addEventListener('click', cerrarSheet);
+  el.querySelectorAll('[data-pend]').forEach(b => b.addEventListener('click', () => abrirRegistrada(b.dataset.pend)));
+  el.querySelectorAll('[data-quitar]').forEach(b => b.addEventListener('click', () => { const x = is.find(y => y.id === b.dataset.quitar); if (x) borrarComida(x); }));
 }
 
 // ─── Guardar, corregir, borrar ───
@@ -2028,13 +2045,20 @@ function toastDeshacer(msg, fn){
 }
 const otrasVistas = () => invalidar('progreso', 'clientes', 'inicio', 'hoy');
 // x: { descripcion, q, gr, kcal, prot, carb, gras, comentario, codigo, recetaId } con los valores de UNA porción
-async function guardarComida(momento, x, por, origen, cid){
+// seguir: la hoja queda abierta para agregar otro producto a la misma comida
+async function guardarComida(momento, x, por, origen, cid, seguir){
   const clave = claveCo(), r0 = S.cache[clave], c = r0 && r0.comidas; if (!c) return;
   const fecha = CO.fecha, datos = { cid: cid || Date.now().toString(36) + Math.random().toString(36).slice(2, 10), fecha, momento, por, origen };
   for (const k of ['descripcion', 'q', 'gr', 'comentario', 'codigo', 'recetaId'].concat(MACROS4)) if (x[k] !== undefined && x[k] !== null) datos[k] = x[k];
   const tmp = { clave, fecha, item: { ...datos, ...porVeces(x, por), id: 'tmp-' + datos.cid, espera: 'Guardando…' } };
-  CO.tmp.push(tmp); cerrarSheet(); pintarComidas();
+  CO.tmp = CO.tmp.filter(y => y.item.cid !== datos.cid).concat(tmp); if (!seguir) cerrarSheet(); pintarComidas();
   const r = await enviar('guardar_comida', datos);
+  const hoja = $('#sheet').classList.contains('on');
+  if ((!r || !r.ok) && (hoja || S.tab !== 'comidas' || claveCo() !== clave)) {
+    // Está haciendo otra cosa: queda marcada en la lista para reintentar, sin sumar al total
+    Object.assign(tmp.item, porVeces({}, 0), { espera: '⚠️ No se guardó. Toca aquí para reintentar' }); tmp.re = { x, por, origen };
+    pintarComidas(); toast((r && r.mensaje) || 'No se guardó. Intenta de nuevo.', 'err'); return;
+  }
   CO.tmp = CO.tmp.filter(y => y !== tmp);
   if (!r || !r.ok) {
     pintarComidas(); toast((r && r.mensaje) || 'No se guardó. Intenta de nuevo.', 'err');
@@ -2051,6 +2075,7 @@ async function guardarComida(momento, x, por, origen, cid){
   const nom = nombreCo(r.comida.descripcion);
   c.recientes = [{ ...x, nombre: nom, momento }].concat(c.recientes.filter(y => y.nombre.toLowerCase() !== nom.toLowerCase()));
   pintarComidas();
+  if ($('#sheet').classList.contains('on')) return;   // en la hoja ya se ve en la lista, con ✕ para quitarla
   toastDeshacer('🍽️ ' + nom.slice(0, 50) + ': registrado', () => borrarComida(r.comida, true));
 }
 async function comerPlato(id, b){
@@ -2101,20 +2126,30 @@ function enlazarPorciones(body, x, uno, n){
   return () => n;
 }
 function revisarComida(m, x, origen, nota, cid){
-  const body = abrirHoja(`<div class="eyebrow">Revisa antes de guardar · ${esc(m)}</div>
+  const body = abrirHoja(`<div class="eyebrow">Revisa antes de guardar · ${esc(verMom(m))}</div>
     <input class="ck-in" id="co-nom" maxlength="200" aria-label="Nombre de la comida" value="${esc(x.descripcion)}" style="font-weight:650">
     ${porcionesHTML(x)}
     ${nota ? `<p class="sub" style="margin-top:14px">${esc(nota)}</p>` : ''}${x.comentario ? `<div class="notice" style="margin-top:12px"><div>${esc(x.comentario)}</div></div>` : ''}
-    <button type="button" class="btn-primary" id="co-ok">Guardar en ${esc(m)}</button>`);
+    <button type="button" class="btn-primary" id="co-ok">Guardar en ${esc(verMom(m))}</button><button type="button" class="btn-ghost co-sec" id="co-otro">+ Guardar y agregar otro</button>`);
   const n = enlazarPorciones(body, x, x, x.por || 1);
-  body.querySelector('#co-ok').addEventListener('click', () => {
+  const guardar = seguir => {
     const nom = body.querySelector('#co-nom').value.trim(); if (!nom) { toast('Escribe un nombre.', 'err'); return; }
-    guardarComida(m, { ...x, descripcion: nom }, n(), origen, cid);
-  });
+    guardarComida(m, { ...x, descripcion: nom }, n(), origen, cid, seguir);
+    if (seguir) agregarComida(m);
+  };
+  body.querySelector('#co-ok').addEventListener('click', () => guardar(false));
+  body.querySelector('#co-otro').addEventListener('click', () => guardar(true));
+  return body;
 }
 function abrirRegistrada(id){
   const c = datosComidas(); if (!c) return;
-  if (id.startsWith('tmp-')) return;
+  if (id.startsWith('tmp-')) {
+    const t = CO.tmp.find(y => y.item.id === id); if (!t || !t.re) return;
+    const body = revisarComida(t.item.momento, { ...t.re.x, por: t.re.por }, t.re.origen, 'No se pudo guardar. Tus datos siguen aquí.', t.item.cid);
+    body.insertAdjacentHTML('beforeend', '<button type="button" class="co-del" id="co-quitar">Descartar</button>');
+    body.querySelector('#co-quitar').addEventListener('click', () => { CO.tmp = CO.tmp.filter(y => y !== t); cerrarSheet(); pintarComidas(); });
+    return;
+  }
   if (id.startsWith('cola-')) {
     const cid = id.slice(5), x = colaLeer().find(y => y.datos && y.datos.cid === cid); if (!x) return;
     const body = abrirHoja(`<div class="eyebrow">Pendiente de enviar</div><div class="h2" style="margin:2px 0 6px;font-size:20px">${esc(x.datos.descripcion)}</div><p class="sub">Está guardada en este teléfono y se enviará sola al volver la señal.</p><button type="button" class="btn-ghost co-sec" id="co-quitar">Quitar</button>`);
@@ -2123,10 +2158,10 @@ function abrirRegistrada(id){
   }
   const dia = c.diario.find(d => d.registradas.some(y => y.id === id)), x = dia && dia.registradas.find(y => y.id === id); if (!x) return;
   const moms = MOMENTOS_APP.concat(MOMENTOS_APP.includes(x.momento) ? [] : [x.momento || 'Snack']);
-  const body = abrirHoja(`<div class="eyebrow">${esc(x.momento)}</div><div class="h2" style="margin:2px 0 6px;font-size:20px">${esc(nombreCo(x.descripcion))}</div>
+  const body = abrirHoja(`<div class="eyebrow">${esc(verMom(x.momento))}</div><div class="h2" style="margin:2px 0 6px;font-size:20px">${esc(nombreCo(x.descripcion))}</div>
     ${porcionesHTML(x)}
     ${x.comentario ? `<div class="notice" style="margin-top:12px"><div>${esc(x.comentario)}</div></div>` : ''}
-    <div class="ck-sec">Mover a</div><select class="ck-in" id="co-mv" aria-label="Mover a">${[...new Set(moms)].map(m => `<option ${m === x.momento ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+    <div class="ck-sec">Mover a</div><select class="ck-in" id="co-mv" aria-label="Mover a">${[...new Set(moms)].map(m => `<option value="${esc(m)}" ${m === x.momento ? 'selected' : ''}>${esc(verMom(m))}</option>`).join('')}</select>
     <button type="button" class="btn-primary" id="co-ok">Guardar cambios</button><button type="button" class="co-del" id="co-del">🗑️ Borrar</button>`);
   const por = x.por || 1, n = enlazarPorciones(body, x, porVeces(x, 1 / por), por);
   body.querySelector('#co-ok').addEventListener('click', async ev => {
@@ -2148,7 +2183,7 @@ function agregarComida(m){
   const rec = c.recientes.map(x => ({ ...x, descripcion: x.nombre, origen: x.codigo ? 'codigo' : 'reciente' }));
   const menu = c.semanas.filter(s => s.aprobada).flatMap(s => s.dias.flatMap(d => d.platos)).map(p => ({ ...p, descripcion: p.plato, origen: 'reciente' }));
   const vistos = new Set(), todo = rec.concat(fav, menu).filter(x => { const k = x.descripcion.toLowerCase(); return !vistos.has(k) && vistos.add(k); });
-  const body = abrirHoja(`<div class="eyebrow">${esc(m)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Agregar</div>
+  const body = abrirHoja(`<div class="eyebrow">${esc(verMom(m))}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Agregar</div><div id="co-lote" data-m="${esc(m)}"></div>
     <div class="co-modos">${[['foto', '📷', 'Foto'], ['voz', '🎤', 'Voz'], ['codigo', '🏷️', 'Código'], ['texto', '✏️', 'Escribir'], ['ideas', '💡', 'Ideas']].map(([k, i, n]) => `<button type="button" data-modo="${k}"><span aria-hidden="true">${i}</span>${n}</button>`).join('')}</div>
     <input class="ck-in" id="co-q" type="search" placeholder="Buscar en tus comidas" aria-label="Buscar en tus comidas" style="margin-top:12px">
     <div class="seg" style="margin-top:12px"><button type="button" class="on" data-l="r">Recientes</button><button type="button" data-l="f">⭐ Favoritas</button></div><div id="co-res"></div>`);
@@ -2162,16 +2197,20 @@ function agregarComida(m){
   };
   body.querySelector('#co-q').addEventListener('input', ver);
   body.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { lista = b.dataset.l; body.querySelectorAll('[data-l]').forEach(y => y.classList.toggle('on', y === b)); ver(); }));
-  body.querySelector('#co-res').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { const x = vis[b.dataset.i]; guardarComida(m, x, 1, x.origen); } });
+  body.querySelector('#co-res').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return;
+    const x = vis[b.dataset.i], s = b.querySelector('em'); b.disabled = true; s.textContent = '✓';   // un doble toque no la suma dos veces
+    setTimeout(() => { b.disabled = false; s.textContent = '+'; }, 1200);
+    guardarComida(m, x, 1, x.origen, null, true);
+  });
   const MODOS = { foto: () => describirComida(m, true), texto: () => describirComida(m), voz: () => vozComida(m), codigo: () => codigoComida(m), ideas: () => ideasComida(m) };
   body.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => MODOS[b.dataset.modo]()));
-  ver();
+  ver(); pintarLote();
 }
 // ¿Sigue la persona en la hoja donde pidió esto? (la IA tarda y pudo abrir otra cosa)
 const sigueEn = el => el.isConnected && $('#sheet').classList.contains('on');
 function describirComida(m, conFoto, textoInicial, extra){
   let foto = null; const etiqueta = !!(extra && extra.etiqueta), codigo = extra && extra.codigo;
-  const body = abrirHoja(`<div class="eyebrow">${esc(m)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${etiqueta ? 'Foto de la etiqueta' : conFoto ? 'Foto del plato' : '¿Qué comiste?'}</div>
+  const body = abrirHoja(`<div class="eyebrow">${esc(verMom(m))}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${etiqueta ? 'Foto de la etiqueta' : conFoto ? 'Foto del plato' : '¿Qué comiste?'}</div>
     <p class="sub">${etiqueta ? 'Que se vea completa la tabla nutricional, de cerca y sin brillo.' : 'Si sabes los gramos, mejor: por ejemplo «150 g de pollo, 1 taza de arroz y ensalada».'}</p>
     ${conFoto ? botonesFoto('cm-foto') + '<img class="foto-prev" id="cm-prev" hidden alt="Foto elegida">' : ''}
     ${etiqueta ? '' : `<textarea class="ck-in" id="cm-txt" rows="3" maxlength="400" aria-label="Lo que comiste" placeholder="${conFoto ? 'Agrega detalles (opcional)' : 'Escribe lo que comiste'}">${esc(textoInicial || '')}</textarea>`}
@@ -2194,7 +2233,7 @@ function describirComida(m, conFoto, textoInicial, extra){
   });
 }
 function ideasComida(m){
-  const body = abrirHoja(`<div class="eyebrow">${esc(m)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Ideas para lo que te falta</div>
+  const body = abrirHoja(`<div class="eyebrow">${esc(verMom(m))}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Ideas para lo que te falta</div>
     <p class="sub">La IA propone 3 recetas según lo que te falta hoy de proteína y calorías, tus gustos y tu entreno.</p>
     <button type="button" class="btn-primary" id="id-ok">💡 Pedir ideas</button><div id="id-res"></div>`);
   body.querySelector('#id-ok').addEventListener('click', async ev => {
@@ -2226,7 +2265,7 @@ function htmlReceta(o){
 // ─── Voz ───
 const sinPermiso = e => /NotAllowed|Security|Permission/i.test((e && e.name) + ' ' + (e && e.message));
 async function vozComida(m){
-  const body = abrirHoja(`<div class="eyebrow">${esc(m)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Cuéntame qué comiste</div>
+  const body = abrirHoja(`<div class="eyebrow">${esc(verMom(m))}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Cuéntame qué comiste</div>
     <div class="co-mic" id="vz-mic" aria-hidden="true">🎤</div><p id="vz-est" style="text-align:center;font-weight:600" role="status">Preparando el micrófono…</p>
     <p class="sub" style="text-align:center;margin-top:4px">Por ejemplo: «dos huevos revueltos con pan integral y un plátano».</p>
     <button type="button" class="btn-primary" id="vz-fin" disabled>Terminé de hablar</button><button type="button" class="btn-ghost co-sec" id="vz-esc">✏️ Mejor lo escribo</button>`);
@@ -2260,7 +2299,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ─── Código de barras ───
 async function codigoComida(m){
-  const body = abrirHoja(`<div class="eyebrow">${esc(m)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Escanea el código</div>
+  const body = abrirHoja(`<div class="eyebrow">${esc(verMom(m))}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">Escanea el código</div>
     <div class="co-visor"><video id="cb-v" playsinline muted aria-label="Cámara"></video><i></i></div><p class="sub" id="cb-est" style="text-align:center;margin-top:8px" role="status">Preparando la cámara…</p>
     <div class="ck-sec">O escribe los números</div><div class="agua-otro" style="margin-top:4px"><input id="cb-n" inputmode="numeric" maxlength="13" placeholder="7800000000000" aria-label="Número del código de barras"><button type="button" class="btn-ghost" id="cb-ok">Buscar</button></div>`);
   const est = body.querySelector('#cb-est'), bOk = body.querySelector('#cb-ok');
@@ -2272,7 +2311,7 @@ async function codigoComida(m){
     if (!sigueEn(bOk)) return;
     if (!r || !r.ok) { buscando = false; bOk.disabled = false; est.textContent = (r && r.mensaje) || 'No se pudo buscar. Intenta de nuevo.'; body.querySelector('#cb-n').value = codigo; return; }
     if (r.encontrado) { revisarComida(m, { ...r.comida, codigo }, 'codigo', r.propio ? 'Ya lo registraste antes.' : 'Datos de Open Food Facts, una base que llenan voluntarios: compáralos con la etiqueta.'); return; }
-    const b = abrirHoja(`<div class="eyebrow">${esc(m)} · ${esc(codigo)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">No encontré ese producto</div>
+    const b = abrirHoja(`<div class="eyebrow">${esc(verMom(m))} · ${esc(codigo)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">No encontré ese producto</div>
       <p class="sub">Saca una foto a la tabla nutricional y quedará guardado para la próxima vez que lo escanees.</p>
       <button type="button" class="btn-primary" id="nf-foto">📷 Foto de la etiqueta</button><button type="button" class="btn-ghost co-sec" id="nf-esc">✏️ Escribirlo</button>`);
     b.querySelector('#nf-foto').addEventListener('click', () => describirComida(m, true, '', { etiqueta: true, codigo }));
@@ -2298,7 +2337,7 @@ function abrirPlato(id){
   const c = datosComidas(); if (!c) return;
   const p = [...c.hoy, ...c.manana, ...c.semanas.flatMap(s => s.dias.flatMap(d => d.platos))].find(x => x.id === id); if (!p) return;
   const puede = c.hoy.some(x => x.id === id && !x.comido);
-  const body = abrirHoja(`<div class="eyebrow">${esc(p.dia)} · ${esc(p.momento)}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(p.plato)}</div>${cuadrosMac(p)}
+  const body = abrirHoja(`<div class="eyebrow">${esc(p.dia)} · ${esc(verMom(p.momento))}</div><div class="h2" style="margin:2px 0 4px;font-size:22px">${esc(p.plato)}</div>${cuadrosMac(p)}
     <div class="group-label" style="margin-top:14px">🛒 Ingredientes</div><ul style="margin:6px 0 0 18px;font-size:14px">${p.ingredientes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     ${p.preparacion ? `<div class="group-label" style="margin-top:14px">👩‍🍳 Preparación</div><p style="font-size:14px;margin-top:6px">${esc(p.preparacion)}</p>` : ''}
     ${p.comido ? '<p class="sub" style="margin-top:14px">✅ Ya lo registraste.</p>' : puede ? '<button type="button" class="btn-primary" id="pl-comi">✅ Me lo comí</button>' : ''}`);
@@ -2306,7 +2345,7 @@ function abrirPlato(id){
   if (b) b.addEventListener('click', () => { CO.fecha = c.fecha; comerPlato(id, b); });
 }
 const htmlDiasMenu = (s, hoy) => s.dias.map(d => `<div class="group-label" style="margin-top:14px">${esc(d.dia)}${d.dia === hoy ? ' · hoy' : ''} · ${lineaMac(sumaCo(d.platos))}</div>`
-  + d.platos.map(p => `<button type="button" class="co-lis" data-pl="${esc(p.id)}"><span><span class="sub">${esc(p.momento)}</span><b>${p.comido ? '✅ ' : ''}${esc(p.plato)}</b><span class="sub num">${lineaMac(p)}</span></span>${ICON.chev}</button>`).join('')).join('');
+  + d.platos.map(p => `<button type="button" class="co-lis" data-pl="${esc(p.id)}"><span><span class="sub">${esc(verMom(p.momento))}</span><b>${p.comido ? '✅ ' : ''}${esc(p.plato)}</b><span class="sub num">${lineaMac(p)}</span></span>${ICON.chev}</button>`).join('')).join('');
 function abrirSemanaMenu(){
   const c = datosComidas(); if (!c) return;
   const sem = c.semanas.filter(s => s.aprobada), actual = (c.hoy[0] || {}).semana;
@@ -6036,7 +6075,7 @@ async function demoEnviar(accion, d){
   if (accion === 'comer_receta') { DEMO_COMIDAS.push({ id: 'c' + (DEMO_COMIDAS.length + 1), momento: 'Snack', descripcion: 'Receta: idea del coach', kcal: 300, prot: 30, carb: 20, gras: 10, comentario: '' }); return { ok: true, mensaje: '🍽️ Registrada\n💪 Proteína hoy: ' + DEMO_COMIDAS.reduce((a, x) => a + x.prot, 0) + ' / 140 g' }; }
   if (accion === 'favorita') return { ok: true, mensaje: '⭐ Guardada en tus favoritas.' };
   if (accion === 'borrar_comida') { const i = DEMO_COMIDAS.findIndex(x => x.id === d.id); if (i >= 0) DEMO_BORR[d.id] = DEMO_COMIDAS.splice(i, 1)[0]; return { ok: true, mensaje: 'Comida borrada.' }; }
-  if (accion === 'ideas_receta') return { ok: true, intro: '🍳 Te faltan 70 g de proteína y quedan ~1.200 kcal hoy.\nTe propongo opciones rápidas y altas en proteína.', opciones: [1, 2, 3].map(i => ({ id: 'r' + i, nombre: ['Bowl de atún con quínoa', 'Wrap de pollo y palta', 'Yogur griego con frutos rojos y granola'][i - 1], momento: d.momento || 'Once / merienda', tiempo: 10 + i * 5, kcal: 350 + i * 50, prot: 25 + i * 5, carb: 30, gras: 10, ingredientes: ['Ingrediente 1', 'Ingrediente 2'], preparacion: ['Paso 1', 'Paso 2'] })) };
+  if (accion === 'ideas_receta') return { ok: true, intro: '🍳 Te faltan 70 g de proteína y quedan ~1.200 kcal hoy.\nTe propongo opciones rápidas y altas en proteína.', opciones: [1, 2, 3].map(i => ({ id: 'r' + i, nombre: ['Bowl de atún con quínoa', 'Wrap de pollo y verduras', 'Yogur griego con frutos rojos y granola'][i - 1], momento: d.momento || 'Once / merienda', tiempo: 10 + i * 5, kcal: 350 + i * 50, prot: 25 + i * 5, carb: 30, gras: 10, ingredientes: ['Ingrediente 1', 'Ingrediente 2'], preparacion: ['Paso 1', 'Paso 2'] })) };
   if (accion === 'compras') return { ok: true, mensaje: '🛒 Lista de compras (desde hoy hasta el domingo)\n\n🥩 Proteínas\n• Pechuga de pollo 1,2 kg\n• Salmón 600 g\n\n🥬 Verduras y frutas\n• Plátanos 6\n• Lechuga 2\n\n🍚 Despensa\n• Arroz 1 kg\n• Avena 500 g' };
   if (accion === 'foto_progreso') { DEMO_FOTOS.push({ id: 'f' + (DEMO_FOTOS.length + 1), fecha: new Date().toISOString().slice(0, 10), vista: d.vista, peso: 66.1, nota: d.nota || '', url: 'data:image/jpeg;base64,' + d.foto }); return { ok: true, mensaje: '📸 Foto guardada en tu progreso.' }; }
   if (accion === 'borrar_foto') { const f = DEMO_FOTOS.find(x => x.id === d.id); if (f) f.borrada = true; return { ok: true, mensaje: 'Foto eliminada.' }; }
@@ -6260,7 +6299,7 @@ async function demoApi(accion){
       ingredientes: ['150 g de pollo', '1 taza de arroz', 'Ensalada verde'], preparacion: 'Cocina el arroz, saltea el pollo con ajo y sirve con la ensalada.', comido: comido || DEMO_COMIDO.has('p' + dia + mom.slice(0, 3) + sem), aprobado });
     const dS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], hoyN = dS[hoyD.getDay()], manN = dS[(hoyD.getDay() + 1) % 7];
     const L = iso(lunes), Lp = (() => { const d = new Date(lunes); d.setDate(d.getDate() + 7); return iso(d); })();
-    const dia = (n, s) => [pl(n, s, 'Desayuno', 'Avena con yogur griego y plátano', 28, 450), pl(n, s, 'Almuerzo', 'Pollo al ajo con arroz y ensalada', 45, 650), pl(n, s, 'Once / merienda', 'Pan integral con huevo y palta', 22, 380), pl(n, s, 'Cena', 'Salmón con papas y verduras', 38, 560)];
+    const dia = (n, s) => [pl(n, s, 'Desayuno', 'Avena con yogur griego y plátano', 28, 450), pl(n, s, 'Almuerzo', 'Pollo al ajo con arroz y ensalada', 45, 650), pl(n, s, 'Once / merienda', 'Pan integral con huevo y queso fresco', 22, 380), pl(n, s, 'Cena', 'Salmón con papas y verduras', 38, 560)];
     const semAct = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map(d => ({ dia: d, platos: dia(d, L) }));
     const prop = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map(d => ({ dia: d, platos: dia(d, Lp).map(p => ({ ...p, aprobado: false })) }));
     const manSem = hoyD.getDay() === 0 ? Lp : L, hoyPl = dia(hoyN, L), manPl = DEMO_MENU_OK ? dia(manN, manSem) : hoyD.getDay() === 0 ? [] : dia(manN, L);

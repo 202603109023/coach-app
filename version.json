@@ -1,6 +1,6 @@
 {
-  "version": "3.7",
-  "build": 27,
+  "version": "3.8",
+  "build": 28,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Comidas nueva: tu menú y lo que comes en un solo lugar. Registra con foto, voz, código de barras o texto."
+  "notas": "Agrega varios productos a una misma comida. Recetas neutrales, que se entienden donde estés."
 }

@@ -1,6 +1,6 @@
 {
-  "version": "3.8",
-  "build": 28,
+  "version": "4.1",
+  "build": 31,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Agrega varios productos a una misma comida. Recetas neutrales, que se entienden donde estés."
+  "notas": "Ícono nuevo en 3D, medidas de agua a tu gusto, recetas con fotos, suplementos y nuevo estilo."
 }

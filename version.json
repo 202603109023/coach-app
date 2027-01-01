@@ -1,6 +1,6 @@
 {
-  "version": "4.1",
-  "build": 31,
+  "version": "4.2",
+  "build": 32,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Ícono nuevo en 3D, medidas de agua a tu gusto, recetas con fotos, suplementos y nuevo estilo."
+  "notas": "Ahora puedes ver el código actual de cada cliente o coach sin cambiarlo."
 }

@@ -3313,8 +3313,10 @@ async function api(accion){
     let res;
     try {
       res = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json', 'ngrok-skip-browser-warning':'1' }, body: JSON.stringify({ ...cred(), accion, usuarioId: S.usuarioId }) });
-    } catch (e) { throw new Error('No hay conexión con el coach. Puede que el computador del servidor esté apagado; intenta más tarde.'); }
-    try { r = await res.json(); } catch (e) { throw new Error('El servidor del coach no respondió bien (' + res.status + '). Intenta en un rato.'); }
+    } catch (e) { throw Object.assign(new Error('No hay conexión con el coach. Puede que el computador del servidor esté apagado; intenta más tarde.'), { red: true }); }
+    try { r = await res.json(); } catch (e) { r = null; }
+    // Sin respuesta útil (servidor apagado o reiniciándose): es un fallo pasajero, no un problema de la cuenta
+    if (!r || (!r.ok && !r.error && !r.mensaje)) throw Object.assign(new Error('El servidor del coach no respondió bien (' + res.status + '). Intenta en un rato.'), { red: true });
   }
   if (r && r.error === 'llave') { salirApp(); throw new Error(r.mensaje); }
   if (!r || !r.ok) throw new Error((r && r.mensaje) || 'Error de conexión');
@@ -3438,7 +3440,7 @@ window.addEventListener('scroll', () => { const t = $('#topbar'); t.classList.to
 
 function limpiarCharts(){ S.charts.forEach(c => c.destroy()); S.charts = []; }
 function cargando(){ limpiarCharts(); $('#view').innerHTML = '<div style="margin-top:8px"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'; }
-function error(msg){ $('#view').innerHTML = `<div class="notice warn" style="margin-top:8px">${ICON.alert}<div>${esc(msg)}</div></div>`; }
+function error(msg){ $('#view').innerHTML = `<div class="notice warn" data-error style="margin-top:8px">${ICON.alert}<div>${esc(msg)}</div></div>`; }
 
 async function render(){
   cargando();
@@ -6621,10 +6623,51 @@ function pantallaLlave(msg){
 function salirApp(){
   LLAVE = '';
   // Los avisos de suplementos son de la cuenta que sale: se cancelan y vuelven al entrar de nuevo
-  try { localStorage.removeItem('llaveApp'); if (LN && suLeer()) { localStorage.setItem('suplRec', JSON.stringify({ lista: [], fecha: '', tomas: [] })); aplicarRecordatorios(true); } } catch (e) {}
+  try { localStorage.removeItem('llaveApp'); localStorage.removeItem('rolApp'); if (LN && suLeer()) { localStorage.setItem('suplRec', JSON.stringify({ lista: [], fecha: '', tomas: [] })); aplicarRecordatorios(true); } } catch (e) {}
 }
 
 // ─── Inicio ──────────────────────────────────────────────────────
+// Quién entra (rol y clientes). Si la consulta falla por señal o por el servidor, se usa el último rol conocido
+// (solo para mostrar las opciones: los permisos los revisa siempre el servidor) y se reintenta hasta lograrlo.
+let _inicioT = null, _inicioPend = false, _inicioYa = false;
+function mostrarRol(rol, nombre, usuarios){
+  aplicarModo(rol);
+  if (!(usuarios && usuarios.length) && S.rol !== 'Coach' && S.rol !== 'Dueño') { $('#rol-chip').hidden = $('#tab-clientes').hidden = $('#user-select').hidden = true; document.querySelectorAll('.tab').forEach(b => { if (TABS_CLIENTE.includes(b.dataset.tab)) b.hidden = false; }); return; }
+  const sel = $('#user-select'), antes = S.usuarioId || '';
+  sel.innerHTML = `<option value="">${esCoachSolo() ? 'Mis clientes' : esc(String(nombre || '').split(' ')[0]) + ' (yo)'}</option>` + (usuarios || []).map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+  sel.value = antes;
+  sel.hidden = !(usuarios || []).length;
+  if (!sel.dataset.listo) { sel.dataset.listo = '1'; sel.addEventListener('change', () => {
+    S.usuarioId = sel.value || null; S.abiertos.clear();
+    if (esCoachSolo() && !S.usuarioId) irA('clientes');
+    else if (S.tab === 'clientes') irA('hoy'); else { aplicarTabsCoach(); render(); }
+  }); }
+  $('#tab-clientes').hidden = false;     // panel del coach
+}
+async function pedirInicio(){
+  clearTimeout(_inicioT); _inicioPend = false;
+  const uid = S.usuarioId;
+  try {
+    S.usuarioId = null; const pedido = api('inicio'); S.usuarioId = uid;   // siempre sobre la propia cuenta
+    const r = await pedido, yo = r.yo || {};
+    try { if (!DEMO && !INIT) localStorage.setItem('rolApp', JSON.stringify({ rol: yo.rol, nombre: yo.nombre })); } catch (e) {}
+    mostrarRol(yo.rol, yo.nombre, r.usuarios);
+    return true;
+  } catch (e) {
+    if (!e.red) { if (!INIT && !DEMO && !LLAVE) pantallaLlave(e.message); else error(e.message); return false; }
+    _inicioPend = true; _inicioT = setTimeout(reintentarInicio, 10000);
+    if (!S.rol) { let g = null; try { g = JSON.parse(localStorage.getItem('rolApp') || 'null'); } catch (x) {} if (g && !INIT) mostrarRol(g.rol, g.nombre, []); }
+    return true;
+  }
+}
+async function reintentarInicio(){
+  if (!_inicioPend) return;
+  const antes = S.rol;
+  if (!await pedirInicio() || _inicioPend) return;
+  if (esCoachSolo() && antes !== 'Coach') irA('clientes');
+  else if (S.tab === 'clientes' && $('#tab-clientes').hidden) irA('hoy');
+  else if ($('#view [data-error]')) render();      // lo que no cargó por la misma caída
+}
 async function iniciar(){
   if (TG) { TG.ready(); TG.expand(); TG.onEvent && TG.onEvent('themeChanged', () => { aplicarTema(); limpiarCharts(); render(); }); }
   aplicarTema();
@@ -6641,24 +6684,10 @@ async function iniciar(){
   pintarCola(); vaciarCola();
   setInterval(() => { vaciarCola(); revisarNoLeidos(); }, 180000);
   document.addEventListener('visibilitychange', () => { actualizarPantalla(); if (document.visibilityState === 'visible') { vaciarCola(); revisarNoLeidos(); } });
-  try {
-    const r = await api('inicio');
-    aplicarModo(r.yo && r.yo.rol);
-    if ((r.usuarios && r.usuarios.length) || S.rol === 'Coach' || S.rol === 'Dueño') {
-      const sel = $('#user-select');
-      const primera = esCoachSolo() ? 'Mis clientes' : esc(r.yo.nombre.split(' ')[0]) + ' (yo)';
-      sel.innerHTML = `<option value="">${primera}</option>` + (r.usuarios || []).map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
-      sel.hidden = !(r.usuarios || []).length;
-      sel.addEventListener('change', () => {
-        S.usuarioId = sel.value || null; S.abiertos.clear();
-        if (esCoachSolo() && !S.usuarioId) irA('clientes');
-        else if (S.tab === 'clientes') irA('hoy'); else { aplicarTabsCoach(); render(); }
-      });
-      $('#tab-clientes').hidden = false;     // panel del coach
-      if (esCoachSolo()) irA('clientes');    // el coach entra directo a sus clientes
-    }
-  } catch (e) { if (!INIT && !DEMO && !LLAVE) pantallaLlave(e.message); else error(e.message); return; }
-  render();
+  if (!await pedirInicio()) return;
+  if (!_inicioYa) { _inicioYa = true; window.addEventListener('online', () => setTimeout(reintentarInicio, 1000)); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reintentarInicio(); }); }
+  if (esCoachSolo()) irA('clientes');    // el coach entra directo a sus clientes
+  else render();
   actualizarPantalla();
   revisarNoLeidos();
   abrirTabPedida();

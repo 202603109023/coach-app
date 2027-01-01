@@ -1,6 +1,6 @@
 {
-  "version": "4.2",
-  "build": 32,
+  "version": "4.3",
+  "build": 33,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Ahora puedes ver el código actual de cada cliente o coach sin cambiarlo."
+  "notas": "Arreglo: las opciones de coach ya no desaparecen si falla la conexión al abrir."
 }

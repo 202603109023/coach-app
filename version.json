@@ -1,6 +1,6 @@
 {
-  "version": "4.4",
-  "build": 34,
+  "version": "4.5",
+  "build": 35,
   "apk": "https://202603109023.github.io/coach-app/CoachFitness.apk",
-  "notas": "Zonas de pulso según cada persona, guía de tu Coach IA para usarlas y descanso activo."
+  "notas": "Al agregar un suplemento ves qué dicen los estudios y a qué hora tomarlo. El Coach IA ya conoce tus zonas de pulso."
 }

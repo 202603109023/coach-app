@@ -701,6 +701,7 @@ body[data-tab="comidas"] .topbar.scrolled{background:none;-webkit-backdrop-filte
 .co-lis>svg:last-child{transform:rotate(-90deg);color:var(--muted);flex-shrink:0}
 .co-pie.tres{grid-template-columns:repeat(3,1fr)}
 .su-dos{display:grid;grid-template-columns:96px 1fr;gap:8px}.su-dos .ck-in,.su-fec .ck-in{margin-top:0}.su-dos .num{text-align:center}
+.su-info{margin-top:16px;padding:16px;border-radius:16px;background:var(--surface-2)}.su-info p{margin-top:8px;font-size:var(--t3);line-height:1.5}.su-info p.sub{font-size:var(--t2)}.su-info .pill{flex:none;background:var(--surface)}.su-ent{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--t2);font-weight:600}.su-ent .ck-in{width:auto;margin:0}
 .su-det{margin-top:12px}.su-det summary{font-size:var(--t2);font-weight:600;color:var(--text-2);padding:8px 0}
 .su-mac,.su-fec{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.su-mac label,.su-fec label{font-size:var(--t2);color:var(--text-2);min-width:0}.su-mac .ck-in,.su-fec .ck-in{margin-top:4px;min-width:0}
 .su-fec [hidden],#su-sumf[hidden],#su-hm[hidden]{display:none}
@@ -2532,6 +2533,76 @@ function sugerenciaRx(c, moms, conAlgo){
 
 </script>
 <script>
+// ─── QUÉ DICEN LOS ESTUDIOS DE CADA SUPLEMENTO Y A QUÉ HORA TOMARLO ───
+// Texto fijo y revisado (no lo escribe la IA). Fuentes: posiciones de la ISSN, NIH/ODS, NCCIH, AIS, Cochrane y revisiones publicadas; cada ficha nombra la suya.
+// Solo informa: las cantidades son las usadas en los estudios, no una indicación. Si se agrega un tipo, que tenga fuente.
+// re: se busca en el nombre ya normalizado (sin tildes ni signos) · ev: 3 buena, 2 limitada, 1 débil · antes: minutos antes de entrenar · horas: horario que ofrece el botón
+const INFO_SU = [
+  { k: 'pre', re: /\bpre ?(entren\w*|workout)\b|\bpreworkout\b|\bpreentren\w*/, n: 'Pre-entreno', ev: 2, sirve: 'Es una mezcla; casi siempre el efecto viene de la cafeína. Cada marca trae cantidades distintas, así que revisa la etiqueta.', hora: 'Entre 30 y 60 minutos antes de entrenar. Evítalo si entrenas de tarde o noche.', antes: 45, ojo: 'Suma la cafeína del café y del té. No lo mezcles con otros estimulantes. Evítalo si tienes presión alta o arritmia.', f: 'ISSN, cafeína (2021)' },
+  { k: 'creatina', re: /\bcreatin\w*/, n: 'Creatina', ev: 3, sirve: 'De las más estudiadas: ayuda a ganar fuerza y masa muscular si entrenas con pesas.', est: '3 a 5 g al día, todos los días', hora: 'A la hora que más te acomode, también los días sin entrenar. Lo que cuenta es la constancia: antes o después de entrenar da casi lo mismo.', horas: ['13:00'], ojo: 'Puedes subir un poco de peso por agua en el músculo. Si tienes una enfermedad del riñón, consulta antes.', f: 'ISSN (2017) y revisión de horarios en Nutrients (2021)' },
+  { k: 'cafeina', re: /\bcafein\w*|\bcaffein\w*/, n: 'Cafeína', ev: 3, sirve: 'Mejora el rendimiento, sobre todo en resistencia. El efecto cambia mucho entre personas.', est: '3 a 6 mg por kilo de peso; a algunas personas les basta con 2', hora: 'Unos 60 minutos antes de entrenar, y al menos 6 horas antes de dormir.', antes: 60, ojo: 'Puede dar nervios, palpitaciones y mal sueño. Evítala o consulta si tienes presión alta, arritmia o estás embarazada.', f: 'ISSN (2021) y Drake (2013), sueño' },
+  { k: 'caseina', re: /\bcasein\w*/, n: 'Caseína', ev: 3, sirve: 'Proteína de digestión lenta. Ayuda a llegar a tu proteína del día y a la recuperación nocturna.', est: '30 a 40 g antes de dormir', hora: 'Antes de dormir, si aún te falta proteína en el día.', horas: ['22:00'], ojo: 'Es de leche: no sirve si tienes alergia a su proteína.', f: 'ISSN, proteína (2017)' },
+  { k: 'proteina', re: /\bwhey\b|\bprotein\w*|\bisolate\b|\bsuero de leche\b/, n: 'Proteína en polvo', ev: 3, sirve: 'Es comida práctica: ayuda a ganar músculo solo si te permite llegar a tu proteína del día.', est: '1,4 a 2 g por kilo de peso al día, contando toda la comida', hora: 'Cuando te falte proteína: repártela cada 3 a 4 horas. Después de entrenar es cómodo, pero no obligatorio.', horas: ['16:00'], ojo: 'Si tienes una enfermedad del riñón, consulta antes.', f: 'ISSN, proteína (2017)' },
+  { k: 'betaalanina', re: /\bbeta ?alanin\w*/, n: 'Beta-alanina', ev: 2, sirve: 'Mejora un poco los esfuerzos intensos de 1 a 4 minutos. En series cortas de pesas se nota menos.', est: '4 a 6 g al día en tomas de hasta 2 g, al menos 2 semanas', hora: 'Repartida en el día, con las comidas. Actúa por acumulación, no por tomarla justo antes de entrenar.', horas: ['08:00', '13:00', '20:00'], ojo: 'Puede dar hormigueo en la piel; con tomas más pequeñas baja.', f: 'ISSN (2015)' },
+  { k: 'citrulina', re: /\bcitrul+in\w*/, n: 'Citrulina', ev: 2, sirve: 'Efecto pequeño: unas pocas repeticiones más en algunos estudios y nada en otros.', est: '6 a 8 g de citrulina malato', hora: 'Entre 40 y 60 minutos antes de entrenar.', antes: 60, ojo: 'Puede dar molestias de estómago. Consulta si tomas medicamentos para la presión.', f: 'Metaanálisis de 2019 y 2021' },
+  { k: 'bcaa', re: /\bbcaa\w*|\beaas?\b|\baminoacid\w*|\bamino\b|\bleucin\w*/, n: 'BCAA y aminoácidos', ev: 1, sirve: 'Aportan poco si ya comes suficiente proteína: la comida y la proteína en polvo ya los traen.', hora: 'No hay una hora mejor demostrada. Si los tomas, cerca del entrenamiento.', antes: 30, ojo: 'Antes de comprarlos, revisa si llegas a tu meta de proteína.', f: 'Revisiones en JISSN (2017) y de atletas (2022)' },
+  { k: 'glutamina', re: /\bglutamin\w*/, n: 'Glutamina', ev: 1, sirve: 'En personas sanas que entrenan no mejora el rendimiento ni la masa muscular.', hora: 'No hay una hora mejor demostrada.', ojo: 'Consulta si tienes una enfermedad del hígado o del riñón.', f: 'Metaanálisis en atletas (2019)' },
+  { k: 'nitrato', re: /\bbetarraga\b|\bremolacha\b|\bbeet\w*|\bnitrat\w*/, n: 'Betarraga (remolacha) o nitratos', ev: 2, sirve: 'Puede mejorar un poco la resistencia, como correr o pedalear.', est: '350 a 500 mg de nitrato', hora: 'Entre 2 y 3 horas antes del cardio.', antes: 150, ojo: 'Puede teñir la orina y molestar el estómago: pruébala primero en un entrenamiento. Consulta si tomas medicamentos para la presión.', f: 'Instituto Australiano del Deporte (AIS)' },
+  { k: 'omega3', re: /\bomega\b|\baceite de pescado\b|\bfish oil\b|\bkrill\b|\bdha\b|\bepa\b/, n: 'Omega-3', ev: 2, sirve: 'Útil si comes poco pescado. Para ganar músculo o rendir más, la evidencia es débil.', hora: 'Con una comida, para que te caiga mejor.', horas: ['13:00'], ojo: 'En dosis altas se asocia a un poco más de riesgo de arritmia. Consulta si tomas anticoagulantes o tienes un problema del corazón.', f: 'Metaanálisis de 34 ensayos (2025)' },
+  { k: 'vitd', re: /\bvitamina d\d?\b|\bvitamin d\d?\b|\bd3\b|\bcolecalciferol\b/, n: 'Vitamina D', ev: 3, sirve: 'Sirve sobre todo si la tienes baja, lo que se sabe con un examen de sangre.', hora: 'Con una comida que tenga algo de grasa: se absorbe mejor.', horas: ['13:00'], ojo: 'Se acumula en el cuerpo: no tomes dosis altas sin control médico.', f: 'NIH, vitamina D' },
+  { k: 'magnesio', re: /\bmagnesi\w*|\bzma\b/, n: 'Magnesio', ev: 2, sirve: 'Útil si comes poco de él. Para dormir mejor, la evidencia todavía es limitada.', est: 'hasta 350 mg al día desde suplementos, salvo indicación médica', hora: 'A la hora que te acomode. Mucha gente lo toma de noche, con comida.', horas: ['20:00'], ojo: 'Puede dar diarrea. Sepáralo de los antibióticos. No lo uses sin consultar si tienes una enfermedad del riñón.', f: 'NIH, magnesio' },
+  { k: 'hierro', re: /\bhierro\b|\biron\b|\bferros\w*|\bsulfato ferr\w*|\bbisglicinato ferr\w*/, n: 'Hierro', ev: 3, sirve: 'Ayuda mucho si tienes déficit. Si no lo tienes, no aporta y puede hacer daño: confírmalo con un examen de sangre.', hora: 'En la mañana, con algo rico en vitamina C. En mujeres con hierro bajo, tomarlo día por medio se absorbió mejor; pregúntale a tu médico.', horas: ['08:00'], ojo: 'Sepáralo del calcio y del café. Puede caer mal al estómago. Guárdalo lejos de los niños: una sobredosis es grave.', f: 'NIH, hierro, y Stoffel (2017 y 2020)' },
+  { k: 'calcio', re: /\bcalcio\b|\bcalcium\b/, n: 'Calcio', ev: 2, sirve: 'Útil para los huesos si no llegas con la comida.', hora: 'Con una comida, y a otra hora que el hierro.', horas: ['13:00'], ojo: 'Sepáralo al menos 4 horas del medicamento para la tiroides.', f: 'NIH y Mayo Clinic' },
+  { k: 'zinc', re: /\bzinc\b/, n: 'Zinc', ev: 2, sirve: 'Útil si tienes déficit. Si no, no está demostrado que suba la testosterona ni el rendimiento.', hora: 'A la hora que te acomode. Si te da náuseas, pruébalo con comida.', horas: ['13:00'], ojo: 'Mucho zinc por largo tiempo baja el cobre. Toma ciertos antibióticos 2 horas antes, o de 4 a 6 horas después.', f: 'NIH, zinc' },
+  { k: 'vitb12', re: /\bb ?12\b|\bcobalamin\w*|\bcomplejo b\b/, n: 'Vitamina B12', ev: 3, sirve: 'Importante si eres vegano o casi no comes alimentos animales. Si tienes niveles normales, no da más energía.', hora: 'A cualquier hora; en la mañana es fácil de recordar.', horas: ['08:00'], ojo: 'La metformina puede bajar la B12: consulta si la tomas.', f: 'NIH, vitamina B12' },
+  { k: 'vitc', re: /\bvitamina c\b|\bvitamin c\b|\bascorbic\w*/, n: 'Vitamina C', ev: 2, sirve: 'Tomada todos los días acorta un poco los resfríos, pero no los evita en la mayoría de las personas.', hora: 'A cualquier hora. Con el hierro ayuda a absorberlo.', horas: ['08:00'], ojo: 'En dosis altas puede dar diarrea. Consulta si has tenido cálculos al riñón.', f: 'Cochrane, vitamina C y resfrío' },
+  { k: 'multi', re: /\bmultivit\w*|\bmulti vit\w*|\bmultimineral\w*/, n: 'Multivitamínico', ev: 1, sirve: 'Cubre carencias puntuales. En personas sanas no está claro que prevenga enfermedades, y no reemplaza la comida.', hora: 'Con una comida.', horas: ['13:00'], ojo: 'Revisa que no repita vitaminas que ya tomas por separado.', f: 'NIH, multivitamínicos' },
+  { k: 'colageno', re: /\bcolagen\w*|\bcollagen\w*/, n: 'Colágeno', ev: 2, sirve: 'Podría ayudar a los tendones junto con ejercicio de fuerza; la certeza es baja a moderada. Para ganar músculo, otras proteínas son mejores.', est: '15 a 30 g', hora: 'Cerca de 60 minutos antes de entrenar, con algo de vitamina C. Ese horario aún no está bien confirmado.', antes: 60, ojo: 'Revisa el origen (vacuno, pescado) si tienes alergias.', f: 'Revisión en Sports Medicine (2024)' },
+  { k: 'ashwagandha', re: /\bashwagand\w*|\bwithania\b/, n: 'Ashwagandha', ev: 2, sirve: 'Algunos estudios cortos muestran menos estrés y mejor sueño. No hay datos suficientes a largo plazo.', hora: 'No hay una hora mejor demostrada. Si te da sueño, de noche.', horas: ['21:00'], ojo: 'Hay casos raros de daño al hígado. No la uses en el embarazo, ni sin consultar si tienes problemas de tiroides o hígado. No más de 3 meses seguidos sin control.', f: 'NCCIH (NIH), ashwagandha' },
+  { k: 'melatonina', re: /\bmelatonin\w*/, n: 'Melatonina', ev: 2, sirve: 'Ayuda a ajustar el horario de sueño, como en cambios de hora. No es un relajante muscular.', hora: 'Cerca de 1 hora antes de dormir. Más dosis no siempre funciona mejor.', horas: ['22:00'], ojo: 'Puede dar sueño al día siguiente: no manejes después. Consulta si tomas anticoagulantes, tienes epilepsia o estás embarazada.', f: 'NCCIH (NIH), melatonina' },
+];
+const NIVEL_SU = { 3: ['ok', 'Buena evidencia'], 2: ['', 'Evidencia limitada'], 1: ['', 'Evidencia débil'] };
+// El nombre manda; si no dice nada, se mira el ingrediente activo que trae la etiqueta
+const limpioSu = x => norm(x).replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ').trim();
+function infoSu(nom, otros){
+  const t = limpioSu(nom), x = INFO_SU.find(i => i.re.test(t)); if (x) return x;
+  const act = (otros || []).filter(o => o.v > 0).map(o => limpioSu(o.n));
+  return INFO_SU.find(i => ['creatina', 'cafeina', 'betaalanina', 'citrulina', 'melatonina', 'ashwagandha'].includes(i.k) && act.some(a => i.re.test(a))) || null;
+}
+const conCafeina = otros => (otros || []).some(o => o.v > 0 && /cafein|caffein/.test(norm(o.n)));
+function tarjetaInfoSu(nom, otros){
+  const i = infoSu(nom, otros);
+  if (!i) return norm(nom).length < 4 ? '' : '<p class="sub" style="margin-top:12px">No tengo información revisada de este suplemento. Pregúntale a un profesional de la salud antes de empezar.</p>';
+  const [cl, nv] = NIVEL_SU[i.ev];
+  return `<section class="su-info"><div class="row between" style="gap:8px"><b>${esc(i.n)}</b><span class="pill ${cl}">${nv}</span></div>
+    <p>${esc(i.sirve)}</p>
+    <p><b>🕐 Cuándo tomarlo</b><br>${esc(i.hora)}</p>
+    ${i.antes ? `<label class="su-ent">Entreno a las <input class="ck-in num" type="time" id="su-ent" value="${esc(horaEntreno())}"></label>` : ''}
+    ${i.antes || i.horas ? '<button type="button" class="btn-ghost co-sec" id="su-usar"></button>' : ''}
+    ${i.est ? `<p class="sub"><b>Cantidad usada en los estudios:</b> ${esc(i.est)}.</p>` : ''}
+    <p class="sub"><b>⚠️ Cuidado:</b> ${esc(i.ojo)}${conCafeina(otros) && !['cafeina', 'pre'].includes(i.k) ? ' Este producto trae cafeína: evítalo en las 6 horas antes de dormir.' : ''}</p>
+    <p class="sub">Fuente: ${esc(i.f)}. Es información general, no una receta.</p></section>`;
+}
+function horaEntreno(v){ try { if (v) localStorage.setItem('horaEntreno', v); return localStorage.getItem('horaEntreno') || '18:00'; } catch (e) { return v || '18:00'; } }
+const restarMin = (h, m) => { const [a, b] = h.split(':').map(Number), t = ((a * 60 + b - m) % 1440 + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const horasInfoSu = i => i.antes ? [restarMin(horaEntreno(), i.antes)] : i.horas;
+// caja: dónde se dibuja · leer(): [nombre, otros] · usar(horas): aplica el horario propuesto
+function enlazarInfoSu(caja, leer, usar){
+  let antes = null;
+  const pintar = forzar => {
+    const [nom, otros] = leer(), h = tarjetaInfoSu(nom, otros); if (h === antes && !forzar) return; antes = h;
+    caja.innerHTML = h;
+    const i = infoSu(nom, otros), b = caja.querySelector('#su-usar'), e = caja.querySelector('#su-ent'); if (!b) return;
+    const rot = () => { b.textContent = 'Usar este horario: ' + horasInfoSu(i).join(', '); };
+    rot();
+    if (e) e.addEventListener('change', () => { if (e.value) { horaEntreno(e.value); rot(); } });
+    b.addEventListener('click', () => { usar(horasInfoSu(i).slice()); b.textContent = '✓ Horario puesto: ' + horasInfoSu(i).join(', '); });
+  };
+  pintar(); return pintar;
+}
+
+</script>
+<script>
 // ─── SUPLEMENTOS: agregar por código de barras, foto de la etiqueta o a mano · horario · marcar lo tomado ───
 // Viven dentro de la pestaña Comidas (datosComidas().suplementos y .tomas). nut: lo que aporta UNA toma completa.
 // La app no sugiere dosis: parte con la porción que declara el envase y la persona (o su coach) la ajusta.
@@ -2641,6 +2712,7 @@ function editarSuplemento(s0, nota, sinTabla){
   const body = abrirHoja(`<div class="eyebrow">${nuevo ? 'Revisa y confirma' : 'Editar suplemento'}</div>
     <input class="ck-in" id="su-nom" maxlength="80" placeholder="Nombre, por ejemplo Creatina" aria-label="Nombre" value="${esc(s.nom)}" style="font-weight:650"><input class="ck-in" id="su-mar" maxlength="40" placeholder="Marca (opcional)" aria-label="Marca" value="${esc(s.marca || '')}">
     ${nota ? `<p class="sub" style="margin-top:12px">${esc(nota)}</p>` : ''}${sinTabla ? '<button type="button" class="btn-ghost co-sec" id="su-tabla">📷 Leer la etiqueta</button>' : ''}
+    <div id="su-info"></div>
     <div class="section-title">Dosis por toma</div><div class="su-dos"><input class="ck-in num" id="su-dos" type="number" inputmode="decimal" min="0.1" max="1000" step="any" aria-label="Cantidad" value="${s.dosis}"><select class="ck-in" id="su-for" aria-label="Forma">${FORMAS_SU.map(([v]) => `<option ${v === s.forma ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
     <div id="su-nut"></div>
     <details class="su-det"><summary>Corregir calorías y macros</summary><div class="su-mac">${[['kcal', 'Calorías'], ['prot', 'Proteína g'], ['carb', 'Carbos g'], ['gras', 'Grasas g']].map(([k, n]) => `<label>${n}<input class="ck-in num" type="number" inputmode="decimal" min="0" step="any" data-k="${k}"></label>`).join('')}</div></details>
@@ -2677,6 +2749,9 @@ function editarSuplemento(s0, nota, sinTabla){
   $b('#su-ind').addEventListener('change', verFin);
   if ($b('#su-tabla')) $b('#su-tabla').addEventListener('click', () => etiquetaSuplemento(s.codigo, { nom: $b('#su-nom').value.trim(), marca: $b('#su-mar').value.trim() }));
   verNut(); verDias(); verHoras(); verFin();
+  // Qué dicen los estudios y a qué hora: cambia al escribir el nombre (suplementos-info.js)
+  const verInfo = enlazarInfoSu($b('#su-info'), () => [$b('#su-nom').value, base.nut.otros], hs => { s.horas = hs; verHoras(); });
+  $b('#su-nom').addEventListener('input', () => verInfo());
 
   const clave = claveCo(), aplicar = r => { const a = S.cache[clave]; if (a && a.comidas) a.comidas.suplementos = r.suplementos; if (claveCo() === clave) pintarComidas(); };
   $b('#su-ok').addEventListener('click', async ev => {

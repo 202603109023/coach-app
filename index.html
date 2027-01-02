@@ -636,6 +636,17 @@ textarea.ck-in{font-family:inherit;font-size:var(--t3);line-height:1.4}
 .aviso-notif .an-x{background:none;border:0;color:var(--text-2);padding:8px;display:flex}
 .aviso-version .lnk{background:none;border:0;color:var(--text-2);text-decoration:underline;font-size:var(--t2);padding:8px}
 .porque-btn{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:12px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);text-align:left}
+.zn-1{--zn:#5B8DB8}.zn-2{--zn:#3F9168}.zn-3{--zn:#C99A2E}.zn-4{--zn:#D2703A}.zn-5{--zn:#C0443F}
+.gc-it{display:flex;gap:12px;padding:12px 0}.gc-it+.gc-it{border-top:1px solid var(--border)}.gc-it>div{min-width:0}.gc-it>.ico{flex:none;width:24px;text-align:center}.gc-it p{margin-top:4px;font-size:var(--t3);line-height:1.5}.gc-it .pill{flex:none}
+.zn-chip{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-size:var(--t2);font-weight:600;color:var(--text)}
+.zn-chip i{width:8px;height:8px;border-radius:50%;background:var(--zn)}
+.zn-datos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.zn-datos>div{background:var(--surface-2);border-radius:12px;padding:12px}.zn-datos span,.zn-datos small{display:block;font-size:var(--t1);color:var(--muted)}.zn-datos b{font-size:var(--t5);font-weight:650}
+.zn-tabla{margin-top:8px;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.zn-fila{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;padding:12px 16px 12px 12px;align-items:center}.zn-fila+.zn-fila{border-top:1px solid var(--border)}
+.zn-fila>i{align-self:stretch;border-radius:4px;background:var(--zn)}.zn-fila b{font-size:var(--t3);font-weight:650}
+.zn-lpm{text-align:right}.zn-lpm b{font-size:var(--t4);white-space:nowrap}.zn-lpm small{display:block;font-size:var(--t1);color:var(--muted)}
+.zn-fila.pedida{background:var(--surface-2)}.zn-fila.aqui{box-shadow:inset 0 0 0 2px var(--accent)}.zn-fila.aqui:first-child{border-radius:16px 16px 0 0}.zn-fila.aqui:last-child{border-radius:0 0 16px 16px}
 .porque-btn b{display:block;font-weight:650;font-size:var(--t3)}
 .porque-btn .sub{font-size:var(--t2)}
 .porque-btn .ico{font-size:var(--t5);flex-shrink:0}
@@ -2184,6 +2195,148 @@ window.Ficha3D = (function () {
   const api = { codigo, grabar, parar, activo,hayCamara, checksum, leerImagen, leerLinea, aWav, MAX_SEG };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Captura = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// ─── ZONAS DE PULSO ──────────────────────────────────────────────
+// Cinco zonas según la persona. El Motor tiene la misma cuenta (zonasPulso) para el asistente del coach: si cambia una, cambiar la otra.
+//   Máximo: el medido (campo «FC máxima medida» de la ficha) o 208 − 0,7 × edad (Tanaka 2001).
+//   Con pulso en reposo (3 o más check-ins): % de la reserva (Karvonen) = reposo + % × (máximo − reposo). Sin él: % del máximo.
+const ZONAS_INFO = [
+  ['Muy suave', 'Calentar, soltar y recuperar', 'Hablas sin ningún esfuerzo'],
+  ['Suave', 'Resistencia de base y salud del corazón', 'Puedes conversar con frases completas'],
+  ['Moderada', 'Sostener un ritmo más alto por más tiempo', 'Hablas con frases cortas'],
+  ['Fuerte', 'Intervalos de varios minutos', 'Solo te salen unas pocas palabras'],
+  ['Máxima', 'Intervalos muy cortos', 'No puedes hablar'],
+];
+function zonasDe(p){
+  if (!p) return null;
+  const medida = Number(p.fcMax) || 0, edad = Number(p.edad) || 0;
+  if (!medida && !edad) return null;
+  const max = Math.round(medida || 208 - 0.7 * edad), rep = Number(p.reposo) || 0, conReposo = rep > 0 && max - rep >= 40;
+  const lim = [0.5, 0.6, 0.7, 0.8, 0.9].map(x => Math.round(conReposo ? rep + x * (max - rep) : x * max));
+  return { max, medida: !!medida, edad, reposo: conReposo ? rep : null, z: lim.map((d, i) => ({ n: i + 1, de: d, a: i < 4 ? lim[i + 1] - 1 : max })) };
+}
+// La zona de un ejercicio va en sus notas («Zona 2» o «Zona 2-3»): así la ven también el bot y el asistente, sin campos nuevos en la rutina
+const RE_ZONA = /\bzona\s*([1-5])(?:\s*(?:-|–|a|y)\s*([1-5]))?(?!\d)/i;
+function zonaDeNotas(notas){
+  const m = RE_ZONA.exec(String(notas || '')); if (!m) return null;
+  const a = +m[1], b = m[2] ? +m[2] : a;
+  return { de: Math.min(a, b), a: Math.max(a, b), txt: a === b ? 'Zona ' + a : 'Zona ' + Math.min(a, b) + '-' + Math.max(a, b) };
+}
+const sinZona = notas => String(notas || '').replace(/^\s*zona\s*[1-5](?:\s*(?:-|–|a|y)\s*[1-5])?(?!\d)\s*[·.,:;-]?\s*/i, '');
+const rangoZona = (Z, q) => Z ? Z.z[q.de - 1].de + '–' + Z.z[q.a - 1].a + ' lpm' : '';
+const esCardio = e => e.seccion === 'Cardio' || (e.grupos || []).includes('Cardio') || e.patron === 'Cardio';
+const pulsoHoy = () => { const c = S.cache['hoy:' + (S.usuarioId || 'yo')]; return c && c.hoy ? c.hoy.pulso : null; };
+// Etiqueta bajo el nombre del ejercicio: «Zona 2 · 126–138 lpm»
+function chipZona(e, p){
+  const q = zonaDeNotas(e.notas); if (!q) return '';
+  const r = rangoZona(zonasDe(p === undefined ? pulsoHoy() : p), q);
+  return `<div class="zn-chip num"><i class="zn-${q.a}"></i>${q.txt}${r ? ' · ' + r : ''}</div>`;
+}
+function botonZonas(){
+  const Z = zonasDe(pulsoHoy());
+  return `<button type="button" class="porque-btn" data-zonas><span class="ico">❤️</span><span style="flex:1"><b>${S.usuarioId ? 'Zonas de pulso' : 'Mis zonas de pulso'}</b><span class="sub">${Z ? 'Zona 2: ' + rangoZona(Z, { de: 2, a: 2 }) + ' · Zona 3: ' + rangoZona(Z, { de: 3, a: 3 }) : 'Qué pulsaciones llevar en cada intensidad'}</span></span><span class="chev-r">${ICON.chev}</span></button>`;
+}
+function consejoZonas(objetivo){
+  const o = norm(objetivo);
+  if (/grasa|peso|defin|recomp/.test(o)) return 'Haz la mayor parte del cardio en zona 2 y suma algo de zona 3. Ninguna zona «quema grasa» por sí sola: lo que más cuenta es cuánto te mueves en la semana y lo que comes.';
+  if (/hipertrof|fuerza|muscul|glute/.test(o)) return 'Prefiere zona 2: cuida el corazón sin quitarle recuperación a tus piernas. Deja las zonas 4 y 5 para pocos días, lejos de la sesión pesada.';
+  if (/resist|rendim|correr|carrera|cardio/.test(o)) return 'Haz cerca del 80 % del tiempo en zonas 1 y 2, y el resto en zonas 3 a 5.';
+  return 'Construye la base en zona 2 y agrega minutos de zona 3 cuando ya te resulte cómoda. Las zonas 4 y 5 van en intervalos cortos.';
+}
+function abrirZonas(pedida){
+  const c = S.cache['hoy:' + (S.usuarioId || 'yo')]; if (!c) return;
+  const p = c.hoy.pulso, Z = zonasDe(p), propio = !S.usuarioId, staff = S.rol === 'Dueño' || S.rol === 'Coach';
+  const cab = `<div class="eyebrow">Cardio</div><div class="h2" style="margin:2px 0 4px;font-size:var(--t6)">${propio ? 'Mis zonas de pulso' : 'Zonas de pulso'}</div>`;
+  if (!Z) { abrirHoja(cab + `<div class="notice" style="margin-top:12px">${ICON.info}<div>Falta la edad para calcular las zonas. ${staff ? 'Agrégala en la ficha (Mis clientes → ⚙️ Ficha).' : 'Pídele a tu coach que la agregue en tu ficha.'}</div></div>`); return; }
+  const marca = n => pedida && n >= pedida.de && n <= pedida.a;
+  const body = abrirHoja(cab + `<p class="sub">${Z.reposo ? 'Calculadas con ' + (Z.medida ? 'el pulso máximo medido' : 'la edad') + ' y el pulso en reposo.' : 'Calculadas con ' + (Z.medida ? 'el pulso máximo medido.' : 'la edad.')}</p>
+    <div class="zn-datos num"><div><span>Máximo</span><b>${Z.max}</b><small>${Z.medida ? 'medido' : 'estimado'}</small></div><div><span>En reposo</span><b>${Z.reposo || '—'}</b><small>${Z.reposo ? 'de ' + (propio ? 'tus' : 'sus') + ' check-ins' : 'sin datos'}</small></div></div>
+    ${pedida ? `<div class="notice" style="margin-top:12px">${ICON.info}<div>Este ejercicio va en <b>${pedida.txt.toLowerCase()}</b>: mantén el pulso entre <b class="num">${rangoZona(Z, pedida).replace('–', ' y ')}</b>.</div></div>` : ''}
+    <label class="ed-campo" style="margin-top:12px"><span>¿Cuánto marca el reloj ahora?</span><input class="ck-in num" id="zn-ahora" type="number" inputmode="numeric" min="30" max="240" placeholder="Ej. 132"></label>
+    <p class="sub" id="zn-dice" aria-live="polite" style="min-height:20px;margin-top:4px"></p>
+    <div class="zn-tabla">${Z.z.map((z, i) => `<div class="zn-fila${marca(z.n) ? ' pedida' : ''}" data-z="${z.n}"><i class="zn-${z.n}"></i><div><b>Zona ${z.n} · ${ZONAS_INFO[i][0]}</b><div class="sub">${ZONAS_INFO[i][1]}</div><div class="sub">💬 ${ZONAS_INFO[i][2]}</div></div><div class="zn-lpm num"><b>${z.de}–${z.a}</b><small>lpm</small></div></div>`).join('')}</div>
+    <button type="button" class="btn-primary" id="zn-guia" style="margin-top:16px">Enséñame a usarlas</button>
+    <div class="section-title" style="margin-top:16px">Para ${propio ? 'tu' : 'su'} objetivo${c.usuario && c.usuario.objetivo ? ' · ' + esc(c.usuario.objetivo) : ''}</div>
+    <p class="sub">${consejoZonas(c.usuario && c.usuario.objetivo)} El plan de tu coach manda.</p>
+    <details class="px-sec"><summary>Antes de usarlas</summary><p class="prose">${Z.medida ? '' : 'El máximo es una estimación: el real puede ser unos 10 latidos más alto o más bajo. Si el pulso no calza con lo que sientes, guíate por cuánto puedes hablar.\n\n'}${Z.reposo ? '' : 'Anota tu pulso en reposo en 3 check-ins (al despertar, antes de levantarte) y las zonas se ajustarán mejor a ti.\n\n'}En las pesas el pulso no mide bien el esfuerzo: ahí guíate por las repeticiones en reserva (RIR).\n\nSi tomas medicamentos que bajan el pulso (como betabloqueantes), estás embarazada o tienes un problema del corazón, estas zonas no sirven para ti: pide las tuyas a tu médico. Si sientes dolor en el pecho, mareo o falta de aire fuera de lo normal, detente y busca ayuda.</p></details>`);
+  body.querySelector('#zn-guia').addEventListener('click', () => abrirGuiaCardio());
+  const inp = body.querySelector('#zn-ahora'), dice = body.querySelector('#zn-dice');
+  inp.addEventListener('input', () => {
+    const v = Math.round(Number(inp.value)), ok = v >= 30 && v <= 240;
+    const z = !ok ? 0 : v < Z.z[0].de ? 0 : (Z.z.find(x => v <= x.a) || Z.z[4]).n;
+    body.querySelectorAll('.zn-fila').forEach(f => f.classList.toggle('aqui', +f.dataset.z === z));
+    const q = pedida;
+    dice.textContent = !ok ? '' : v > Z.max ? 'Está sobre el máximo ' + (Z.medida ? 'medido' : 'estimado') + '. Baja el ritmo y revisa que el reloj esté bien ajustado.'
+      : (z ? 'Estás en zona ' + z + '. ' : 'Estás por debajo de la zona 1. ') + (!q ? '' : z < q.de ? 'Sube un poco el ritmo.' : z > q.a ? 'Baja un poco el ritmo.' : '¡Justo donde debes estar!');
+  });
+}
+// ─── Guía: cómo usar las zonas y el descanso activo ───
+// La IA escribe con la rutina real y sin cifras de pulso; aquí se agregan las pulsaciones de la persona. Queda en el teléfono hasta que cambie el plan
+function claveGuia(h, u){
+  const s = JSON.stringify([(u || {}).objetivo, (u || {}).nivel, h.modo, (h.lesiones || []).map(l => [l.zona, l.estado]), (h.plan || []).map(p => [p.dia, p.sesion, p.ejercicios.map(e => [e.nombre, e.series, e.reps, e.descanso, e.superserie, e.notas])])]);
+  let n = 5381; for (let i = 0; i < s.length; i++) n = ((n * 33) ^ s.charCodeAt(i)) >>> 0;
+  return n.toString(36);
+}
+// Agrega las pulsaciones a la primera mención de cada zona
+function conLpm(texto, Z){
+  const vistas = new Set();
+  return esc(texto).replace(/\bzonas?\s+([1-5])\b(?!\s*(?:-|–|a|y|o)\s*[1-5])/gi, (m, n) => { if (!Z || vistas.has(n)) return m; vistas.add(n); return m + ' <b class="num">(' + rangoZona(Z, { de: +n, a: +n }) + ')</b>'; });
+}
+// ¿Descanso activo hoy? Según el check-in de la mañana
+function descansoHoy(ck, staff){
+  const de = staff ? 'su' : 'tu';
+  if (!ck || (ck.sueno == null && ck.dolor == null && ck.fc == null)) return ['info', staff ? 'Hoy no hay check-in, así que no se puede decir si le conviene.' : 'Anota tu check-in de la mañana (sueño, dolor y pulso) y aquí te digo si hoy te conviene.'];
+  const m = [];
+  if (ck.sueno != null && ck.sueno < 5.5) m.push(staff ? 'durmió poco' : 'dormiste poco');
+  if (ck.dolor >= 4) m.push('hay bastante dolor muscular');
+  if (ck.fc && ck.fcBase && ck.fc - ck.fcBase >= 7) m.push('el pulso en reposo está más alto que lo habitual');
+  if (m.length) return ['warn', 'Según ' + de + ' check-in, ' + m.join(', ').replace(/, ([^,]*)$/, ' y $1') + '. Mejor descanso completo, o solo una caminata corta y muy suave.'];
+  return ['ok', 'Según ' + de + ' check-in, hoy el descanso activo va bien: 15 a 40 minutos en zona 1, sin terminar con cansancio.'];
+}
+const APLICA = { si: ['ok', 'Sí conviene'], parcial: ['', 'Solo en parte'], no: ['', 'Mejor no'] };
+async function abrirGuiaCardio(forzar){
+  const uid = S.usuarioId || 'yo', c = S.cache['hoy:' + uid]; if (!c) return;
+  const h = c.hoy, Z = zonasDe(h.pulso), otro = !!S.usuarioId, hoy = descansoHoy(h.checkin, otro), clave = claveGuia(h, c.usuario), lugar = 'guiaCardio:' + ((c.usuario || {}).id || uid);
+  const body = abrirHoja(`<div class="eyebrow">Aprende con tu Coach IA</div><div class="h2" style="margin:2px 0 8px;font-size:var(--t6)">Zonas y descanso activo</div>
+    <div class="notice${hoy[0] === 'warn' ? ' warn' : ''}">${hoy[0] === 'warn' ? ICON.alert : ICON.info}<div><b>¿Descanso activo hoy?</b><br>${conLpm(hoy[1], Z)}</div></div>
+    <div id="gc-body" style="margin-top:12px"></div>
+    <details class="px-sec"><summary>Lo básico del descanso activo</summary><p class="prose">Es moverte muy suave en vez de quedarte quieto. Hay dos formas:\n\nEntre días de entrenamiento: caminar, bicicleta suave o movilidad, 15 a 40 minutos.\n\nEntre series: caminar o mover suave la zona que trabajas.\n\nSirve para sentirte con menos rigidez, moverte más en la semana y mantener el hábito. No reemplaza dormir bien ni hace crecer más el músculo por sí solo.</p></details>
+    <details class="px-sec"><summary>¿Cómo sé si puedo usarlo?</summary><p class="prose">Entre días, sí: si puedes conversar todo el rato y terminas igual o mejor que al empezar.\n\nEntre series, sí: en accesorios, core y circuitos, si la serie siguiente te sale con las mismas repeticiones.\n\nMejor no: en tus series más pesadas, si dormiste muy mal, con fiebre, con un dolor que aumenta al moverte o si tu pulso en reposo amaneció mucho más alto que siempre.</p></details>`);
+  const el = body.querySelector('#gc-body');
+  const pintar = g => {
+    const tipo = { cardio: '❤️', descanso_activo: '🚶', descanso: '😴' }, nom = { cardio: 'Cardio', descanso_activo: 'Descanso activo', descanso: 'Descanso completo' };
+    el.innerHTML = `${g.intro ? `<p class="prose px-intro">${esc(g.intro)}</p>` : ''}
+      <details class="px-sec" open><summary>Cómo usar ${otro ? 'sus' : 'tus'} zonas</summary><p class="prose">${conLpm(g.zonas, Z)}</p></details>
+      ${g.semana.length ? `<details class="px-sec" open><summary>Una semana de ejemplo</summary><div class="gc-lista">${g.semana.map(x => `<div class="gc-it"><span class="ico">${tipo[x.tipo]}</span><div><b>${esc(x.cuando)}</b><div class="sub num">${[nom[x.tipo], x.min ? x.min + ' min' : '', x.zona ? 'zona ' + x.zona + (Z ? ' (' + rangoZona(Z, { de: x.zona, a: x.zona }) + ')' : '') : ''].filter(Boolean).join(' · ')}</div><p>${esc(x.x)}</p></div></div>`).join('')}</div></details>` : ''}
+      <details class="px-sec" open><summary>Para qué ${otro ? 'le' : 'te'} sirve el descanso activo</summary><p class="prose">${conLpm(g.descanso, Z)}</p></details>
+      ${g.sesiones.length ? `<details class="px-sec" open><summary>¿En qué sesiones usarlo entre series?</summary><div class="gc-lista">${g.sesiones.map(x => `<div class="gc-it"><div style="flex:1"><div class="row between" style="gap:8px"><b>${esc(x.s)}</b><span class="pill ${APLICA[x.aplica][0]}">${APLICA[x.aplica][1]}</span></div><p>${conLpm(x.x, Z)}</p></div></div>`).join('')}</div></details>` : ''}
+      <p class="sub" style="margin:12px 0">${S.rol === 'Dueño' || S.rol === 'Coach' ? 'Es una propuesta: la rutina no cambia sola. Para aplicarla, abre Clientes → Rutina o pídesela al Asistente IA.' : 'Es una propuesta: tu rutina no cambia sola. Si quieres sumar algo, escríbele a tu coach.'}</p>
+      <button type="button" class="btn-ghost" id="gc-otra" style="width:100%;margin-bottom:8px">🔄 Escribir de nuevo</button>`;
+    el.querySelector('#gc-otra').addEventListener('click', () => abrirGuiaCardio(true));
+  };
+  if (!forzar) { try { const v = JSON.parse(localStorage.getItem(lugar) || 'null'); if (v && v.k === clave && v.g && v.g.v === 1) { pintar(v.g); return; } } catch (e) {} }
+  el.innerHTML = '<p class="sub" style="margin-bottom:8px">Tu Coach IA está preparando la guía con tu rutina. Puede tardar hasta un minuto…</p><div class="skel"></div><div class="skel"></div>';
+  try {
+    const r = await api('guia_cardio');
+    try { localStorage.setItem(lugar, JSON.stringify({ k: clave, g: r.guia })); } catch (e) {}
+    if (el.isConnected) pintar(r.guia);
+  } catch (e) {
+    if (!el.isConnected) return;
+    el.innerHTML = `<div class="notice warn">${ICON.alert}<div>${esc(e.message)}</div></div><button type="button" class="btn-ghost" id="gc-reint" style="width:100%;margin:8px 0">Reintentar</button>`;
+    el.querySelector('#gc-reint').addEventListener('click', () => abrirGuiaCardio(true));
+  }
+}
+const botonGuiaCardio = () => `<button type="button" class="porque-btn" data-guiacardio><span class="ico">🚶</span><span style="flex:1"><b>¿Descanso activo hoy?</b><span class="sub">Si te conviene, cuánto y a qué ritmo</span></span><span class="chev-r">${ICON.chev}</span></button>`;
+// Editor del coach: elegir la zona de un cardio. Se guarda al inicio de las notas
+function campoZona(f, ex){
+  const q = zonaDeNotas(f.notas); if (!q && !esCardio({ ...(ex || {}), seccion: f.seccion })) return '';
+  const Z = zonasDe(ED.cliente.pulso), ops = [1, 2, 3, 4, 5].map(n => ({ de: n, a: n, txt: 'Zona ' + n }));
+  if (q && q.de !== q.a) ops.push(q);
+  return `<label class="ed-campo" style="margin-top:8px"><span>Zona de pulso</span><select class="ck-in" id="ef-zona"><option value="">Sin zona</option>${ops.map(o => `<option value="${o.txt}"${q && q.txt === o.txt ? ' selected' : ''}>${o.txt} · ${o.de === o.a ? ZONAS_INFO[o.de - 1][0].toLowerCase() : 'rango'}${Z ? ' · ' + rangoZona(Z, o) : ''}</option>`).join('')}</select>${Z ? '' : '<small class="sub">Agrega la edad en la ficha para ver sus pulsaciones.</small>'}</label>`;
+}
+const notasConZona = (zona, notas) => zona ? (zona + (sinZona(notas) ? ' · ' + sinZona(notas) : '')).slice(0, 500) : sinZona(notas);
 
 </script>
 <script>
@@ -3833,7 +3986,7 @@ async function abrirFicha(id, nombre){
     if (c.t === 'num') return `<input class="ck-in" id="${id}" inputmode="decimal" value="${v === null || v === undefined ? '' : esc(String(v).replace('.', ','))}" placeholder="${c.min}–${c.max}">`;
     return `<input class="ck-in" id="${id}" maxlength="60" value="${esc(v || '')}">`;
   };
-  const ETQ_FICHA = { 'Notas del admin': 'Notas privadas (no las ve el cliente)', 'Metas automáticas': '🧮 Metas automáticas: recalcular proteína y agua cada vez que registre su peso' };
+  const ETQ_FICHA = { 'Notas del admin': 'Notas privadas (no las ve el cliente)', 'FC máxima medida': 'Pulso máximo medido (opcional, solo si se lo midieron en una prueba)', 'Metas automáticas': '🧮 Metas automáticas: recalcular proteína y agua cada vez que registre su peso' };
   body.querySelector('#fi-cont').innerHTML = grupos.map(g => `<div class="section-title" style="margin-top:16px">${esc(g)}</div>` +
     campos.map((c, i) => c.g !== g ? '' : `<label class="ed-campo" style="margin-top:8px"><span>${esc(ETQ_FICHA[c.k] || c.k)}</span>${ctrl(c, i)}</label>`).join('') +
     (g === 'Metas diarias' ? `<button type="button" class="btn-ghost" id="fi-calc" style="margin-top:8px;width:100%">🧮 Calcular proteína y agua según su peso y objetivo</button><div class="pre" id="fi-calc-res" hidden style="margin-top:8px"></div>` : '')).join('') +
@@ -4379,7 +4532,7 @@ function pintarEditor(){
           <button type="button" class="ed-info" data-acc="editar">
             <div class="n">${rz.length ? '⚠️ ' : ''}${esc(f.nombre || (ex && ex.nombre) || 'Ejercicio')}</div>
             <div class="sub">${esc(edPresc(f))}</div>
-            <div class="ed-tags">${f.seccion ? `<span class="pill">${esc(f.seccion)}</span>` : ''}${f.superserie ? `<span class="pill">Superserie ${esc(f.superserie)}</span>` : ''}${f.notas ? `<span class="pill" title="${esc(f.notas)}">📝 Nota</span>` : ''}</div>
+            <div class="ed-tags">${f.seccion ? `<span class="pill">${esc(f.seccion)}</span>` : ''}${f.superserie ? `<span class="pill">Superserie ${esc(f.superserie)}</span>` : ''}${zonaDeNotas(f.notas) ? `<span class="pill">❤️ ${zonaDeNotas(f.notas).txt}</span>` : ''}${sinZona(f.notas) ? `<span class="pill" title="${esc(f.notas)}">📝 Nota</span>` : ''}</div>
           </button>
           <div class="ed-mov"><button type="button" data-acc="subir" aria-label="Subir" ${i ? '' : 'disabled'}>▲</button><button type="button" data-acc="bajar" aria-label="Bajar" ${i < filas.length - 1 ? '' : 'disabled'}>▼</button></div>
         </div>`; }).join('') : `<p class="sub" style="margin:12px 2px">Día de descanso: no hay ejercicios. Agrega uno para crear una sesión este día.</p>`}</div>
@@ -4442,7 +4595,8 @@ function edEditarFila(k){
       ${campo('ef-ss', 'Superserie', f.superserie, 'maxlength="3" placeholder="A, B…" autocapitalize="characters"')}
     </div>
     <label class="ed-campo" style="margin-top:8px"><span>Sección</span><select class="ck-in" id="ef-sec"><option value="">Sin sección</option>${SECCIONES_ED.map(s => `<option${s === f.seccion ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
-    <label class="ed-campo" style="margin-top:8px"><span>Notas para el cliente</span><textarea class="ck-in" id="ef-notas" rows="3" maxlength="500" placeholder="Técnica, tempo, cuidados…">${esc(f.notas || '')}</textarea></label>
+    ${campoZona(f, ex)}
+    <label class="ed-campo" style="margin-top:8px"><span>Notas para el cliente</span><textarea class="ck-in" id="ef-notas" rows="3" maxlength="500" placeholder="Técnica, tempo, cuidados…">${esc(campoZona(f, ex) ? sinZona(f.notas) : f.notas || '')}</textarea></label>
     <button type="button" class="btn-primary" id="ef-ok">Listo</button>
     <div class="ed-tools" style="margin-top:8px"><button type="button" class="btn-ghost" id="ef-cambiar">🔄 Cambiar ejercicio</button><button type="button" class="btn-ghost" id="ef-quitar" style="color:var(--danger)">Quitar</button></div>`);
   const val = id => body.querySelector('#' + id).value.trim();
@@ -4450,7 +4604,7 @@ function edEditarFila(k){
   body.querySelector('#ef-ok').addEventListener('click', () => {
     const series = num('ef-series', 1, 20, true), carga = num('ef-carga', 0, 600), rir = num('ef-rir', 0, 10, true), descanso = num('ef-desc', 0, 900, true);
     if ([series, carga, rir, descanso].includes(undefined)) { toast('Revisa los números: series 1-20, carga 0-600 kg, RIR 0-10, descanso hasta 900 s.', 'err'); return; }
-    Object.assign(f, { series, carga, rir, descanso, reps: val('ef-reps'), superserie: val('ef-ss').toUpperCase().replace(/[^A-Z0-9]/g, ''), seccion: val('ef-sec'), notas: val('ef-notas') });
+    Object.assign(f, { series, carga, rir, descanso, reps: val('ef-reps'), superserie: val('ef-ss').toUpperCase().replace(/[^A-Z0-9]/g, ''), seccion: val('ef-sec'), notas: body.querySelector('#ef-zona') ? notasConZona(val('ef-zona'), val('ef-notas')) : val('ef-notas') });
     edMarcar(); cerrarSheet(); pintarEditor();
   });
   body.querySelector('#ef-quitar').addEventListener('click', () => { ED.filas = ED.filas.filter(x => x.k !== k); edMarcar(); cerrarSheet(); pintarEditor(); });
@@ -5337,6 +5491,7 @@ function abrirPlan(dia){
     items += `<div class="plan-ex"><span class="ex-idx num">${e.orden ?? i + 1}</span><div style="flex:1;min-width:0">
       <div class="n">${ss[i] ? `<span class="ss-tag">${ss[i]}</span>` : ''}${esc(e.nombre)}</div>
       <div class="ex-rx num">${esc(prescripcion(e))}</div>
+      ${chipZona(e, h.pulso)}
       ${extra ? `<div class="sub">${esc(extra)}</div>` : ''}
       ${e.zonaActiva ? '<div class="sub" style="color:var(--warn,#b45309)">⚠️ Exige tu zona en cuidado</div>' : ''}
       ${e.notas ? `<div class="ex-tip">${esc(e.notas)}</div>` : ''}</div></div>`;
@@ -5540,6 +5695,7 @@ function renderHoy(r){
       <div class="bar ${pct === 100 ? 'ok' : ''}"><i style="width:${pct}%"></i></div>
     </section>`;
     if ((h.plan || []).length) html += botonPorque();
+    if (h.pulso) html += botonZonas();
     if ((h.semana || []).length > 1) html += `<button type="button" class="btn-ghost swap-btn" style="margin:12px 0 0" data-sesiones>${ICON_CAMBIO}¿No es tu sesión? Cambiar sesión de hoy</button>`;
     if (h.vistaPrevia) html += S.usuarioId
       ? `<div class="notice" style="margin-top:12px">${ICON.info}<div>Aún no confirma si entrena hoy.</div></div>`
@@ -5573,6 +5729,7 @@ function renderHoy(r){
               <div class="ex-name">${ss[i] ? `<span class="ss-tag">${ss[i]}</span>` : ''}${esc(e.nombre)}</div>
               ${e.original ? `<div class="ex-swap">${ICON_CAMBIO}En lugar de ${esc(e.original.nombre)}</div>` : ''}
               <div class="ex-rx num">${esc(prescripcion(e))}</div>
+              ${chipZona(e)}
               ${parseTecnica(e.tecnica).tip ? `<div class="ex-tip">${esc(parseTecnica(e.tecnica).tip)}</div>` : ''}
             </span>
             <span class="ex-side">${total ? `<span class="pill ${done ? 'ok' : ''} num">${hechas}/${total}</span>` : ''}${ICON.chev}</span>
@@ -5592,6 +5749,7 @@ function renderHoy(r){
     html += `<section class="card" style="text-align:center;padding:32px 24px"><div class="muted">${ICON.rest}</div><div class="h2" style="margin-top:8px">${msg[0]}</div><p class="sub" style="margin-top:8px">${msg[1]}</p>
       ${(h.semana || []).length ? `<button type="button" class="btn-ghost swap-btn" style="margin:16px 0 0" data-sesiones>${ICON_CAMBIO}Quiero entrenar: elegir sesión</button>` : ''}</section>`;
     if ((h.plan || []).length) html += botonPorque();
+    if (h.pulso) html += botonGuiaCardio() + botonZonas();
   }
 
   if ((h.semana || []).length) {
@@ -5603,6 +5761,8 @@ function renderHoy(r){
   }
   $('#view').innerHTML = html;
   $('#view').querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', abrirCheckin));
+  $('#view').querySelectorAll('[data-zonas]').forEach(b => b.addEventListener('click', () => abrirZonas(zonaDeNotas(b.dataset.zonas))));
+  $('#view').querySelectorAll('[data-guiacardio]').forEach(b => b.addEventListener('click', () => abrirGuiaCardio()));
   $('#view').querySelectorAll('[data-porque]').forEach(b => b.addEventListener('click', abrirPlanExplicado));
   $('#view').querySelectorAll('[data-entreno]').forEach(b => b.addEventListener('click', () => b.dataset.entreno === 'si' ? entrenoSi(b) : abrirHoyNo()));
   document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
@@ -5820,6 +5980,7 @@ function detalleEjercicio(e, i){
     <div><span>Descanso</span><b>${e.descanso ? e.descanso + 's' : '—'}</b></div>
   </div>`;
   if (e.notas) h += `<div class="block-t" style="margin-top:0">Indicaciones de tu coach</div><p class="prose" style="margin-bottom:12px">${esc(e.notas)}</p>`;
+  if (pulsoHoy() && (esCardio(e) || zonaDeNotas(e.notas))) h += `<button type="button" class="btn-ghost swap-btn" data-zonas="${esc((zonaDeNotas(e.notas) || {}).txt || '')}">❤️ Ver ${S.usuarioId ? 'sus' : 'mis'} zonas de pulso</button>`;
   // Máquina ocupada: cambiar por una alternativa (o volver al del plan)
   if (e.original) h += `<div class="notice swap">${ICON_CAMBIO}<div style="flex:1">Reemplazo de <b>${esc(e.original.nombre)}</b>. La carga del plan no aplica: los kg se guardan en el historial de ${esc(e.nombre)}.</div></div>
     <button type="button" class="btn-ghost swap-btn" data-cambio="${i}">Cambiar otra vez o volver al del plan</button>`;
@@ -6924,7 +7085,7 @@ async function demoApi(accion){
   if (accion === 'ficha') {
     const OP = { Sexo: ['Mujer', 'Hombre'], 'Objetivo principal': ['Hipertrofia', 'Pérdida de grasa', 'Fuerza', 'Salud general'], Nivel: ['Principiante', 'Intermedio', 'Avanzado'], 'Modo rutina': ['Fijo por día', 'Flexible (pregunta diaria)'],
       'Días disponibles': ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], 'Equipo disponible': ['Gimnasio completo', 'Mancuernas', 'Bandas', 'Peso corporal'], 'Tiempo para cocinar': ['Poco (≤15 min)', 'Medio (15-30 min)', 'Mucho'], 'Anticoncepción hormonal': ['No', 'Sí'] };
-    const F = [['Nombre','titulo','Datos'],['Sexo','sel','Datos'],['Edad','num','Datos',10,100],['Estatura cm','num','Datos',100,230],['Objetivo principal','sel','Entrenamiento'],['Nivel','sel','Entrenamiento'],['Modo rutina','sel','Entrenamiento'],
+    const F = [['Nombre','titulo','Datos'],['Sexo','sel','Datos'],['Edad','num','Datos',10,100],['Estatura cm','num','Datos',100,230],['Objetivo principal','sel','Entrenamiento'],['Nivel','sel','Entrenamiento'],['Modo rutina','sel','Entrenamiento'],['FC máxima medida','num','Entrenamiento',120,230],
       ['Días disponibles','multi','Entrenamiento'],['Equipo disponible','multi','Entrenamiento'],['Meta proteína g','num','Metas diarias',0,400],['Meta agua ml','num','Metas diarias',0,8000],['Meta calorías','num','Metas diarias',0,8000],['Meta sueño h','num','Metas diarias',0,14],['Meta pasos','num','Metas diarias',0,60000],
       ['Comidas al día','num','Alimentación',1,8],['Tiempo para cocinar','sel','Alimentación'],['Preferencias alimentarias','texto','Alimentación'],['No come','texto','Alimentación'],['Alergias / intolerancias','texto','Alimentación'],
       ['Registra ciclo','check','Ciclo'],['Duración ciclo días','num','Ciclo',20,45],['Anticoncepción hormonal','sel','Ciclo'],['Notas del admin','texto','Notas del coach']];
@@ -6958,7 +7119,7 @@ async function demoApi(accion){
       ['Viernes','Femoral y glúteo','Peso muerto rumano',3,'8-10',40,2,120,'Principal'],['Viernes','Femoral y glúteo','Puente de glúteo en suelo',3,'12',null,2,60,'Accesorio'],
     ].map(([dia, sesion, n, series, reps, carga, rir, descanso, seccion], i) => ({ id: 'rf' + i, dia, sesion, orden: i + 1, ejercicioId: ex(n), nombre: n, series, reps, carga, rir, descanso, notas: '', seccion, superserie: '', bloque: 'Acumulación' }));
     const nombre = S.usuarioId === 'u3' ? 'Camila Rojas' : S.usuarioId === 'u2' ? 'Usuario Dos' : 'Usuaria Demo';
-    return { ...base, rutina: { cliente: { id: S.usuarioId || 'u1', nombre, dias: ['Lunes','Miércoles','Viernes','Sábado'], modo: 'Flexible', zonas: S.usuarioId === 'u3' ? ['Rodilla'] : [] },
+    return { ...base, rutina: { cliente: { id: S.usuarioId || 'u1', nombre, dias: ['Lunes','Miércoles','Viernes','Sábado'], modo: 'Flexible', zonas: S.usuarioId === 'u3' ? ['Rodilla'] : [], pulso: { edad: DEMO_FICHA.Edad, fcMax: DEMO_FICHA['FC máxima medida'] || null, reposo: 60 } },
       filas: DEMO_RUTINA.map(f => ({ ...f })), catalogo: CAT } };
   }
   if (accion === 'fotos_recetas') return { ...base, fotosReceta: DEMO_RX.slice() };
@@ -6969,6 +7130,14 @@ async function demoApi(accion){
     const lista = DEMO_MSGS.map(m => ({ ...m }));
     if (!S.usuarioId) DEMO_MSGS.forEach(m => { if (m.de === 'coach') m.leido = true; });
     return { ...base, mensajes: lista, comoCoach: !!S.usuarioId };
+  }
+  if (accion === 'guia_cardio') {
+    await new Promise(r => setTimeout(r, 900));
+    return { ...base, guia: { v: 1, intro: 'Tu meta es fortalecer glúteos y piernas. El cardio suave te suma salud y energía sin quitarte fuerza.',
+      zonas: 'Pasa la mayor parte de tu cardio en zona 2: puedes conversar y no le resta recuperación a tus piernas. Usa la zona 3 en ratos cortos, como los 10 minutos de elíptica al final de tu sesión. Deja las zonas 4 y 5 para más adelante.',
+      semana: [{ cuando: 'Después de Glúteo y cuádriceps', tipo: 'cardio', zona: 2, min: 15, x: 'Elíptica suave al terminar, sin impacto para tu rodilla.' }, { cuando: 'Un día sin pesas', tipo: 'descanso_activo', zona: 1, min: 30, x: 'Camina en plano a un ritmo en que puedas conversar.' }, { cuando: 'El día antes de piernas', tipo: 'descanso', zona: null, min: null, x: 'Libre, para llegar con las piernas frescas.' }],
+      descanso: 'Caminar suave entre sesiones te ayuda a sentir menos rigidez y a moverte más. No reemplaza el sueño ni hace crecer más el músculo por sí solo.',
+      sesiones: [{ s: 'Glúteo y cuádriceps', dia: '', aplica: 'parcial', x: 'En hip thrust y prensa descansa quieta. En los accesorios puedes caminar suave entre vueltas.' }, { s: 'Full body (circuito)', dia: '', aplica: 'si', x: 'Camina en zona 1 entre vueltas del circuito.' }] } };
   }
   if (accion === 'plan_explicado') {
     if (!DEMO_PLAN) { await new Promise(r => setTimeout(r, 1500)); DEMO_PLAN = demoPlanExplicado(); }
@@ -6983,7 +7152,7 @@ async function demoApi(accion){
       ['Sentadilla goblet','Principal','',3,'10',14,3,75,'A un cajón bajo las semanas 1-2',[]],
       ['Abducción de cadera en máquina','Accesorio','A',3,'15-20',35,2,0,'',[]],
       ['Puente de glúteo en suelo','Accesorio','A',3,'12',null,2,60,'',[]],
-      ['Elíptica','Cardio','',1,'10 min',null,null,null,'Ritmo moderado',[]],
+      ['Elíptica','Cardio','',1,'10 min',null,null,null,'Zona 3 · Ritmo parejo',[]],
     ].map((a, i) => {
       const id = 'ex' + i, extra = (DEMO_SERIES[id] || []).map(s => ({ ...s, ejercicioId: id }));
       const base9 = a[9].map(([n, reps, carga]) => ({ n, reps, carga, pr: n === 3 && i === 2, ejercicioId: id }));
@@ -7007,7 +7176,7 @@ async function demoApi(accion){
         hechas, alternativas, reemplazoId: reem.length ? reem[reem.length - 1].ejercicioId : null });
     });
     const sesDemo = DEMO_SEMANA.find(x => x.dia === DEMO_SESION).sesion;
-    return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado: DEMO_CONF === 'no' ? 'no_entrena' : DEMO_CONF || Object.values(DEMO_SERIES).length ? 'entreno' : 'sin_confirmar', vistaPrevia: !DEMO_CONF && !Object.values(DEMO_SERIES).length, checkin: DEMO_CK, ciclo: true, sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
+    return { ...base, hoy:{ fecha: iso(hoyD), dia: ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][hoyD.getDay()], modo:'flexible', estado: DEMO_CONF === 'no' ? 'no_entrena' : DEMO_CONF || Object.values(DEMO_SERIES).length ? 'entreno' : 'sin_confirmar', vistaPrevia: !DEMO_CONF && !Object.values(DEMO_SERIES).length, checkin: DEMO_CK, pulso: { edad: DEMO_FICHA.Edad, fcMax: DEMO_FICHA['FC máxima medida'] || null, reposo: 60 }, ciclo: true, sesion: sesDemo, bloque:'Acumulación', ejercicios: ej.map(e => ({ ...e, sesion: sesDemo })),
       planEx: DEMO_PLAN ? { listo: true, ej: DEMO_PLAN.ej, desc: DEMO_PLAN.desc } : { listo: false },
       lesiones:[{ zona:'Rodilla', lado:'Izquierdo', estado:'En recuperación' }], sesionDias: [DEMO_SESION], semana: DEMO_SEMANA, agua: { ml: DEMO_AGUA.reduce((x, y) => x + y, 0), meta: 2500, medidas: DEMO_MED_AGUA },
       plan: DEMO_SEMANA.map((s, k) => ({ dia: s.dia, sesion: s.sesion, ejercicios: ej.slice(k % 2, ej.length - (k % 3)).map(e => ({ nombre: e.nombre, seccion: e.seccion, superserie: e.superserie, series: e.series, reps: e.reps, carga: e.carga, rir: e.rir,
